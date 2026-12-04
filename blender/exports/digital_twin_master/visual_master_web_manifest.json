@@ -1,5 +1,5 @@
 {
- "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-04 (v9: thin TV bezel, stand bracket and knob).",
+ "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-04 (v10: CCTV matched to photo).",
  "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
  "count": 1761,
  "objects": [
