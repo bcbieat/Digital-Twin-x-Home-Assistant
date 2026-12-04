@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 25 พฤศจิกายน 2569 · Free Photo-based PBR Calibration</div>
+    <div class="date">อัปเดตล่าสุด: 4 ธันวาคม 2569 · Search ครบวงจร Feature</div>
   </header>
 
   <div class="stats">
@@ -401,4 +401,30 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
   </section>
 
   <div class="footer">Innovative Village · 3D Modeling Project · WIP review only</div>
+
+  <section>
+    <div class="section-head"><h2>สรุปงานประจำวัน</h2><span class="legend">4 ธันวาคม 2569 · UX / Search Feature Pass</span></div>
+    <article class="daily">
+      <h3>พัฒนา Search ครบวงจร บน Digital Twin Dashboard</h3>
+      <div class="readiness-grid" aria-label="สถานะงานวันที่ 4 ธันวาคม">
+        <div class="readiness ready"><small>Search feature</small><strong>Search ครบวงจร เสร็จสมบูรณ์</strong><p>Filter device list + breaker list + equipment pins พร้อม highlight inline, badge แสดงจำนวนผลลัพธ์ และ clear อัตโนมัติเมื่อกลับ Top View</p></div>
+        <div class="readiness ready"><small>Skill packaging</small><strong>ส่ง 3 Skill files แล้ว</strong><p>แพ็ก <code>handoff.skill</code>, <code>design.skill</code> และ <code>design-system.skill</code> สำหรับใช้งานใน claude.ai</p></div>
+        <div class="readiness observed"><small>File verification</small><strong>ตรวจครบ 12 จุด ผ่านทั้งหมด</strong><p>ตรวจสอบ CSS, badge span, <code>activeSearchTerm</code>, <code>highlightText()</code>, <code>matchDevice()</code>, breaker/device rows, returnTopView clear</p></div>
+        <div class="readiness pending"><small>Next features</small><strong>รอพัฒนาในรอบถัดไป</strong><p>Transition Zone camera preset, Language toggle EN/TH เต็มรูปแบบ, Activity log search filter</p></div>
+      </div>
+      <h4>Checklist งานที่ทำแล้ว</h4>
+      <ul>
+        <li>✓ เพิ่ม CSS classes: <code>.search-highlight</code>, <code>.search-hidden</code>, <code>.search-match</code>, <code>.search-badge</code>, <code>.search-badge.no-match</code></li>
+        <li>✓ เพิ่ม badge span <code>&lt;span id="search-badge"&gt;</code> ใต้ช่อง search input พร้อม <code>aria-live="polite"</code></li>
+        <li>✓ แทนที่ <code>searchDevices()</code> ด้วยเวอร์ชันใหม่: ตั้งค่า <code>activeSearchTerm</code> global, filter equipment pins, เรียก <code>renderControls()</code> และอัปเดต badge count</li>
+        <li>✓ เพิ่ม <code>highlightText(text, term)</code> สำหรับครอบ match text ด้วย <code>&lt;mark class="search-highlight"&gt;</code></li>
+        <li>✓ แก้ <code>renderControls()</code>: เพิ่ม <code>matchDevice()</code> helper, apply <code>hiddenClass</code> ให้ breaker groups และ device rows, highlight ด้วย <code>highlightText()</code></li>
+        <li>✓ แก้ <code>returnTopView()</code>: clear <code>activeSearchTerm</code>, search input value และ badge เมื่อกลับ top overview</li>
+        <li>✓ ตรวจสอบว่า <code>#climate-controls</code> (AC cards) ไม่ต้องการ search filtering เพราะเป็น per-device inspector panel</li>
+        <li>✓ สร้าง handoff document <code>handoff-innovative-village-3.md</code> บันทึกสถานะและแผนงานต่อ</li>
+      </ul>
+      <div class="next-box"><b>สถานะ 4 ธ.ค.:</b> Search ครบวงจรเสร็จสมบูรณ์ ผ่านการตรวจครบ 12 จุด ทดสอบได้ที่ <code>app/room_3d_preview_v2.html</code> — ลอง search ด้วย "AC", "light", "A3", "breaker" หรือ "DEV_" เพื่อทดสอบ filter, highlight และ result badge</div>
+    </article>
+  </section>
+
 </main>
