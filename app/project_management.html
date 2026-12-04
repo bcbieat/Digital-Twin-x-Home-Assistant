@@ -427,4 +427,36 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
     </article>
   </section>
 
+
+  <section>
+    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">4 ธันวาคม 2569 · Feature Dev + 3D Graphic Realism</span></div>
+    <article class="daily">
+      <h3>พัฒนา Feature ใหม่ + เพิ่มรายละเอียด Graphic และความสมจริงของอุปกรณ์</h3>
+      <div class="readiness-grid" aria-label="แผนงานวันที่ 4 ธันวาคม">
+        <div class="readiness ready"><small>เสร็จแล้ว</small><strong>Search ครบวงจร</strong><p>Filter device/breaker list, highlight ข้อความ, badge แสดงผลลัพธ์ และ clear เมื่อกลับ Top View</p></div>
+        <div class="readiness pending"><small>รอดำเนินการ</small><strong>Feature ใหม่ Dashboard</strong><p>Transition Zone camera preset, Language toggle EN/TH เต็มรูปแบบ หรือ Activity log search filter</p></div>
+        <div class="readiness pending"><small>รอดำเนินการ</small><strong>Graphic Realism Pass</strong><p>เพิ่มรายละเอียดวัสดุและ geometry ของอุปกรณ์ใน Blender เพื่อให้ภาพ 3D สมจริงยิ่งขึ้น</p></div>
+        <div class="readiness blocked"><small>ยังไม่เปิด</small><strong>Live Integration</strong><p>Home Assistant / backend ยังรอข้อมูล entity inventory และ security contract จากผู้ดูแล</p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>UX Feature + 3D Detail</strong></div>
+        <div class="week-meta-card"><small>ขอบเขต</small><strong>Dashboard + Blender</strong></div>
+        <div class="week-meta-card"><small>เป้าหมายท้ายวัน</small><strong>Feature + Realism เพิ่มขึ้น 1 รอบ</strong></div>
+      </div>
+      <h4>Feature ที่จะพัฒนาวันนี้</h4>
+      <ul>
+        <li>Transition Zone camera preset — เพิ่ม camera button ที่ 5 เพื่อดู A3 + A4 จากมุม Transition Corridor</li>
+        <li>Language toggle EN/TH — ใส่ label ภาษาไทยเต็มรูปแบบสำหรับ device names, section headers และ status text</li>
+        <li>Activity log search filter — ใช้ <code>activeSearchTerm</code> กรอง log entries ใน Activity/History panel</li>
+      </ul>
+      <h4>Graphic Realism ที่จะพัฒนาวันนี้</h4>
+      <ul>
+        <li>เพิ่ม material detail ของอุปกรณ์ไฟฟ้า (switch, outlet, breaker) ให้มี specular, normal map และ wear detail</li>
+        <li>ปรับ AC unit geometry ให้มีแผงระบายอากาศ, ขอบ panel และ indicator light</li>
+        <li>เพิ่ม cable/wire ที่สมจริงสำหรับ TV, CCTV และ plug zone</li>
+      </ul>
+      <div class="next-box"><b>แนวทางวันนี้:</b> เริ่มจาก Feature ใหม่ก่อน (dashboard HTML) แล้วค่อยสลับไป Blender สำหรับ Graphic pass — แต่ละอย่างทำให้เสร็จเป็น unit ก่อนสลับ ไม่ทำพร้อมกัน</div>
+    </article>
+  </section>
+
 </main>
