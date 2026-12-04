@@ -21,7 +21,7 @@ import base64
 
 import bpy
 
-VERSION = "v8"                 # bump for each new export
+VERSION = "v9"                 # bump for each new export
 SKIP_BEVEL_BELOW = 0.001       # metres; set to 0 to export every bevel
 WRITE_EMBED_JS = True          # file:// fallback used by room_3d_preview_v2.html
 

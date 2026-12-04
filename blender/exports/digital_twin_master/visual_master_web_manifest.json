@@ -1,7 +1,7 @@
 {
- "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-04 (v8: breaker A4 detail parity with A3).",
+ "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-04 (v9: thin TV bezel, stand bracket and knob).",
  "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
- "count": 1760,
+ "count": 1761,
  "objects": [
   "ARCH_A3_DOOR_FRAME_5.00",
   "ARCH_A3_DOOR_FRAME_6.20",
@@ -564,6 +564,7 @@
   "DEV_TRANSITION_TV_01_BASE",
   "DEV_TRANSITION_TV_01_BEZEL",
   "DEV_TRANSITION_TV_01_CABLE_CLAMP",
+  "DEV_TRANSITION_TV_01_HEIGHT_KNOB",
   "DEV_TRANSITION_TV_01_MOUNT_PLATE",
   "DEV_TRANSITION_TV_01_PORT_01",
   "DEV_TRANSITION_TV_01_PORT_02",
