@@ -1,7 +1,7 @@
 {
- "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-04 (v6: brass outlet plates, AC energy labels).",
+ "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-04 (v7: AC front rebuilt to match photo).",
  "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
- "count": 1687,
+ "count": 1691,
  "objects": [
   "ARCH_A3_DOOR_FRAME_5.00",
   "ARCH_A3_DOOR_FRAME_6.20",
@@ -448,6 +448,8 @@
   "DEV_A3_AC_WALL_01_ENERGY_LABEL",
   "DEV_A3_AC_WALL_01_GRILLE",
   "DEV_A3_AC_WALL_01_MOUNTING_GAP",
+  "DEV_A3_AC_WALL_01_OUTLET_SLOT",
+  "DEV_A3_AC_WALL_01_PANEL_SEAM",
   "DEV_A3_AC_WALL_01_STATUS_LED",
   "DEV_A3_AC_WALL_01_VANE",
   "DEV_A3_AC_WALL_01_VENT_FIN_01",
@@ -509,6 +511,8 @@
   "DEV_A4_AC_WALL_01_ENERGY_LABEL",
   "DEV_A4_AC_WALL_01_GRILLE",
   "DEV_A4_AC_WALL_01_MOUNTING_GAP",
+  "DEV_A4_AC_WALL_01_OUTLET_SLOT",
+  "DEV_A4_AC_WALL_01_PANEL_SEAM",
   "DEV_A4_AC_WALL_01_STATUS_LED",
   "DEV_A4_AC_WALL_01_VANE",
   "DEV_A4_AC_WALL_01_VENT_FIN_01",
