@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-04 (v19: OUTDOOR ADVENTURE poster on A4 north wall, camping banner moved to transition south wall, honey-wood double glass doors with brass pulls and keyholes).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-04 (v20: string lights moved from A3 to the A4 roof, zigzagging over the A4 table set).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1980,
   "objects": [
@@ -262,8 +262,6 @@
     "DECOR_A3_PLANT_01_STEM_05",
     "DECOR_A3_PLANT_01_STEM_06",
     "DECOR_A3_PLANT_01_STEM_07",
-    "DECOR_A3_STRING_LIGHTS_BULBS",
-    "DECOR_A3_STRING_LIGHTS_WIRE",
     "DECOR_A3_WINDOW_01_BLIND_CASSETTE",
     "DECOR_A3_WINDOW_01_BLIND_CORD",
     "DECOR_A3_WINDOW_01_BLIND_FABRIC",
@@ -421,6 +419,8 @@
     "DECOR_A4_SHELF_IVY_VINE_05",
     "DECOR_A4_SHELF_IVY_VINE_06",
     "DECOR_A4_SHELF_IVY_VINE_07",
+    "DECOR_A4_STRING_LIGHTS_BULBS",
+    "DECOR_A4_STRING_LIGHTS_WIRE",
     "DECOR_A4_WINDOW_01_BLIND_CASSETTE",
     "DECOR_A4_WINDOW_01_BLIND_CORD",
     "DECOR_A4_WINDOW_01_BLIND_FABRIC",
