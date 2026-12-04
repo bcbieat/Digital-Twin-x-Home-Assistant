@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 4 ธันวาคม 2569 · Search ครบวงจร Feature</div>
+    <div class="date">อัปเดตล่าสุด: 4 ธันวาคม 2569 · Feature Dev + Graphic Realism v26</div>
   </header>
 
   <div class="stats">
@@ -456,6 +456,54 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>เพิ่ม cable/wire ที่สมจริงสำหรับ TV, CCTV และ plug zone</li>
       </ul>
       <div class="next-box"><b>แนวทางวันนี้:</b> เริ่มจาก Feature ใหม่ก่อน (dashboard HTML) แล้วค่อยสลับไป Blender สำหรับ Graphic pass — แต่ละอย่างทำให้เสร็จเป็น unit ก่อนสลับ ไม่ทำพร้อมกัน</div>
+    </article>
+  </section>
+
+
+  <section>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">4 ธันวาคม 2569 · Feature Dev + Graphic Realism (Visual Master v4 → v26)</span></div>
+    <article class="daily">
+      <h3>เพิ่ม Feature บน Dashboard และยกระดับความสมจริงของโมเดล 3D ให้ตรงกับภาพถ่ายจริง</h3>
+      <div class="readiness-grid" aria-label="ผลงานวันที่ 4 ธันวาคม">
+        <div class="readiness ready"><small>Dashboard features</small><strong>เสร็จ 4 รายการ</strong><p>Transition Zone Camera (มุมกล้องที่ 5), Search กรอง Mock HA activity/history/state list, สลับภาษา EN/TH และ Realism toggle (PBR environment + bevel)</p></div>
+        <div class="readiness ready"><small>Graphic Realism</small><strong>Visual Master v4 → v26</strong><p>Export จาก Blender ผ่าน MCP 23 รอบ ตรวจภาพบนเว็บทุกรอบด้วย screenshot ก่อน commit</p></div>
+        <div class="readiness observed"><small>ขนาดโมเดล</small><strong>1,755 objects · GLB ~25 MB</strong><p>Manifest ควบคุมรายการ object ที่ส่งขึ้นเว็บ; bevel ต่ำกว่า 1 mm ถูกตัดออกเพื่อประสิทธิภาพ</p></div>
+        <div class="readiness pending"><small>รอดำเนินการ</small><strong>Push + Deploy Vercel</strong><p>Commit ครบแล้วในเครื่อง รอรัน <code>git push origin main</code> และ <code>npx vercel --prod</code> จากเครื่องผู้ใช้</p></div>
+      </div>
+      <h4>อุปกรณ์ไฟฟ้า (v4–v10)</h4>
+      <ul>
+        <li>✓ Export bevel จากไฟล์ <code>.blend</code> ขึ้นเว็บ, smooth shading และสายไฟทรงกลม</li>
+        <li>✓ ปลั๊ก/สวิตช์ตามภาพจริง, AC หน้ากากใหม่ตามรูป, Breaker A4 ละเอียดเท่า A3</li>
+        <li>✓ TV ขอบบาง + ขาตั้ง, กล้อง CCTV A3 ทรงกะทัดรัดบนฐานโดมสีขาว</li>
+      </ul>
+      <h4>เฟอร์นิเจอร์และของตกแต่ง (v11–v18)</h4>
+      <ul>
+        <li>✓ โต๊ะแคมป์แบบ slat ม้วนได้, โต๊ะกลม, เก้าอี้แคมป์สีเขียวมะกอก/ครีมพร้อมที่วางแขนไม้, ตะเกียงแคมป์บนทุกโต๊ะ</li>
+        <li>✓ ต้นไม้ใบกว้าง + กระถางดินเผา, พรมเปอร์เซีย/ปอกลม/ซีซัล, เก้าอี้ tub สีเขียวมอสใน A4</li>
+        <li>✓ ชั้นวาง A4: บอร์ดเกม + ไม้เลื้อย, แบนเนอร์ผ้า, กล่องเก็บของสีขาว, โคมแคมป์แขวนชั้น</li>
+        <li>✓ โครงอะลูมิเนียมสีแชมเปญ, ม่านม้วน, ไฟระย้าเส้น, โต๊ะกลมลายวอลนัท</li>
+      </ul>
+      <h4>รอบตามคำขอเฉพาะจุด (v19–v26)</h4>
+      <ul>
+        <li>✓ v19 สลับโปสเตอร์ OUTDOOR ADVENTURE (ผนังเหนือ A4) กับแบนเนอร์ BEST DAYS ARE SPENT (ผนังใต้ระหว่างห้อง เหนือเก้าอี้แคมป์); ประตูกระจกบานคู่ A3/A4 กรอบไม้สีน้ำผึ้ง มือจับและรูกุญแจทองเหลือง</li>
+        <li>✓ v20 ย้ายไฟระย้าเส้นไปใต้หลังคา A4 โยงฟันปลา 5 ช่วงเหนือชุดโต๊ะ A4 (45 หลอด)</li>
+        <li>✓ v21–v23 ต้นไทรประดิษฐ์ 1.7 m ในตะกร้าหญ้าทะเล (ย้ายไปมุม NW ของ A4 แทนต้นเดิม), ปลั๊กพ่วงพร้อมสายบนพื้น A4</li>
+        <li>✓ v22–v25 รถเข็นแคมป์สีดำพับได้ (มุม NE ของ A3) พร้อมกล่องอะลูมิเนียมวางข้าง; เก้าอี้ปรับเอนบุนวมสีครีม 2 ตัวแทนเก้าอี้ผ้าข้างโต๊ะทำงาน A3 (เลื่อนโต๊ะไปทางตะวันตก 32 cm), ดึงเก้าอี้เขียว E ออกจากผนังและเลื่อนโต๊ะกลมลงทิศใต้</li>
+        <li>✓ v26 กระจกตั้งพื้นทรงโค้ง A3 ทำใหม่ตามรูป: กรอบทองเหลืองบาง 18 mm, กระจกเงาสะท้อนจริง, แผ่นหลัง, ฐานไม้; เพิ่มไผ่ประดิษฐ์ในตะกร้าโรยหินขาว, ต้นสาวน้อยประแป้งในตะกร้าสาน และพรมเช็ดเท้าสีกรมท่า</li>
+      </ul>
+      <h4>วิธีการทำงาน</h4>
+      <ul>
+        <li>เชื่อม Claude กับ Blender 5.2.3 ผ่าน MCP แก้ไขไฟล์ต้นฉบับโดยตรง และสำรอง <code>.blend</code> ก่อนทุกรอบ (<code>__pre_*_backup.blend</code>)</li>
+        <li>ใช้ <code>blender/scripts/export_visual_master_web.py</code> + manifest ในการ export GLB/embed แล้วเปลี่ยนเวอร์ชันใน <code>app/room_3d_preview_v2.html</code></li>
+        <li>ตั้งชื่อ object ให้ไม่ชนกฎ recolor ของ dashboard (GLASS / FRAME / LEAF / PLANT / POT) เพื่อคงสีและวัสดุจาก Blender</li>
+      </ul>
+      <h4>ข้อสังเกตและงานถัดไป</h4>
+      <ul>
+        <li>Repo โตขึ้นราว 25 MB ต่อเวอร์ชัน GLB — ควรพิจารณาลบ GLB เวอร์ชันเก่าหรือย้ายไป Git LFS</li>
+        <li>แสงแดดบนเว็บทำให้วัสดุสีอ่อน (ครีม, เขียวอ่อน) ดูสว่างกว่าใน Blender — ปรับ tone ภายหลังถ้าจำเป็น</li>
+        <li>วัด performance (FPS / draw calls) ใหม่หลังเพิ่ม object รอบนี้</li>
+      </ul>
+      <div class="next-box"><b>สถานะท้ายวัน 4 ธ.ค.:</b> Dashboard โหลด <code>a3_a4_transition_visual_master_v26.glb</code> · ผ่านการตรวจภาพทั้งใน Blender และบนเว็บ · รอ push/deploy ขึ้น Vercel</div>
     </article>
   </section>
 
