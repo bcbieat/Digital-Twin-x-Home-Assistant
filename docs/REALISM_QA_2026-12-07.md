@@ -65,3 +65,7 @@ WebGL textures from local files); the flat colours are used there.
   table (`PROP_A4_WASTE_BIN`), from the A4 SW photo.
 - Three folded khaki camp chairs leaning on the A3 north wall between the
   plant and the crate stack (`PROP_A3_FOLDED_CHAIR_01-03_*`), from the A3 SE photo.
+
+## v33
+
+- Removed the two small A3 side tables (`FURN_A3_SIDE_TABLE_01/02`, 54 objects) at the user's request.
