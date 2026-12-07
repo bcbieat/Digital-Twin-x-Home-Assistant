@@ -76,3 +76,13 @@ WebGL textures from local files); the flat colours are used there.
   side by side on the south half of the long table, both facing the south chairs,
   4 cm apart. The two transition lanterns moved 7 cm north (and lantern 01
   4 cm east) to clear the open lids.
+
+## Floor and wall detail (dashboard textures)
+
+- Walls: `app/textures/wall_wood_basecolor.jpg` replaced with smooth honey
+  veneer boards, 0.30 m wide with dark V-grooves, 1.2 m tile (the photo walls
+  are smooth tongue-and-groove, not the busy grain of the old albedo photo).
+- Floor: `app/textures/floor_wood_basecolor.jpg` replaced with smooth warm
+  brown sheet flooring, 1.22 x 2.44 m sheets with fine seams, grain running
+  north-south; web roughness 0.65 -> 0.42 for the satin sheen in the photos.
+- `worldBoxUV` now takes separate U/V tile sizes. No GLB change.
