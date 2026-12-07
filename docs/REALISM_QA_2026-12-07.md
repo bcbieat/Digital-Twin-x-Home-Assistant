@@ -1,0 +1,29 @@
+# Realism QA vs reference photos: 2026-12-07 (v27 -> v28)
+
+Reference photos: `assets/pictures/A3 มุมถ่ายจากทิศ NE.jpg`, `A3 มุมถ่ายจากทิศ SE.jpg`
+(plus A4 corners). Web screenshots were taken from matching corners with a
+72 deg field of view.
+
+## Fixed in v28
+
+| Difference (v27) | Change |
+|---|---|
+| Roof read as flat dark brown planks; the real roof is OSB board. | Dashboard: roof meshes with the `OSB roof` material get `app/textures/osb_basecolor.jpg` (from `assets/pbr_auto/osb/osb_albedo.png`, frame cropped, made seamless). |
+| Walls were a flat orange; real walls are honey tongue-and-groove boards. | `app/textures/wall_wood_basecolor.jpg` (from the wall albedo photo, lighting flattened). |
+| Floor was flat orange-beige; real floor is warm oak boards. | `app/textures/floor_wood_basecolor.jpg` (from the floor albedo photo, glare removed, re-tinted warm oak). |
+| Those three materials use procedural colour in Blender, so glTF exported them white and the box-unwrap UVs stretched any texture along 3.5 m strips. | The dashboard writes world-space box-projected UVs for those meshes at load (floor 1.0 m, wall 0.45 m, roof 0.8 m per tile), so all texture maps share real-world scale. |
+| Folding chair canvas looked white. | Blender `PALETTE_Canvas` base colour 0.80/0.76/0.66 -> 0.64/0.55/0.39 (photo beige). |
+| Light-on cones washed out the camera views (the photos show no beams). | Cone opacity unchanged in top/isometric views (status indicator), 30 % in room camera views. |
+| Equipment pins stayed on screen at their top-view positions after switching to a room camera, so labels floated over the wrong objects. | `setCamera` now shows the pin layer only in top view (pins only track the camera in top view). |
+
+Textures are skipped when the page is opened from `file://` (browsers block
+WebGL textures from local files); the flat colours are used there.
+
+## Still different from the photos
+
+- The real roof has black steel cross frames dividing the OSB into panels;
+  the model only has the longitudinal ribs.
+- Photo chairs are a slightly deeper khaki than the web render under the
+  top-light; leave as is unless the team wants a darker canvas.
+- People, laptops, bags and cables in the photos are not modelled (out of
+  scope for the twin).
