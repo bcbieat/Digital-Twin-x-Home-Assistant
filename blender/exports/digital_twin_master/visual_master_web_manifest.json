@@ -1,7 +1,7 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-07 (v34: transition laptops side by side facing the same way, no longer intersecting; transition lanterns nudged to clear them).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-07 (v35: removed PROP_A4_WASTE_BIN).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
-  "count": 1942,
+  "count": 1941,
   "objects": [
     "ARCH_A3_DOOR_FRAME_5.00",
     "ARCH_A3_DOOR_FRAME_6.20",
@@ -1433,7 +1433,6 @@
     "PROP_A4_POWER_STRIP_CABLE",
     "PROP_A4_POWER_STRIP_SOCKETS",
     "PROP_A4_TISSUE_BOX_01",
-    "PROP_A4_WASTE_BIN",
     "PROP_A4_WATER_BOTTLE_01",
     "PROP_SHELF_LAMP_CLAMP",
     "PROP_SHELF_LAMP_CLAMP_SCREW",

@@ -86,3 +86,7 @@ WebGL textures from local files); the flat colours are used there.
   brown sheet flooring, 1.22 x 2.44 m sheets with fine seams, grain running
   north-south; web roughness 0.65 -> 0.42 for the satin sheen in the photos.
 - `worldBoxUV` now takes separate U/V tile sizes. No GLB change.
+
+## v35
+
+- Removed `PROP_A4_WASTE_BIN` at the user's request.
