@@ -69,3 +69,10 @@ WebGL textures from local files); the flat colours are used there.
 ## v33
 
 - Removed the two small A3 side tables (`FURN_A3_SIDE_TABLE_01/02`, 54 objects) at the user's request.
+
+## v34
+
+- Transition laptops no longer intersect: `PROP_TRANSITION_LAPTOP_01/02` now sit
+  side by side on the south half of the long table, both facing the south chairs,
+  4 cm apart. The two transition lanterns moved 7 cm north (and lantern 01
+  4 cm east) to clear the open lids.

@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-07 (v33: removed the two small A3 side tables FURN_A3_SIDE_TABLE_01/02).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-07 (v34: transition laptops side by side facing the same way, no longer intersecting; transition lanterns nudged to clear them).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1942,
   "objects": [
