@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 4 ธันวาคม 2569 · Feature Dev + Graphic Realism v26</div>
+    <div class="date">อัปเดตล่าสุด: 7 ธันวาคม 2569 · แผนงาน Optimize + Realism QA</div>
   </header>
 
   <div class="stats">
@@ -504,6 +504,44 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>วัด performance (FPS / draw calls) ใหม่หลังเพิ่ม object รอบนี้</li>
       </ul>
       <div class="next-box"><b>สถานะท้ายวัน 4 ธ.ค.:</b> Dashboard โหลด <code>a3_a4_transition_visual_master_v26.glb</code> · ผ่านการตรวจภาพทั้งใน Blender และบนเว็บ · รอ push/deploy ขึ้น Vercel</div>
+    </article>
+  </section>
+
+
+  <section>
+    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">7 ธันวาคม 2569 · Optimize + Realism QA</span></div>
+    <article class="daily">
+      <h3>ทำให้ Digital Twin v26 เบาลง เร็วขึ้น และตรวจความสมจริงเทียบภาพถ่ายรอบสุดท้าย</h3>
+      <div class="readiness-grid" aria-label="แผนงานวันที่ 7 ธันวาคม">
+        <div class="readiness ready"><small>ยกยอดจาก 4 ธ.ค.</small><strong>v26 ขึ้น GitHub แล้ว</strong><p><code>origin/main</code> ตรงกับ commit สรุปงาน 4 ธ.ค. (<code>0e39e30</code>); ตรวจ production บน Vercel ว่าโหลด v26 จริง</p></div>
+        <div class="readiness pending"><small>Repo housekeeping</small><strong>.git 838 MB · GLB 26 ไฟล์ 537 MB</strong><p>เก็บเฉพาะ GLB/embed เวอร์ชันที่ใช้งาน ลบเวอร์ชันเก่าออกจาก working tree และตัดสินใจเรื่อง Git LFS ก่อน export รอบถัดไป</p></div>
+        <div class="readiness pending"><small>Performance</small><strong>วัดใหม่หลังเพิ่ม 1,755 objects</strong><p>เทียบกับ baseline 16 พ.ย. (desktop 28.24 FPS, 765 render calls) แล้วลด draw calls ด้วยการรวม mesh ของตกแต่งที่ไม่ต้องคลิก</p></div>
+        <div class="readiness pending"><small>Realism QA</small><strong>เทียบภาพ 4 มุมห้อง</strong><p>ตรวจ A3 NE/SE และ A4 NW/SW กับภาพถ่าย หาจุดต่างที่เหลือ และปรับ tone แสงบนเว็บที่ทำให้สีครีม/เขียวอ่อนสว่างเกินจริง</p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>Optimize + QA</strong></div>
+        <div class="week-meta-card"><small>ขอบเขต</small><strong>Repo + Blender export + Dashboard</strong></div>
+        <div class="week-meta-card"><small>เป้าหมายท้ายวัน</small><strong>v27 เบาลง + FPS ไม่ต่ำกว่า baseline</strong></div>
+      </div>
+      <h4>1. Deploy check และ Repo housekeeping</h4>
+      <ul>
+        <li>เปิด production บน Vercel ตรวจว่าโหลด <code>a3_a4_transition_visual_master_v26.glb</code> และไม่มี console error</li>
+        <li>ลบ GLB + <code>.embed.js</code> เวอร์ชัน v2–v25 ออกจาก working tree (ประวัติยังอยู่ใน git) เพื่อลดขนาด deploy</li>
+        <li>สรุปทางเลือก Git LFS สำหรับไฟล์ <code>.glb</code> / <code>.blend</code> และให้ผู้ใช้ตัดสินใจก่อนเปลี่ยน history</li>
+      </ul>
+      <h4>2. Performance pass</h4>
+      <ul>
+        <li>วัด FPS, render calls, triangles และเวลาโหลด GLB บน Acer Nitro เทียบ baseline เดิม</li>
+        <li>ปรับ export script ให้รวม mesh ของตกแต่งที่ไม่ใช่อุปกรณ์ IoT (ใบไม้, ตะกร้า, ชิ้นส่วนเฟอร์นิเจอร์) ตามวัสดุ โดยคงชื่อ <code>DEV_*</code> / breaker ไว้สำหรับคลิกและ simulation</li>
+        <li>บันทึกผลก่อน/หลังใน <code>docs/</code> และ export เป็น v27</li>
+      </ul>
+      <h4>3. Realism QA และแสงบนเว็บ</h4>
+      <ul>
+        <li>ถ่าย screenshot มุมเดียวกับภาพถ่ายจริงทั้ง 4 มุม ทำรายการจุดต่าง (ของที่ขาด ตำแหน่ง สี วัสดุ)</li>
+        <li>ปรับ sun / tone mapping / envMapIntensity ให้สีครีมและเขียวอ่อนใกล้เคียง Blender โดยไม่ทำให้ห้องมืดลง</li>
+        <li>ตรวจ equipment pins และ click target หลังการจัดเฟอร์นิเจอร์ A3 ใหม่ ว่าไม่ถูกบัง</li>
+      </ul>
+      <div class="next-box"><b>หมายเหตุ:</b> ในเครื่องมีไฟล์ที่แก้แต่ยังไม่ commit (<code>app/room_3d_preview.html</code>, <code>.gitignore</code>, <code>config/device-mapping.example.json</code>, docs 2 ไฟล์ และ <code>.blend</code> 2 ไฟล์) — ไม่รวมใน commit นี้ รอผู้ใช้ยืนยันก่อน</div>
     </article>
   </section>
 
