@@ -32,3 +32,19 @@ WebGL textures from local files); the flat colours are used there.
   top-light; leave as is unless the team wants a darker canvas.
 - People, laptops, bags and cables in the photos are not modelled (out of
   scope for the twin).
+
+## Added in v30 (interior details)
+
+- String lights: the A4 bulbs are now clear glass globes (`DECOR_String_Light_Clear_Glass`,
+  alpha 0.22) with a warm emissive filament inside each (`DECOR_A4_STRING_LIGHTS_FILAMENTS`),
+  as in the A4 photos.
+- Steel framing: black posts in the four closed inner corners
+  (`ARCH_A3_STEEL_POST_SE/NE`, `ARCH_A4_STEEL_POST_SW/NW`) and top beams along the
+  A3 east and A4 west walls (`ARCH_A3_STEEL_TOP_BEAM_E`, `ARCH_A4_STEEL_TOP_BEAM_W`).
+- Two small slat side tables beside the A3 glass door (`FURN_A3_SIDE_TABLE_01/02`,
+  0.50 x 0.55 m, same build as the A3 work table), kept clear of the transition
+  wall outlet.
+- Table items: five open laptops with generic dark/light screen images
+  (`PROP_*_LAPTOP_*`), mugs, two insulated water bottles and a tissue box on the
+  A4, transition, A3 work and A3 round tables. The A4 lantern 02 moved 4 cm north
+  to make room for a laptop.
