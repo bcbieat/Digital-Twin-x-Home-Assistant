@@ -19,10 +19,15 @@ Reference photos: `assets/pictures/A3 มุมถ่ายจากทิศ NE
 Textures are skipped when the page is opened from `file://` (browsers block
 WebGL textures from local files); the flat colours are used there.
 
+## Added in v29
+
+- Black steel cross frames under both arched roofs (`ARCH_A3/A4_ROOF_CROSS_FRAME_01-04`):
+  two inside each room at y = 1.19 m and 2.37 m plus one at each end wall,
+  following the arch through the existing longitudinal ribs, 45 x 40 mm,
+  material `Weathered black steel`. They hide with the roof in top view.
+
 ## Still different from the photos
 
-- The real roof has black steel cross frames dividing the OSB into panels;
-  the model only has the longitudinal ribs.
 - Photo chairs are a slightly deeper khaki than the web render under the
   top-light; leave as is unless the team wants a darker canvas.
 - People, laptops, bags and cables in the photos are not modelled (out of
