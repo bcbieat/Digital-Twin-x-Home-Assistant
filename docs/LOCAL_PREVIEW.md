@@ -14,8 +14,8 @@ Then open <http://localhost:8000/app/room_3d_preview_v2.html>.
 ## Option 2: open the HTML file directly (file://)
 
 Browsers block loading the `.glb` from `file://`, so the page falls back to
-`<model>.embed.js`, which holds the same GLB as base64. These files are about
-33 MB each and are **not committed to git** (see `.gitignore`). Create the one
+`<model>.embed.js`, which holds the same GLB as base64. These files (about
+7 MB for the optimized v27 model) are **not committed to git** (see `.gitignore`). Create the one
 for the current model first:
 
 ```

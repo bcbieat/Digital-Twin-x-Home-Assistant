@@ -11,7 +11,9 @@ or headless:
             -P blender/scripts/export_visual_master_web.py
 
 Settings mirror the v3 export (GLB, Y-up, extras, materials, no cameras/lights),
-plus export_apply=True. Bevels narrower than SKIP_BEVEL_BELOW are switched off
+plus export_apply=True. After export the GLB is optimized for the web
+(tools/optimize_glb.py: textures <=1024 px WebP, Draco geometry); the plain
+export is kept as *.raw.glb. Bevels narrower than SKIP_BEVEL_BELOW are switched off
 for the export only (invisible at web viewing distance, ~1/3 of the extra
 geometry); they are restored afterwards and the .blend is NOT saved.
 """
@@ -21,9 +23,10 @@ import base64
 
 import bpy
 
-VERSION = "v26"                 # bump for each new export
+VERSION = "v27"                 # bump for each new export
 SKIP_BEVEL_BELOW = 0.001       # metres; set to 0 to export every bevel
 WRITE_EMBED_JS = True          # file:// fallback used by room_3d_preview_v2.html
+OPTIMIZE = True                # WebP textures + Draco geometry via tools/optimize_glb.py (needs Node.js)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(bpy.data.filepath)))
 OUT_DIR = os.path.join(ROOT, "blender", "exports", "digital_twin_master")
@@ -68,6 +71,16 @@ finally:
         mod.show_viewport, mod.show_render = vp, rn
     for obj in bpy.data.objects:
         obj.select_set(obj in prev_sel)
+
+if OPTIMIZE:
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("optimize_glb", os.path.join(ROOT, "tools", "optimize_glb.py"))
+    opt = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(opt)
+    try:
+        opt.optimize(OUT_GLB, fresh_export=True)
+    except Exception as exc:  # keep the plain export usable if Node/npx is missing
+        print(f"WARNING: optimize step failed ({exc}); {os.path.basename(OUT_GLB)} is the unoptimized export")
 
 if WRITE_EMBED_JS:
     with open(OUT_GLB, "rb") as f:

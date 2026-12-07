@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-04 (v26: A3 arched floor mirror rebuilt with thin antique-brass frame, silver mirror pane and back board; bamboo in seagrass basket with pebbles, dieffenbachia in woven basket, navy door mat).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-07 (v27: v26 content optimized for the web - textures <=1024 px WebP, Draco geometry; 25.0 MB -> 5.0 MB).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1892,
   "objects": [

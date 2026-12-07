@@ -30,3 +30,8 @@ desktop.ini
 
 # Base64 GLB fallback for file:// previews (regenerate: python tools/make_embed_js.py)
 *.embed.js
+
+# Unoptimized Blender exports and optimizer temp files (see tools/optimize_glb.py)
+*.raw.glb
+*.tmp1.glb
+*.tmp2.glb

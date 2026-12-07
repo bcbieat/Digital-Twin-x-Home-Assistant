@@ -7,3 +7,4 @@ assets/
 .claude/
 *.pdf
 *.embed.js
+*.raw.glb
