@@ -54,3 +54,14 @@ WebGL textures from local files); the flat colours are used there.
 - A4 string lights lowered to wall-top level: anchors under
   `ARCH_A4_STEEL_TOP_BEAM_W` (z 1.94 m) and the transition roof west beam
   (z 1.97 m), 15 cm sag (lowest point 1.80 m), 49 clear glass bulbs.
+
+## v32
+
+- Wall-hung trailing vine (pothos-style) on the transition south wall, just
+  west of the BEST DAYS ARE SPENT banner, as in the A3 NE photo
+  (`DECOR_TRANSITION_WALL_TRAILING_VINE_*`; named without POT/PLANT/LEAF so the
+  dashboard keeps its own greens).
+- Collapsible waste bin (black fabric, teal base) on the A4 floor east of the
+  table (`PROP_A4_WASTE_BIN`), from the A4 SW photo.
+- Three folded khaki camp chairs leaning on the A3 north wall between the
+  plant and the crate stack (`PROP_A3_FOLDED_CHAIR_01-03_*`), from the A3 SE photo.
