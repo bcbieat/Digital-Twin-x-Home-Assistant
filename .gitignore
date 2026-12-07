@@ -25,3 +25,8 @@ desktop.ini
 *.log
 *.bak
 *.swp
+
+.vercel
+
+# Base64 GLB fallback for file:// previews (regenerate: python tools/make_embed_js.py)
+*.embed.js

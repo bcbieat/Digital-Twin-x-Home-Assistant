@@ -6,3 +6,4 @@ assets/
 .git/
 .claude/
 *.pdf
+*.embed.js
