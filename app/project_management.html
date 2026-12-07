@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 7 ธันวาคม 2569 · แผนงาน Optimize + Realism QA</div>
+    <div class="date">อัปเดตล่าสุด: 7 ธันวาคม 2569 · Optimize + Realism QA v35</div>
   </header>
 
   <div class="stats">
@@ -542,6 +542,51 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>ตรวจ equipment pins และ click target หลังการจัดเฟอร์นิเจอร์ A3 ใหม่ ว่าไม่ถูกบัง</li>
       </ul>
       <div class="next-box"><b>หมายเหตุ:</b> ในเครื่องมีไฟล์ที่แก้แต่ยังไม่ commit (<code>app/room_3d_preview.html</code>, <code>.gitignore</code>, <code>config/device-mapping.example.json</code>, docs 2 ไฟล์ และ <code>.blend</code> 2 ไฟล์) — ไม่รวมใน commit นี้ รอผู้ใช้ยืนยันก่อน</div>
+    </article>
+  </section>
+
+
+  <section>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">7 ธันวาคม 2569 · Optimize + Realism QA (Visual Master v26 → v35)</span></div>
+    <article class="daily">
+      <h3>ทำให้ Digital Twin เบาลง 5 เท่า เร็วขึ้น และใกล้ภาพถ่ายจริงมากขึ้น</h3>
+      <div class="readiness-grid" aria-label="ผลงานวันที่ 7 ธันวาคม">
+        <div class="readiness ready"><small>Repo housekeeping</small><strong>export folder 1.2 GB → ~11 MB</strong><p>ลบ GLB/embed v2–v25 ออกจาก working tree, เลิก commit <code>.embed.js</code> (ตัดสินใจทางเลือก A แทน Git LFS เพื่อไม่กระทบทีมที่รับงานต่อ)</p></div>
+        <div class="readiness ready"><small>Performance</small><strong>GLB 25 MB → 5.2 MB · draw calls 1,714 → 370</strong><p>บน production: ดาวน์โหลดจริง 2.0 MB ใน 1.7 วินาที, เฟรมละ 12–16 ms ที่ 1280×720 (บน Intel UHD)</p></div>
+        <div class="readiness ready"><small>Realism QA</small><strong>เทียบภาพถ่าย 4 มุม</strong><p>texture พื้น/ผนัง/หลังคา OSB, โครงเหล็กหลังคาและผนัง, ไฟระย้าแก้วใส, ของใช้บนโต๊ะ และของตกแต่งจากภาพจริง</p></div>
+        <div class="readiness pending"><small>รอดำเนินการ</small><strong>Push + Deploy</strong><p>commit ครบในเครื่อง รอรัน <code>git push origin main</code> และ <code>npx vercel --prod</code></p></div>
+      </div>
+      <h4>1. Deploy check และ Repo housekeeping</h4>
+      <ul>
+        <li>✓ ตรวจ production: โหลด v26 ได้, แก้รูป hero preview ที่ 404 (ไม่เคยถูก commit)</li>
+        <li>✓ ลบ GLB + embed เวอร์ชันเก่า 48 ไฟล์ (~1.1 GB) ออกจาก working tree — ยังกู้คืนจาก git history ได้</li>
+        <li>✓ เลิก track <code>*.embed.js</code> ใน git/Vercel, เพิ่ม <code>tools/make_embed_js.py</code> และ <code>docs/LOCAL_PREVIEW.md</code> สำหรับทีมที่เปิดดูในเครื่อง</li>
+      </ul>
+      <h4>2. Performance pass (v27)</h4>
+      <ul>
+        <li>✓ <code>tools/optimize_glb.py</code>: texture ≤1024 px WebP + Draco geometry ผ่าน gltf-transform; export script ใน Blender เรียกให้อัตโนมัติ (ไฟล์ดิบเก็บเป็น <code>*.raw.glb</code> ไม่ขึ้น git)</li>
+        <li>✓ Dashboard รวม mesh ของตกแต่งที่วัสดุเดียวกันตอนโหลด (1,711 → ~375 mesh) โดยไม่แตะอุปกรณ์ <code>DEV_*</code>, breaker และ click target ทั้ง 162 จุด</li>
+        <li>✓ Shadow map คำนวณเฉพาะตอนโหลด/ซ่อนหลังคา/สลับ PBR, แก้มุมกล้อง Transition ที่เคยอยู่เหนือหลังคา</li>
+        <li>✓ บันทึกผลก่อน/หลังใน <code>docs/PERFORMANCE_2026-12-07.md</code></li>
+      </ul>
+      <h4>3. Realism QA และรายละเอียดภายใน (v28–v35)</h4>
+      <ul>
+        <li>✓ v28 texture จากภาพจริงสำหรับหลังคา OSB / ผนัง / พื้น พร้อม UV ตามขนาดจริง, ปรับสีผ้าเก้าอี้, ลดลำแสงไฟในมุมกล้องห้อง, ป้ายหมุดแสดงเฉพาะ Top view</li>
+        <li>✓ v29 โครงเหล็กดำแนวขวางใต้หลังคาโค้ง A3/A4 (ห้องละ 4 เส้น)</li>
+        <li>✓ v30 หลอดไฟระย้าแก้วใสมีไส้หลอด, เสาเหล็กมุมห้องและคานหัวผนัง, โน้ตบุ๊ก/แก้ว/ขวดน้ำ/กล่องทิชชู่บนโต๊ะ</li>
+        <li>✓ v31 ลดไฟระย้า A4 ลงมาระดับหัวผนัง (~1.95 m)</li>
+        <li>✓ v32 ไม้เลื้อยแขวนผนังข้างแบนเนอร์, เก้าอี้แคมป์พับพิงผนัง A3</li>
+        <li>✓ v33–v35 ตามคำขอ: ลบโต๊ะพับเล็กข้างประตู A3 และถังขยะ A4, จัดโน้ตบุ๊กโต๊ะยาวห้องกลางให้วางข้างกันไม่ชนกัน</li>
+        <li>✓ Texture พื้น/ผนังรอบสุดท้าย: ผนังไม้ตีเกล็ดเรียบกว้าง 30 cm มีร่อง, พื้นแผ่น 1.22×2.44 m ผิวเงาแบบในภาพ</li>
+        <li>✓ บันทึกจุดที่แก้และจุดที่ยังต่างใน <code>docs/REALISM_QA_2026-12-07.md</code></li>
+      </ul>
+      <h4>ข้อสังเกตและงานถัดไป</h4>
+      <ul>
+        <li>ของชิ้นเล็กในภาพที่ยังไม่ได้ทำ: เป้สีดำ, ต้นไม้เล็กบนโต๊ะ A4, กล่องเคสดำใกล้หน้าต่าง A3</li>
+        <li>เวลาโหลดหน้าที่เหลือ (~7 วินาทีหลังไฟล์มาถึง) ส่วนใหญ่เป็นการแตก Draco/WebP และ compile shader — ลดจำนวนวัสดุ (148 แบบ) ได้ถ้าจำเป็น</li>
+        <li>ยังไม่ได้วัดบนมือถือจริง; <code>.git</code> ในเครื่องยังเป็น loose objects 838 MB — รัน <code>git gc</code> ได้โดยไม่กระทบ GitHub</li>
+      </ul>
+      <div class="next-box"><b>สถานะท้ายวัน 7 ธ.ค.:</b> Dashboard โหลด <code>a3_a4_transition_visual_master_v35.glb</code> (5.2 MB) · ตรวจภาพทั้งใน Blender และบนเว็บทุกรอบ · รอ push/deploy ขึ้น Vercel</div>
     </article>
   </section>
 
