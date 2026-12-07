@@ -48,3 +48,9 @@ WebGL textures from local files); the flat colours are used there.
   (`PROP_*_LAPTOP_*`), mugs, two insulated water bottles and a tissue box on the
   A4, transition, A3 work and A3 round tables. The A4 lantern 02 moved 4 cm north
   to make room for a laptop.
+
+## v31
+
+- A4 string lights lowered to wall-top level: anchors under
+  `ARCH_A4_STEEL_TOP_BEAM_W` (z 1.94 m) and the transition roof west beam
+  (z 1.97 m), 15 cm sag (lowest point 1.80 m), 49 clear glass bulbs.
