@@ -50,3 +50,21 @@ before and after differ by less than 0.1 % of pixels (WebP/Draco rounding).
 - Next export: running the Blender export script now optimizes automatically
   (needs Node.js for `npx`). The plain export is kept as `*.raw.glb` (ignored
   by git and Vercel).
+
+## Production check after deploy (v27)
+
+Same machine and method, `https://iv3diotproject.vercel.app/app/room_3d_preview_v2`:
+
+| | v26 (morning) | v27 (after deploy) |
+|---|---|---|
+| GLB transferred | 13.6 MB, 3.5 s | 2.0 MB, 1.7 s |
+| Page ready (status READY / TOP VIEW) | 13.2 s* | 9.7 s |
+| Top overview | 1,714 calls | 370 calls, 12.1 ms |
+| A3 camera corner | 1,165 calls | 230 calls, 15.7 ms |
+| Transition camera (new preset) | - | 134 calls, 12.0 ms |
+
+\* v26 GLB was already in the browser cache for that reading.
+
+Console: no errors (the hero image 404 is fixed). After the GLB arrives,
+most of the remaining load time is Draco/WebP decoding and first-frame shader
+compilation.
