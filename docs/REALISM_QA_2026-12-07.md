@@ -190,3 +190,8 @@ WebGL textures from local files); the flat colours are used there.
 - สร้าง `app/textures/wall_wood_basecolor.jpg` ใหม่ (แผ่น 0.30 m, ร่อง V, ลายเสี้ยนละเอียด, tile 1.2 m ต่อเนื่อง) โทนสีเท่าเดิม
 - เพิ่ม `app/textures/wall_wood_bump.jpg` และรองรับ bump map ใน `WEB_TEX` (ช่องที่ 5–6: path, bumpScale) ผนังใช้ bumpScale 0.02 (0.0025 จางเกินไป)
 - ไม่ต้อง export GLB ใหม่
+
+## 9 ธ.ค. 2569 — ซ่อน object ใน demo (ตามคำขอ)
+
+- ซ่อนใน dashboard (ไม่แก้ .blend): ฐานยึดโคมบนเพดาน `POLISH_06_DEV_{A3,A4,A3_A4_TRANSITION}_LIGHT_CEILING_01_MOUNT_1/_2` รวมสกรู `_MOUNT_SCREW_1/_2`, และ `ARCH_TRANSITION_SOUTH_DRIP_EDGE`, `ARCH_TRANSITION_SOUTH_FASCIA`
+- หมายเหตุ: ในไฟล์ไม่มี `..._LIGHT_CEILING_02_MOUNT` ชื่อจริงคือ `..._01_MOUNT_1/_2`
