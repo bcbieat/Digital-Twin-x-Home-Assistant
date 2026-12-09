@@ -121,3 +121,11 @@ WebGL textures from local files); the flat colours are used there.
   (they were floating 11 cm below the A3/A4 roof).
 - This moves the `DEV_*_LIGHT_CEILING_01` device objects; their names and
   dashboard keys are unchanged and the light cones follow the new height.
+
+## v39 (9 Dec 2026): timber lamp hoods
+
+- Honey timber hood around each suspended ceiling light
+  (`POLISH_61_A3/A4/TRANSITION_LAMP_TIMBER_HOOD`): 18 mm side, end and top boards,
+  open underneath with three thin battens, material `FURN_Lamp_Hood_Oak`.
+  Named without WOOD/LIGHT so the dashboard keeps its own colour and the
+  light device keys are unaffected.

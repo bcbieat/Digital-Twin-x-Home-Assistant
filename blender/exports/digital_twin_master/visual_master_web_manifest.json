@@ -1,7 +1,7 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v38: ceiling lights hung on twin suspension wires with power cords - A3/A4 lowered 0.40 m, transition 0.08 m; canopies moved up to the roof underside).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v39: honey timber hoods around the three suspended ceiling lights).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
-  "count": 1959,
+  "count": 1962,
   "objects": [
     "ARCH_A3_DOOR_FRAME_5.00",
     "ARCH_A3_DOOR_FRAME_6.20",
@@ -1413,6 +1413,9 @@
     "POLISH_60_A4_LAMP_POWER_CORD",
     "POLISH_60_TRANSITION_LAMP_HANGER_WIRES",
     "POLISH_60_TRANSITION_LAMP_POWER_CORD",
+    "POLISH_61_A3_LAMP_TIMBER_HOOD",
+    "POLISH_61_A4_LAMP_TIMBER_HOOD",
+    "POLISH_61_TRANSITION_LAMP_TIMBER_HOOD",
     "PROP_A3_ALUMINIUM_COOLER_BODY",
     "PROP_A3_ALUMINIUM_COOLER_TRIM",
     "PROP_A3_CAMP_WAGON_DUFFEL_BAG",
