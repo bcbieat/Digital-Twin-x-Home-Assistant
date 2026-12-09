@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 9 ธันวาคม 2569 · แผนงาน Handoff Package + Demo Polish</div>
+    <div class="date">อัปเดตล่าสุด: 9 ธันวาคม 2569 · สรุปงาน Handoff Package + Realism Detail (v35 → v64)</div>
   </header>
 
   <div class="stats">
@@ -623,6 +623,69 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>ทดลองรวมวัสดุที่ค่าเหมือนกันตอน export เพื่อลดเวลา compile shader แล้วเทียบก่อน/หลัง</li>
       </ul>
       <div class="next-box"><b>หมายเหตุ:</b> ไฟล์ <code>.blend</code> หลักในเครื่องมีการแก้หลัง commit ล่าสุด (ไม่ใช่จากรอบทำงานของ Claude) — ยังไม่รวมใน commit นี้ รอยืนยันก่อนว่าจะเก็บหรือคืนค่า</div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">9 ธันวาคม 2569 · Handoff Package + Realism Detail (Visual Master v35 → v64)</span></div>
+    <article class="daily">
+      <h3>เอกสารส่งต่อทีมพร้อม · Demo ใกล้ภาพถ่ายจริงทั้งพื้น ผนัง หลังคา และงานระบบไฟฟ้า</h3>
+      <div class="readiness-grid" aria-label="ผลงานวันที่ 9 ธันวาคม">
+        <div class="readiness ready"><small>Handoff</small><strong>README + Device Mapping</strong><p><code>README.md</code>, <code>docs/DEVICE_MAPPING.md</code> และ <code>config/device-mapping.dashboard.json</code> (อุปกรณ์ 13 จุด + breaker 2 ชุด, ไม่มี token/URL ของ HA)</p></div>
+        <div class="readiness ready"><small>Performance</small><strong>โหลดพร้อมใช้ ~3.2 วินาที</strong><p>โปรไฟล์คุณภาพสำหรับมือถือ, <code>?quality=high|low</code>, HUD วัดผล <code>?perf=1</code> พร้อมปุ่ม Copy; วัสดุ 355 แบบ compile เหลือ 4 shader program</p></div>
+        <div class="readiness ready"><small>Realism</small><strong>29 รอบ export (v36–v64)</strong><p>เทียบภาพถ่ายทุกมุมรวมโฟลเดอร์ภาพรวมห้อง แก้ทั้ง texture, โครงสร้าง, ประตูหน้าต่าง, วิวนอกห้อง และงานไฟฟ้า</p></div>
+        <div class="readiness pending"><small>รอดำเนินการ</small><strong>Push + Deploy</strong><p>commit ครบในเครื่อง รอรัน <code>git push origin main</code> และ <code>npx vercel --prod</code></p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>Commits วันนี้</small><strong>56</strong></div>
+        <div class="week-meta-card"><small>โมเดลปัจจุบัน</small><strong>v64 · 5.3 MB</strong></div>
+        <div class="week-meta-card"><small>บันทึก QA</small><strong>docs/REALISM_QA_2026-12-07.md</strong></div>
+      </div>
+      <h4>1. Handoff package และ Performance</h4>
+      <ul>
+        <li>✓ README ภาษาไทย: ลิงก์ demo, วิธีเปิดในเครื่อง, โครงสร้างโฟลเดอร์, ขั้นตอน export Blender → GLB และ deploy</li>
+        <li>✓ รายการอุปกรณ์ + ตำแหน่ง + วงจร breaker สำหรับจับคู่ entity Home Assistant; แก้ key ปลั๊กที่สลับทิศ และชิ้นส่วน CCTV ที่ถูกจัดเป็นทีวี</li>
+        <li>✓ วิเคราะห์เวลาโหลด (ตัวเลข 7 วินาทีเดิมเกิดจากแท็บซ่อน), โปรไฟล์มือถือ (pixel ratio 1.25, เงา 1024) และ HUD <code>?perf=1</code></li>
+      </ul>
+      <h4>2. หลังคา</h4>
+      <ul>
+        <li>✓ OSB โทนส้มอำพัน ลายชิ้นไม้กลมกลืน เรืองแสงเล็กน้อยแทนแสงกลางวัน และแต่ละแผ่นสีต่างกันเล็กน้อย</li>
+        <li>✓ โครงเหล็กเรียวลงเหลือ 4.5 cm (v54) และลดซี่ตามยาวเหลือ 6 แถวให้แผ่น OSB ใหญ่ตามรูป</li>
+        <li>✓ เพดานห้องเชื่อมสีเข้มตามรูป; หน้าจั่วเป็นไม้ฝา ช่องกลางไม้แนวนอนพร้อมกรอบเหล็กดำ (v52, v56)</li>
+        <li>✓ โคมไฟ A3/A4 ห้อยลง 40 cm และมีโคมไม้ครอบ (v38–v39)</li>
+      </ul>
+      <h4>3. ผนังและพื้น</h4>
+      <ul>
+        <li>✓ ผนังไม้ฝาลายเสี้ยนนูน (bump map) ร่องเส้นสว่างบางตามรูปใกล้; ไม้แนวนอนใต้หน้าต่าง</li>
+        <li>✓ พื้นลามิเนตแผ่นแคบ ~20 cm โทนน้ำตาลแดงเข้ม ผิวมันเงา</li>
+        <li>✓ เหล็กดำ: คานหัวผนังแบบบางแนบผนัง, วงกบเหล็กประตู, แถบรอยต่อห้อง, ปรับสีเหล็กเป็นดำล้วน</li>
+        <li>✓ กวาดชิ้นส่วนลอย 51 จุด (v46) และแก้บานพับ/รูกุญแจ/สลักขาโต๊ะ/มือจับประตูที่ลอย</li>
+      </ul>
+      <h4>4. ประตู หน้าต่าง และวิวนอกห้อง</h4>
+      <ul>
+        <li>✓ หน้าต่างสองบานคั่นไม้ 9 cm, ม่านม้วน A4 ฝั่งตะวันตกดึงลงสุดตามรูป</li>
+        <li>✓ วิวจริงนอกกระจก: ลานจอดรถหลังคาโซลาร์ที่หน้าต่าง, วิวเฉพาะของประตู A3 และ A4 จากรูป</li>
+        <li>✓ ไฟกระพริบห้อยโค้ง 3 เส้นกลางห้อง A4 หลอดแก้วเรืองแสงขาวอุ่น (v48)</li>
+      </ul>
+      <h4>5. งานระบบไฟฟ้าและการทำงานใน Dashboard</h4>
+      <ul>
+        <li>✓ ท่อร้อยสายจากตู้เบรกเกอร์ A3, ใต้ปลั๊กทุกจุด และเหนือสวิตช์ไฟ; ไฟสถานะแดงบนปลั๊ก</li>
+        <li>✓ แก้ปลั๊กห้องเชื่อมที่ไม่มีรูเต้ารับ (v58) และปลั๊ก A3 จุด 02 ที่จมผนัง</li>
+        <li>✓ สายกล้อง CCTV ลงมุมห้องและเสียบปลั๊กจริง (v63); ปลั๊กพ่วง A4 เสียบผนัง + สายชาร์จโน้ตบุ๊ก 2 เครื่อง (v64)</li>
+        <li>✓ ปลั๊กอัจฉริยะไม่มืดเมื่อปิด (ดับแค่ไฟสถานะ) และอุปกรณ์ที่เสียบอยู่เปิด-ปิดตามปลั๊ก: ทีวี ↔ Transition North, CCTV ↔ NE (A3)</li>
+      </ul>
+      <h4>6. ปรับตามคำขอ (ซ่อน/ลบ)</h4>
+      <ul>
+        <li>ซ่อนในเดโม: header ห้องเชื่อม, สลักตงห้องเชื่อม, ฐานยึดโคม, สายไฟ/ลวดแขวนโคม, fascia และ drip edge ห้องเชื่อม, ซี่หลังคาที่ถี่เกิน, ชิ้นปลอกขาโต๊ะ A3</li>
+        <li>ลบ: เป้ A4, กล่อง hard case A3, ฐานยึด diffuser A3/A4, เชือกม่าน A3 บาน 2</li>
+      </ul>
+      <h4>ข้อสังเกตและงานถัดไป</h4>
+      <ul>
+        <li>ยังไม่ได้วัดบนมือถือจริง (เปิด <code>/app/room_3d_preview_v2?perf=1</code> แล้วกด Copy ส่งตัวเลขมา)</li>
+        <li>วิวนอกหน้าต่าง A4 ฝั่งตะวันตกยังใช้รูปเดียวกับ A3 (กลับด้าน) — รอรูปวิวจริงฝั่งนั้น</li>
+        <li>ปลั๊ก A3 SE, A4 SW และ Transition South ยังไม่มีอุปกรณ์เสียบ; โคม A3/A4 ไม่มีลวดแขวนในเดโม (ตามคำขอ) จึงดูลอย</li>
+      </ul>
+      <div class="next-box"><b>สถานะท้ายวัน 9 ธ.ค.:</b> Dashboard โหลด <code>a3_a4_transition_visual_master_v64.glb</code> (5.3 MB) · ตรวจภาพบนเว็บทุกรอบไม่มี error · รอ push/deploy ขึ้น Vercel</div>
     </article>
   </section>
 
