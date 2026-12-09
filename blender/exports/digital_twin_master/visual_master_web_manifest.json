@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v55: two dark conduits with clips from the A3 breaker box down to the outlet below it, as in the A3 door photo).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v56: wall-top beams rebuilt thin and flush (6 x 1.5 cm), transition headers slimmed to 6 x 8 cm, new black gable frames; all still hidden in the demo pending review).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -75,6 +75,10 @@
     "ARCH_A3_STEEL_POST_NE",
     "ARCH_A3_STEEL_POST_SE",
     "ARCH_A3_STEEL_TOP_BEAM_E",
+    "ARCH_A3_ROOF_GABLE_N_FRAME",
+    "ARCH_A3_ROOF_GABLE_S_FRAME",
+    "ARCH_A4_ROOF_GABLE_N_FRAME",
+    "ARCH_A4_ROOF_GABLE_S_FRAME",
     "DECOR_A3_WALL_CONDUIT_01",
     "ARCH_A3_ROOF_GABLE_N_CENTER_PANEL",
     "ARCH_A3_ROOF_GABLE_S_CENTER_PANEL",
