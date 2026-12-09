@@ -341,3 +341,8 @@ WebGL textures from local files); the flat colours are used there.
 
 - ลบ `POLISH_37_A3/A4_DIFFUSER_MOUNT_1/2` ออกจาก .blend และ manifest (ของห้องเชื่อม `POLISH_37_TRANS_*` ยังอยู่)
 - ซ่อนในเดโม: `POLISH_60_A3/A4_LAMP_POWER_CORD` และ `POLISH_60_A3/A4_LAMP_HANGER_WIRES`
+
+## v62 (9 ธ.ค. 2569) — ลบเชือกม่าน A3 บาน 2 และซ่อนสายไฟโคมห้องเชื่อม (ตามคำขอ)
+
+- ลบ `DECOR_A3_WINDOW_02_BLIND_CORD` ออกจาก .blend และ manifest
+- ซ่อนในเดโม: `POLISH_60_TRANSITION_LAMP_POWER_CORD`

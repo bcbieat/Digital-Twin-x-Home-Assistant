@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v61: A3/A4 diffuser mounts deleted).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v62: A3 window 02 blind cord deleted).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -342,7 +342,6 @@
     "DECOR_A3_WINDOW_01_BLIND_FABRIC",
     "DECOR_A3_WINDOW_01_BLIND_HEM_BAR",
     "DECOR_A3_WINDOW_02_BLIND_CASSETTE",
-    "DECOR_A3_WINDOW_02_BLIND_CORD",
     "DECOR_A3_WINDOW_02_BLIND_FABRIC",
     "DECOR_A3_WINDOW_02_BLIND_HEM_BAR",
     "DECOR_A4_DOOR_KEYHOLE",
