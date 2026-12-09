@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v50: deep black steel headers over the A3/transition and A4/transition openings, matching the black band in the photos).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v51: A3 hard case prop removed).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -1447,8 +1447,6 @@
     "PROP_A3_FOLDED_CHAIR_03_ARMREST",
     "PROP_A3_FOLDED_CHAIR_03_CANVAS",
     "PROP_A3_FOLDED_CHAIR_03_STEEL_FRAME",
-    "PROP_A3_HARD_CASE_BODY",
-    "PROP_A3_HARD_CASE_HARDWARE",
     "PROP_A3_LAPTOP_01_BODY",
     "PROP_A3_LAPTOP_01_DISPLAY",
     "PROP_A3_LAPTOP_01_KEYBOARD",
