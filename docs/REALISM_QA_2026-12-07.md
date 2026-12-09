@@ -232,3 +232,4 @@ WebGL textures from local files); the flat colours are used there.
 
 - รูป A3 SE / A4 NW เห็นแถบเหล็กดำลึกพาดเหนือช่องเปิดระหว่างห้องกับห้องเชื่อม แต่โมเดลมีแค่ `ARCH_TRANSITION_FLAT_ROOF_EAST/WEST_BEAM` สูง 5.6 cm
 - เพิ่ม `ARCH_TRANSITION_HEADER_EAST` (x 4.34–4.46) และ `ARCH_TRANSITION_HEADER_WEST` (x 2.34–2.46): กว้าง 12 cm สูง 13 cm (z 1.84–1.97) ยาวตลอดช่อง (y 0.09–3.47) ชนแถบรอยต่อทั้งสองฝั่ง; ฝั่ง A4 เว้นระยะไฟกระพริบที่ x ≤ 2.336
+- ซ่อนในเดโม (ตามคำขอ): `ARCH_TRANSITION_HEADER_EAST`, `ARCH_TRANSITION_HEADER_WEST` (ยังอยู่ใน .blend และ GLB)
