@@ -221,3 +221,4 @@ WebGL textures from local files); the flat colours are used there.
 
 - ในรูปหลอดกลมใสดูเป็นลูกแก้วสีขาวสว่าง แต่ในเว็บเป็นแก้วใสเกือบมองไม่เห็น (opacity 0.22) และไส้หลอดไม่เรืองแสง
 - object ที่ชื่อมี `STRING_LIGHTS`: แก้ว `DECOR_String_Light_Clear_Glass` สีขาวอุ่น opacity 0.6 เรืองแสงอ่อน (0xfff0d0, 0.5); ไส้หลอด `DECOR_String_Light_Filament` เรืองแสงส้มอุ่น (0xffb860, 2.2)
+- ซ่อนเพิ่มในเดโม (ตามคำขอ): `ARCH_A4_STEEL_TOP_BEAM_N`, `ARCH_A3_STEEL_TOP_BEAM_N`, `ARCH_A3_STEEL_TOP_BEAM_S` (ยังแสดง `ARCH_A4_STEEL_TOP_BEAM_S`)
