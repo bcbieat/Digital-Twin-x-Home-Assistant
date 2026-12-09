@@ -151,3 +151,7 @@ WebGL textures from local files); the flat colours are used there.
 - เพิ่ม `ARCH_A3/A4_DOOR_STEEL_CASING`: วงกบเหล็กดำสองข้างประตูกระจก (A4 เว้นระยะสวิตช์ `DEV_A4_SWITCH_WALL_01`)
 - Dashboard: กระจกประตูและหน้าต่าง A3/A4 แสดงวิวสวนจากรูปจริง (`app/textures/garden_view.jpg`, ครอปจากรูป A3 NE) แทนสีขาวเรียบ ใช้ MeshBasicMaterial ไม่มีผลต่อ performance
 - GLB v43 ขนาด 5.2 MB (raw 27.0 MB)
+
+## v44 (9 ธ.ค. 2569) — รูกุญแจประตูไม่ลอย
+
+- `DECOR_A3/A4_DOOR_KEYHOLE` และ `_KEYHOLE_ROSE` เดิมลอยหน้าบานประตู 49 mm: เลื่อนเข้าไปแนบผิวกรอบบาน (y = 0.12) และขยับขวา 9 mm ไม่ให้ทับคิ้วไม้ (bead)

@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v43: black steel top beams along the A3/A4 north and south walls, and steel casings around both glass doors, to match the photos).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v44: A3/A4 door keyholes and rose plates seated on the sash stile, no longer floating 49 mm in front).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
