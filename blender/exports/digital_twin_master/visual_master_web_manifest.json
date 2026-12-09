@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v42: A3/A4 door hinges seated on the wood frame face, no longer floating 21 mm in front).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v43: black steel top beams along the A3/A4 north and south walls, and steel casings around both glass doors, to match the photos).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -75,6 +75,12 @@
     "ARCH_A3_STEEL_POST_NE",
     "ARCH_A3_STEEL_POST_SE",
     "ARCH_A3_STEEL_TOP_BEAM_E",
+    "ARCH_A3_STEEL_TOP_BEAM_N",
+    "ARCH_A3_STEEL_TOP_BEAM_S",
+    "ARCH_A3_DOOR_STEEL_CASING",
+    "ARCH_A4_STEEL_TOP_BEAM_N",
+    "ARCH_A4_STEEL_TOP_BEAM_S",
+    "ARCH_A4_DOOR_STEEL_CASING",
     "ARCH_A3_WINDOW_01_REF_CENTER_MULLION",
     "ARCH_A3_WINDOW_01_REF_LATCH",
     "ARCH_A3_WINDOW_01_REF_WOOD_BOTTOM",

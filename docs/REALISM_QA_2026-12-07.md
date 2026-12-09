@@ -144,3 +144,10 @@ WebGL textures from local files); the flat colours are used there.
 ## v42
 
 - Door hinges (`POLISH_57_A3/A4_DOOR_HINGE_*`, 24 parts) moved 21 mm back onto the wood frame face; they were floating in front of the door.
+
+## v43 (9 ธ.ค. 2569) — คานเหล็กดำบนผนัง, กรอบเหล็กประตู, วิวสวนนอกกระจก
+
+- เพิ่ม `ARCH_A3/A4_STEEL_TOP_BEAM_N/S`: คานเหล็กดำตามแนวผนังเหนือ/ใต้ที่ระดับ 1.90–2.00 m (ฝั่งใต้เว้นช่วงประตู) ให้ตรงกับแถบดำในรูปถ่าย
+- เพิ่ม `ARCH_A3/A4_DOOR_STEEL_CASING`: วงกบเหล็กดำสองข้างประตูกระจก (A4 เว้นระยะสวิตช์ `DEV_A4_SWITCH_WALL_01`)
+- Dashboard: กระจกประตูและหน้าต่าง A3/A4 แสดงวิวสวนจากรูปจริง (`app/textures/garden_view.jpg`, ครอปจากรูป A3 NE) แทนสีขาวเรียบ ใช้ MeshBasicMaterial ไม่มีผลต่อ performance
+- GLB v43 ขนาด 5.2 MB (raw 27.0 MB)
