@@ -254,3 +254,9 @@ WebGL textures from local files); the flat colours are used there.
 
 - เพิ่ม `ARCH_A3/A4_ROOF_GABLE_N/S_CENTER_PANEL` แผ่นกว้าง 1.2 m กลางห้อง จากหัวผนัง 2.0 m ถึง 2.83 m (ใต้โค้งหลังคา) วางหน้าแผ่นหน้าจั่ว ชื่อมี ROOF จึงถูกซ่อนใน Top view
 - ในเว็บใช้บทบาท `wallh` (`app/textures/wall_wood_basecolor_h.jpg` + `wall_wood_bump_h.jpg` คือเท็กซ์เจอร์ผนังหมุน 90°) ได้ไม้แนวนอนตามรูป ส่วนข้างยังเป็นไม้แนวตั้ง
+
+## v53 (9 ธ.ค. 2569) — หน้าต่างสองบานไม้ และไม้แนวนอนใต้หน้าต่าง
+
+- อ้างอิง `รูปภาพรวมของห้อง/ผนัง A3 ทิศ east.jpg` และ `รูปตัวอย่างไว้ทำพื้นผิว/หน้าต่าง.jpg`: หน้าต่างแต่ละช่องเป็นสองบาน กรอบบานเป็นไม้ ตรงกลางเป็นไม้สองเส้นติดกัน; ผนังใต้หน้าต่างเป็นแผ่นไม้แนวนอน
+- `ARCH_A3/A4_WINDOW_01/02_REF_CENTER_MULLION`: เปลี่ยนจากเหล็กดำ 4.5 cm เป็นไม้ `PALETTE_Joinery_Warm_Wood` กว้าง 9 cm (ในเว็บกำหนดบทบาท wood)
+- ในเว็บ `ARCH_A3_EAST_WALL_BELOW_WINDOWS` / `ARCH_A4_WEST_WALL_BELOW_WINDOWS` ใช้บทบาท `wallh` (ไม้แนวนอน)
