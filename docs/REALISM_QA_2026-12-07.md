@@ -310,3 +310,4 @@ WebGL textures from local files); the flat colours are used there.
 - `ARCH_TRANSITION_HEADER_EAST/WEST`: ลดเหลือ 6×8 cm (z 1.892–1.972) เดิม 12×13 cm
 - เพิ่ม `ARCH_A3/A4_ROOF_GABLE_N/S_FRAME`: เหล็กดำกว้าง 3 cm กรอบช่องกลางหน้าจั่ว (สองเสาข้าง + คานบน) ตามรูป
 - ทั้งหมดยังอยู่ในรายการซ่อนของเดโม ทดสอบแบบแสดงผลเทียบรูปแล้ว รอผู้ใช้เลือกว่าจะแสดงชุดไหน
+- ผู้ใช้เลือกแสดงทั้งสามชุดในเดโม: เอา `STEEL_TOP_BEAM_[NS]`, `TRANSITION_HEADER_*` และ `ROOF_GABLE_*_FRAME` ออกจากรายการซ่อน
