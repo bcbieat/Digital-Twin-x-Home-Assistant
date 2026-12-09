@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v53: A3/A4 window centre mullions are wood and 9 cm wide, like the two sash stiles in the photos).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v54: A3/A4 roof ribs and cross frames slimmed to 45 mm, as thin as the framing in the photos).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
