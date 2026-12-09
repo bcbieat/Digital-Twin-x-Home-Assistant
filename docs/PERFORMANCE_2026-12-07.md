@@ -68,3 +68,30 @@ Same machine and method, `https://iv3diotproject.vercel.app/app/room_3d_preview_
 Console: no errors (the hero image 404 is fixed). After the GLB arrives,
 most of the remaining load time is Draco/WebP decoding and first-frame shader
 compilation.
+
+## 9 Dec 2026: load breakdown, mobile profile and on-device HUD
+
+Production v36 on the Acer Nitro (built-in browser pane, visible):
+
+| Step | Time from navigation |
+|---|---|
+| DOM ready | 1.1 s |
+| GLB downloaded (2.0 MB transferred) | 2.7 s |
+| Draco decode + scene setup, status READY | 3.2 s |
+
+The earlier "~7 s after download" reading on 7 Dec was taken with the pane
+hidden (background tab throttling); with the pane visible the whole load is
+about 3 s. Draco decode of the model takes ~0.4 s; materials are not the
+bottleneck (the 355 scene materials compile to only 4 shader programs), so
+no material merge is needed.
+
+Mobile profile (`QUALITY`): on touch devices or screens < 820 px the
+dashboard caps pixel ratio at 1.25 (was 1.7), uses a 1024 px shadow map
+(was 2048) and hard-edged PCF shadows. Override with `?quality=high` or
+`?quality=low`.
+
+On-device HUD: add `?perf=1` to the URL to show FPS, worst frame, draw
+calls, triangles, GLB size/time, model-in / ready / first-frame times, GPU
+and user agent, with a Copy button. Use this to record real phone results:
+
+`https://iv3diotproject.vercel.app/app/room_3d_preview_v2?perf=1`
