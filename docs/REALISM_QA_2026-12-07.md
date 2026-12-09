@@ -325,3 +325,4 @@ WebGL textures from local files); the flat colours are used there.
 - สาเหตุ: ชิ้น `QA_ELECTRICAL_DETAIL__*` ทุกจุดตั้งไม่เรนเดอร์ (ไม่ถูก export) หน้าปลั๊กที่เห็นจริงคือ `*_BRASS_PLATE`, `*_SOCKET_*`, `*_RECEPTACLE_*`; ปลั๊กห้องเชื่อมมี `*_DETAIL_PLATE_SEAM`/`_DETAIL_SCREW_*` บังหน้าเต้ารับทั้งหมด (ของ A3 อยู่หลังกล่อง) ไม่มีชิ้นรู `RECEPTACLE_*` และเต้ารับของจุด 02 บิดเบี้ยว
 - แก้: ลบเพลทบัง/สกรู/เต้ารับเดิมของ `DEV_A3_A4_TRANSITION_OUTLET_WALL_01/02` แล้วคัดลอกเพลททองเหลือง เต้ารับ และรู (9 ชิ้น) จาก `DEV_A3_OUTLET_WALL_01` หมุนให้หันเข้าห้อง
 - ย้ายไฟ LED (v57) ของทุกจุดมาติดบนเพลททองเหลือง (เดิมลอยหน้าเพลท ~1 cm เพราะอ้างอิงหน้ากาก QA ที่ไม่เรนเดอร์)
+- ซ่อนในเดโม (ตามคำขอ): `ARCH_TRANSITION_HEADER_EAST/WEST` และ `POLISH_30_TRANSITION_JOIST_1/2_FASTENER_1–5`
