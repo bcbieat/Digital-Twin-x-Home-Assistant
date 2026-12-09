@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v63: CCTV cable ends in a white power plug seated in socket 02 of outlet A3 02).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v64: A4 power strip plugged into outlet A4 NW socket 02, laptop charger cables to both A4 laptops, strip power LED).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -75,6 +75,11 @@
     "ARCH_A3_STEEL_POST_NE",
     "ARCH_A3_STEEL_POST_SE",
     "ARCH_A3_STEEL_TOP_BEAM_E",
+    "PROP_A4_POWER_STRIP_WALL_PLUG",
+    "PROP_A4_LAPTOP_CHARGER_PLUGS",
+    "PROP_A4_LAPTOP_01_CHARGER_CABLE",
+    "PROP_A4_LAPTOP_02_CHARGER_CABLE",
+    "DEV_A4_OUTLET_WALL_02_DETAIL_STRIP_POWER_LED",
     "DEV_A3_CAMERA_01_POWER_PLUG",
     "DEV_A3_SWITCH_WALL_01_DETAIL_CONDUIT",
     "DEV_A4_SWITCH_WALL_01_DETAIL_CONDUIT",
