@@ -129,3 +129,7 @@ WebGL textures from local files); the flat colours are used there.
   open underneath with three thin battens, material `FURN_Lamp_Hood_Oak`.
   Named without WOOD/LIGHT so the dashboard keeps its own colour and the
   light device keys are unaffected.
+
+## v40
+
+- Removed `PROP_A4_BACKPACK_*` at the user's request.

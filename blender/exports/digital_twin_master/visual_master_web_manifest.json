@@ -1,7 +1,7 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v39: honey timber hoods around the three suspended ceiling lights).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v40: removed PROP_A4_BACKPACK).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
-  "count": 1962,
+  "count": 1960,
   "objects": [
     "ARCH_A3_DOOR_FRAME_5.00",
     "ARCH_A3_DOOR_FRAME_6.20",
@@ -1439,8 +1439,6 @@
     "PROP_A3_LAPTOP_01_KEYBOARD",
     "PROP_A3_MUG_01",
     "PROP_A3_MUG_02",
-    "PROP_A4_BACKPACK_BODY",
-    "PROP_A4_BACKPACK_STRAPS",
     "PROP_A4_DESK_SUCCULENT_PLANTER",
     "PROP_A4_DESK_SUCCULENT_ROSETTE",
     "PROP_A4_LAPTOP_01_BODY",
