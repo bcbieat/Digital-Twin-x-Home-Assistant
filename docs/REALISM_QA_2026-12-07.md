@@ -110,3 +110,14 @@ WebGL textures from local files); the flat colours are used there.
 - Door and window glass (A3/A4 doors, A3 east and A4 west windows) now read as
   bright daylight (pale green-grey with a soft glow) instead of dark teal, as in
   the photos. Lantern glass unchanged.
+
+## v38 (9 Dec 2026): suspended ceiling lights
+
+- The three ceiling lights now hang on twin steel suspension wires with a black
+  power cord (`POLISH_60_A3/A4/TRANSITION_LAMP_HANGER_WIRES`, `..._LAMP_POWER_CORD`).
+- A3 and A4 fixtures lowered 0.40 m (bottom at 2.32 m); the transition fixture
+  lowered 0.08 m (bottom at 1.80 m) because its flat ceiling is only 2.0 m.
+- The ceiling canopies (`POLISH_06_*_MOUNT_*`) moved up to the roof underside
+  (they were floating 11 cm below the A3/A4 roof).
+- This moves the `DEV_*_LIGHT_CEILING_01` device objects; their names and
+  dashboard keys are unchanged and the light cones follow the new height.

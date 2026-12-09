@@ -1,6 +1,6 @@
 # Device mapping: dashboard keys, GLB nodes and Home Assistant
 
-**Status:** current for dashboard `app/room_3d_preview_v2.html` and model v37 (9 Dec 2026). Home Assistant `entityId` values are still empty: they need the entity inventory from the HA admin.
+**Status:** current for dashboard `app/room_3d_preview_v2.html` and model v38 (9 Dec 2026). Home Assistant `entityId` values are still empty: they need the entity inventory from the HA admin.
 
 Machine-readable copy: `config/device-mapping.dashboard.json`.
 
@@ -13,9 +13,9 @@ Machine-readable copy: `config/device-mapping.dashboard.json`.
 
 | Dashboard key | HA domain (proposed) | Room | GLB node | Where | Breaker circuit |
 |---|---|---|---|---|---|
-| `lightA3` | `light` | A3 | `DEV_A3_LIGHT_CEILING_01` | Ceiling light A3 (5.6, 1.78, 2.78 m) | `lightA3` |
-| `lightMiddle` | `light` | A3_A4_TRANSITION | `DEV_A3_A4_TRANSITION_LIGHT_CEILING_01` | Ceiling light, transition (3.4, 1.78, 1.94 m) | `lightA4` |
-| `lightA4` | `light` | A4 | `DEV_A4_LIGHT_CEILING_01` | Ceiling light A4 (1.2, 1.78, 2.78 m) | `lightA4` |
+| `lightA3` | `light` | A3 | `DEV_A3_LIGHT_CEILING_01` | Ceiling light A3 (5.6, 1.78, 2.38 m) | `lightA3` |
+| `lightMiddle` | `light` | A3_A4_TRANSITION | `DEV_A3_A4_TRANSITION_LIGHT_CEILING_01` | Ceiling light, transition (3.4, 1.78, 1.86 m) | `lightA4` |
+| `lightA4` | `light` | A4 | `DEV_A4_LIGHT_CEILING_01` | Ceiling light A4 (1.2, 1.78, 2.38 m) | `lightA4` |
 | `acA3` | `climate` | A3 | `DEV_A3_AC_WALL_01` | Wall AC A3 (5.6, 0.18, 2.44 m) | `acA3` |
 | `acA4` | `climate` | A4 | `DEV_A4_AC_WALL_01` | Wall AC A4 (1.2, 0.18, 2.43 m) | `acA4` |
 | `plugA3SE` | `switch` | A3 | `DEV_A3_OUTLET_WALL_01` | Smart outlet A3 east wall, south end (6.75, 0.63, 0.46 m) | `plugA3` |
