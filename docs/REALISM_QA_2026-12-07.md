@@ -100,3 +100,13 @@ WebGL textures from local files); the flat colours are used there.
 - Demo: the white strip at the transition/arch roof joints was
   `ARCH_TRANSITION_A3/A4_SEAL_STRIP` (procedural OSB material exports as white);
   hidden in the dashboard together with the roof upstands.
+
+## v37 (9 Dec 2026): roof, windows
+
+- Roof: cross frames now every ~0.6 m (`ARCH_A3/A4_ROOF_CROSS_FRAME_05-07` added,
+  7 per room), so the OSB reads as small framed panels like the photos.
+- OSB colour: texture 20 % brighter and tint 0xe0a070 -> 0xffd27a; measured roof
+  colour in the A3 NE view went from (97, 61, 37) to (125, 91, 53), photo (150, 104, 43).
+- Door and window glass (A3/A4 doors, A3 east and A4 west windows) now read as
+  bright daylight (pale green-grey with a soft glow) instead of dark teal, as in
+  the photos. Lantern glass unchanged.
