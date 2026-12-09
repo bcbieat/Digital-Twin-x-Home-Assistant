@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v49: both A4 west window roller blinds pulled fully down to the sill, as in the A4 SW photo).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v50: deep black steel headers over the A3/transition and A4/transition openings, matching the black band in the photos).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -75,6 +75,8 @@
     "ARCH_A3_STEEL_POST_NE",
     "ARCH_A3_STEEL_POST_SE",
     "ARCH_A3_STEEL_TOP_BEAM_E",
+    "ARCH_TRANSITION_HEADER_EAST",
+    "ARCH_TRANSITION_HEADER_WEST",
     "ARCH_TRANSITION_JOINT_STRIP_S_2.40",
     "ARCH_TRANSITION_JOINT_STRIP_S_4.40",
     "ARCH_TRANSITION_JOINT_STRIP_N_2.40",
