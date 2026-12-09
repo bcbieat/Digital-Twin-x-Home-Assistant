@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v46: floating-detail sweep: door handles, AC end seams, TV LED, AC status marks, window screws, banner/poster hooks, chair stitches, breaker slots, joist and shelf screws seated on their surfaces; zero-area WIP_HERO VECTOR helper lines dropped).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v47: black steel joint strips where A3 and A4 meet the transition, on the north and south walls, matching the photos).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -75,6 +75,10 @@
     "ARCH_A3_STEEL_POST_NE",
     "ARCH_A3_STEEL_POST_SE",
     "ARCH_A3_STEEL_TOP_BEAM_E",
+    "ARCH_TRANSITION_JOINT_STRIP_S_2.40",
+    "ARCH_TRANSITION_JOINT_STRIP_S_4.40",
+    "ARCH_TRANSITION_JOINT_STRIP_N_2.40",
+    "ARCH_TRANSITION_JOINT_STRIP_N_4.40",
     "ARCH_A3_STEEL_TOP_BEAM_N",
     "ARCH_A3_STEEL_TOP_BEAM_S",
     "ARCH_A3_DOOR_STEEL_CASING",
