@@ -1,0 +1,63 @@
+# Innovative Village A3/A4 Digital Twin
+
+โมเดล 3D ของห้อง A3, A4 และทางเชื่อม พร้อม dashboard บนเว็บสำหรับดูสถานะอุปกรณ์ (ไฟ, แอร์, ปลั๊ก, TV, CCTV, เบรกเกอร์) เตรียมไว้เชื่อมกับ Home Assistant แบบอ่านอย่างเดียว
+
+> **สถานะ:** demo · ข้อมูลอุปกรณ์ทั้งหมดเป็น **mock ในเบราว์เซอร์** ยังไม่ได้เชื่อม Home Assistant หรืออุปกรณ์จริง และเบรกเกอร์เป็น visual-only
+
+- **Demo:** https://iv3diotproject.vercel.app/app/room_3d_preview_v2
+- **บันทึกงาน / แผนรายวัน:** [`app/project_management.html`](app/project_management.html)
+
+## เปิดดูในเครื่อง
+
+```
+python -m http.server 8000
+```
+
+แล้วเปิด <http://localhost:8000/app/room_3d_preview_v2.html> · วิธีเปิดแบบไฟล์ตรง (`file://`) อยู่ใน [`docs/LOCAL_PREVIEW.md`](docs/LOCAL_PREVIEW.md)
+
+## โครงสร้างโฟลเดอร์
+
+| Path | มีอะไร |
+|---|---|
+| `app/room_3d_preview_v2.html` | Dashboard หลัก (Three.js r128, ไฟล์เดียว) |
+| `app/textures/` | texture พื้น / ผนัง / หลังคาที่ dashboard ใส่ตอนโหลด |
+| `blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend` | ไฟล์ Blender ต้นฉบับ (ไฟล์ `__pre_*_backup.blend` คือไฟล์สำรองก่อนแก้แต่ละรอบ) |
+| `blender/exports/digital_twin_master/` | โมเดลที่เว็บใช้ `a3_a4_transition_visual_master_vNN.glb` + `visual_master_web_manifest.json` (รายชื่อ object ที่ส่งขึ้นเว็บ) |
+| `blender/scripts/export_visual_master_web.py` | สคริปต์ export จาก Blender |
+| `tools/optimize_glb.py`, `tools/make_embed_js.py` | บีบอัด GLB (WebP + Draco) และสร้างไฟล์ fallback สำหรับ `file://` |
+| `config/` | mapping อุปกรณ์ และ schema + ข้อมูล mock ของ state / activity / history |
+| `docs/` | เอกสารสัญญา (contract), QA และผลวัด performance |
+| `assets/` | รูปถ่ายอ้างอิงและ texture ต้นฉบับ (ไม่ขึ้น Vercel) |
+
+## สำหรับทีม Backend / Home Assistant
+
+1. **รายการอุปกรณ์และชื่อ object:** [`docs/DEVICE_MAPPING.md`](docs/DEVICE_MAPPING.md) และ [`config/device-mapping.dashboard.json`](config/device-mapping.dashboard.json) — dashboard key, domain ที่เสนอ, ชื่อ node ใน GLB, ตำแหน่ง และวงจรเบรกเกอร์ (`entityId` ยังว่าง รอ inventory จากผู้ดูแล HA)
+2. **รูปแบบข้อมูล mock:** [`docs/MOCK_INTEGRATION_SCHEMA.md`](docs/MOCK_INTEGRATION_SCHEMA.md) และ `config/*.schema.json`
+3. **ขอบเขตการเชื่อมต่อ:** [`docs/HOME_ASSISTANT_READ_ONLY_DECISION_2026-11-16.md`](docs/HOME_ASSISTANT_READ_ONLY_DECISION_2026-11-16.md), [`docs/HOME_ASSISTANT_INTEGRATION_GATE_2026-11-16.md`](docs/HOME_ASSISTANT_INTEGRATION_GATE_2026-11-16.md)
+4. **พิกัดและชื่อ asset:** [`docs/ASSET_IDENTITY_COORDINATE_CONTRACT.md`](docs/ASSET_IDENTITY_COORDINATE_CONTRACT.md)
+
+ห้ามใส่ token, URL ของ Home Assistant หรือรหัสผ่านใดๆ ลงใน repo นี้
+
+## แก้โมเดลแล้ว export ขึ้นเว็บ
+
+1. สำรองไฟล์ `.blend` ก่อนแก้ (`cp` เป็น `..._v22__pre_<งาน>_backup.blend`)
+2. แก้ใน Blender แล้วเพิ่มชื่อ object ใหม่ลงใน `visual_master_web_manifest.json`
+3. เพิ่มเลข `VERSION` ใน `blender/scripts/export_visual_master_web.py` แล้วรันสคริปต์ใน Blender (Scripting → Run Script) — จะ export, บีบอัดด้วย `tools/optimize_glb.py` (ต้องมี Node.js) และเขียน `.embed.js` ให้
+4. เปลี่ยนชื่อไฟล์ `visual_master_vNN` ใน `app/room_3d_preview_v2.html` (2 จุด)
+5. ลบ GLB เวอร์ชันก่อนออก (`git rm`) แล้ว commit เฉพาะ `.glb` ใหม่ (`*.raw.glb` และ `*.embed.js` ไม่ขึ้น git)
+
+รายละเอียด workflow: [`docs/BLENDER_WORKFLOW.md`](docs/BLENDER_WORKFLOW.md) · ตั้งชื่อ object อย่าใช้คำ `GLASS`, `FRAME`, `LEAF`, `PLANT`, `POT`, `WOOD` กับของที่ไม่ใช่สิ่งนั้น เพราะ dashboard ใช้ชื่อในการกำหนดสีวัสดุ
+
+## Deploy
+
+```
+git push origin main
+npx vercel --prod
+```
+
+(รันในโฟลเดอร์โปรเจกต์)
+
+## ผลวัดและ QA ล่าสุด
+
+- [`docs/PERFORMANCE_2026-12-07.md`](docs/PERFORMANCE_2026-12-07.md) — GLB 5.2 MB, draw calls ~370 มุม top view
+- [`docs/REALISM_QA_2026-12-07.md`](docs/REALISM_QA_2026-12-07.md) — เทียบภาพถ่ายจริง, สิ่งที่แก้และที่ยังต่าง

@@ -1,0 +1,290 @@
+{
+  "schemaVersion": "0.3-dashboard",
+  "status": "dashboard-current; entity ids pending",
+  "model": "blender/exports/digital_twin_master/a3_a4_transition_visual_master_v35.glb",
+  "dashboard": "app/room_3d_preview_v2.html",
+  "coordinates": "Blender world metres, Z up, +Y north, origin at the A4 south-west outer corner. three.js on the web uses (x, z, -y).",
+  "nodeMatching": "The dashboard groups every GLB node whose name contains the device name (children such as _SOCKET_01, _SCREW_00 belong to their parent device).",
+  "assets": [
+    {
+      "dashboardKey": "lightA3",
+      "domain": "light",
+      "roomId": "A3",
+      "nodeName": "DEV_A3_LIGHT_CEILING_01",
+      "label": "Ceiling light A3",
+      "positionBlenderM": {
+        "x": 5.6,
+        "y": 1.78,
+        "z": 2.78
+      },
+      "breakerCircuit": "lightA3",
+      "capabilities": [
+        "on_off",
+        "brightness"
+      ],
+      "entityId": null,
+      "verification": "pending-home-assistant-entity-inventory"
+    },
+    {
+      "dashboardKey": "lightMiddle",
+      "domain": "light",
+      "roomId": "A3_A4_TRANSITION",
+      "nodeName": "DEV_A3_A4_TRANSITION_LIGHT_CEILING_01",
+      "label": "Ceiling light, transition",
+      "positionBlenderM": {
+        "x": 3.4,
+        "y": 1.78,
+        "z": 1.94
+      },
+      "breakerCircuit": "lightA4",
+      "capabilities": [
+        "on_off",
+        "brightness"
+      ],
+      "entityId": null,
+      "verification": "pending-home-assistant-entity-inventory"
+    },
+    {
+      "dashboardKey": "lightA4",
+      "domain": "light",
+      "roomId": "A4",
+      "nodeName": "DEV_A4_LIGHT_CEILING_01",
+      "label": "Ceiling light A4",
+      "positionBlenderM": {
+        "x": 1.2,
+        "y": 1.78,
+        "z": 2.78
+      },
+      "breakerCircuit": "lightA4",
+      "capabilities": [
+        "on_off",
+        "brightness"
+      ],
+      "entityId": null,
+      "verification": "pending-home-assistant-entity-inventory"
+    },
+    {
+      "dashboardKey": "acA3",
+      "domain": "climate",
+      "roomId": "A3",
+      "nodeName": "DEV_A3_AC_WALL_01",
+      "label": "Wall AC A3",
+      "positionBlenderM": {
+        "x": 5.6,
+        "y": 0.18,
+        "z": 2.44
+      },
+      "breakerCircuit": "acA3",
+      "capabilities": [
+        "on_off",
+        "target_temperature",
+        "hvac_mode",
+        "fan_mode",
+        "current_temperature"
+      ],
+      "entityId": null,
+      "verification": "pending-home-assistant-entity-inventory"
+    },
+    {
+      "dashboardKey": "acA4",
+      "domain": "climate",
+      "roomId": "A4",
+      "nodeName": "DEV_A4_AC_WALL_01",
+      "label": "Wall AC A4",
+      "positionBlenderM": {
+        "x": 1.2,
+        "y": 0.18,
+        "z": 2.43
+      },
+      "breakerCircuit": "acA4",
+      "capabilities": [
+        "on_off",
+        "target_temperature",
+        "hvac_mode",
+        "fan_mode",
+        "current_temperature"
+      ],
+      "entityId": null,
+      "verification": "pending-home-assistant-entity-inventory"
+    },
+    {
+      "dashboardKey": "plugA3SE",
+      "domain": "switch",
+      "roomId": "A3",
+      "nodeName": "DEV_A3_OUTLET_WALL_01",
+      "label": "Smart outlet A3 east wall, south end",
+      "positionBlenderM": {
+        "x": 6.75,
+        "y": 0.63,
+        "z": 0.46
+      },
+      "breakerCircuit": "plugA3",
+      "capabilities": [
+        "on_off",
+        "power_w"
+      ],
+      "entityId": null,
+      "verification": "pending-home-assistant-entity-inventory"
+    },
+    {
+      "dashboardKey": "plugA3NE",
+      "domain": "switch",
+      "roomId": "A3",
+      "nodeName": "DEV_A3_OUTLET_WALL_02",
+      "label": "Smart outlet A3 east wall, north end",
+      "positionBlenderM": {
+        "x": 6.77,
+        "y": 2.93,
+        "z": 0.46
+      },
+      "breakerCircuit": "plugA3",
+      "capabilities": [
+        "on_off",
+        "power_w"
+      ],
+      "entityId": null,
+      "verification": "pending-home-assistant-entity-inventory"
+    },
+    {
+      "dashboardKey": "plugA3TransitionSouth",
+      "domain": "switch",
+      "roomId": "A3_A4_TRANSITION",
+      "nodeName": "DEV_A3_A4_TRANSITION_OUTLET_WALL_01",
+      "label": "Smart outlet transition south wall (A3 side)",
+      "positionBlenderM": {
+        "x": 4.63,
+        "y": 0.09,
+        "z": 0.38
+      },
+      "breakerCircuit": "plugA3",
+      "capabilities": [
+        "on_off",
+        "power_w"
+      ],
+      "entityId": null,
+      "verification": "pending-home-assistant-entity-inventory"
+    },
+    {
+      "dashboardKey": "plugA4TransitionNorth",
+      "domain": "switch",
+      "roomId": "A3_A4_TRANSITION",
+      "nodeName": "DEV_A3_A4_TRANSITION_OUTLET_WALL_02",
+      "label": "Smart outlet transition north wall (A4 side)",
+      "positionBlenderM": {
+        "x": 2.55,
+        "y": 3.47,
+        "z": 0.35
+      },
+      "breakerCircuit": "plugA4",
+      "capabilities": [
+        "on_off",
+        "power_w"
+      ],
+      "entityId": null,
+      "verification": "pending-home-assistant-entity-inventory"
+    },
+    {
+      "dashboardKey": "plugA4SW",
+      "domain": "switch",
+      "roomId": "A4",
+      "nodeName": "DEV_A4_OUTLET_WALL_01",
+      "label": "Smart outlet A4 west wall, south end",
+      "positionBlenderM": {
+        "x": 0.05,
+        "y": 0.63,
+        "z": 0.46
+      },
+      "breakerCircuit": "plugA4",
+      "capabilities": [
+        "on_off",
+        "power_w"
+      ],
+      "entityId": null,
+      "verification": "pending-home-assistant-entity-inventory"
+    },
+    {
+      "dashboardKey": "plugA4NW",
+      "domain": "switch",
+      "roomId": "A4",
+      "nodeName": "DEV_A4_OUTLET_WALL_02",
+      "label": "Smart outlet A4 west wall, north end",
+      "positionBlenderM": {
+        "x": 0.05,
+        "y": 2.93,
+        "z": 0.46
+      },
+      "breakerCircuit": "plugA4",
+      "capabilities": [
+        "on_off",
+        "power_w"
+      ],
+      "entityId": null,
+      "verification": "pending-home-assistant-entity-inventory"
+    },
+    {
+      "dashboardKey": "tv",
+      "domain": "media_player",
+      "roomId": "A3_A4_TRANSITION",
+      "nodeName": "DEV_TRANSITION_TV_01",
+      "label": "Google TV on stand, transition",
+      "positionBlenderM": {
+        "x": 3.15,
+        "y": 3.22,
+        "z": 0.85
+      },
+      "breakerCircuit": "plugA3",
+      "capabilities": [
+        "on_off"
+      ],
+      "entityId": null,
+      "verification": "pending-home-assistant-entity-inventory"
+    },
+    {
+      "dashboardKey": "cctv",
+      "domain": "camera",
+      "roomId": "A3",
+      "nodeName": "DEV_A3_CAMERA_01",
+      "label": "CCTV camera A3 NE corner",
+      "positionBlenderM": {
+        "x": 6.66,
+        "y": 3.3,
+        "z": 1.99
+      },
+      "breakerCircuit": "plugA3",
+      "capabilities": [
+        "on_off",
+        "stream_status"
+      ],
+      "entityId": null,
+      "verification": "pending-home-assistant-entity-inventory"
+    }
+  ],
+  "breakers": [
+    {
+      "dashboardKey": "breaker_A3",
+      "roomId": "A3",
+      "nodePrefix": "WIP_HERO_A3__REBUILD__BREAKER",
+      "mains": "A3",
+      "circuits": [
+        "lightA3",
+        "acA3",
+        "plugA3"
+      ],
+      "control": "visual-only",
+      "entityId": null
+    },
+    {
+      "dashboardKey": "breaker_A4",
+      "roomId": "A4",
+      "nodePrefix": "WIP_HERO_A4__REBUILD__BREAKER",
+      "mains": "A4",
+      "circuits": [
+        "lightA4",
+        "acA4",
+        "plugA4"
+      ],
+      "control": "visual-only",
+      "entityId": null
+    }
+  ]
+}
