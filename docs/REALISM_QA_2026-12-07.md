@@ -90,3 +90,13 @@ WebGL textures from local files); the flat colours are used there.
 ## v35
 
 - Removed `PROP_A4_WASTE_BIN` at the user's request.
+
+## v36 (9 Dec 2026)
+
+- Black backpack standing on the A4 floor east of the table (`PROP_A4_BACKPACK_*`).
+- Small succulent in a white ceramic planter on the A4 table (`PROP_A4_DESK_SUCCULENT_*`;
+  named without TABLE/POT/PLANT so the dashboard keeps its colours).
+- Black hard case on top of the A3 crate stack (`PROP_A3_HARD_CASE_*`).
+- Demo: the white strip at the transition/arch roof joints was
+  `ARCH_TRANSITION_A3/A4_SEAL_STRIP` (procedural OSB material exports as white);
+  hidden in the dashboard together with the roof upstands.
