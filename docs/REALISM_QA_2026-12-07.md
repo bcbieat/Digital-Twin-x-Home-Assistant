@@ -195,6 +195,7 @@ WebGL textures from local files); the flat colours are used there.
 
 - ซ่อนใน dashboard (ไม่แก้ .blend): ฐานยึดโคมบนเพดาน `POLISH_06_DEV_{A3,A4,A3_A4_TRANSITION}_LIGHT_CEILING_01_MOUNT_1/_2` รวมสกรู `_MOUNT_SCREW_1/_2`, และ `ARCH_TRANSITION_{SOUTH,NORTH}_DRIP_EDGE`, `ARCH_TRANSITION_{SOUTH,NORTH}_FASCIA`
 - หมายเหตุ: ในไฟล์ไม่มี `..._LIGHT_CEILING_02_MOUNT` ชื่อจริงคือ `..._01_MOUNT_1/_2`
+- ซ่อนเพิ่ม: `FURN_A3_WORK_TABLE_01_NARROW_X_SET_3_A_END_COLLAR`, `..._SET_3_B_END_COLLAR`
 
 ## 9 ธ.ค. 2569 — หลังคา OSB โทนส้มอำพัน (dashboard)
 
