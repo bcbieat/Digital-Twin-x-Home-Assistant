@@ -222,3 +222,8 @@ WebGL textures from local files); the flat colours are used there.
 - ในรูปหลอดกลมใสดูเป็นลูกแก้วสีขาวสว่าง แต่ในเว็บเป็นแก้วใสเกือบมองไม่เห็น (opacity 0.22) และไส้หลอดไม่เรืองแสง
 - object ที่ชื่อมี `STRING_LIGHTS`: แก้ว `DECOR_String_Light_Clear_Glass` สีขาวอุ่น opacity 0.6 เรืองแสงอ่อน (0xfff0d0, 0.5); ไส้หลอด `DECOR_String_Light_Filament` เรืองแสงส้มอุ่น (0xffb860, 2.2)
 - ซ่อนเพิ่มในเดโม (ตามคำขอ): `ARCH_A4_STEEL_TOP_BEAM_N`, `ARCH_A3_STEEL_TOP_BEAM_N`, `ARCH_A3_STEEL_TOP_BEAM_S` และ `ARCH_A4_STEEL_TOP_BEAM_S`
+
+## v49 (9 ธ.ค. 2569) — ม่านม้วน A4 ฝั่งตะวันตกลงสุด
+
+- รูป A4 SW และรูปมุมกว้างจาก A3 NE เห็นม่านม้วนสีน้ำตาลเข้มที่หน้าต่างฝั่งตะวันตกของ A4 ดึงลงเต็มบาน แต่โมเดลเดิมม่านบานที่ 1 ลงแค่ 1.0 m และบานที่ 2 ม้วนขึ้นเกือบสุด (1.58 m)
+- ยืดผ้า `DECOR_A4_WINDOW_01/02_BLIND_FABRIC` ลงถึงขอบหน้าต่าง (0.645 m) และเลื่อน `_HEM_BAR` ตาม (0.633–0.645 m) เหมือนม่าน A3 บานที่ 1
