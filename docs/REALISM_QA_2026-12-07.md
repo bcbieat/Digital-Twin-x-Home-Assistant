@@ -140,3 +140,7 @@ WebGL textures from local files); the flat colours are used there.
   (about 68 mm), cross frames 45 -> 72 mm.
 - OSB texture: flake contrast x1.7, tile 0.8 -> 1.0 m (larger flakes), tint
   0xffd27a -> 0xffb45a (warmer orange as in the photos).
+
+## v42
+
+- Door hinges (`POLISH_57_A3/A4_DOOR_HINGE_*`, 24 parts) moved 21 mm back onto the wood frame face; they were floating in front of the door.
