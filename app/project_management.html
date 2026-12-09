@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 7 ธันวาคม 2569 · Optimize + Realism QA v35</div>
+    <div class="date">อัปเดตล่าสุด: 9 ธันวาคม 2569 · แผนงาน Handoff Package + Demo Polish</div>
   </header>
 
   <div class="stats">
@@ -587,6 +587,42 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>ยังไม่ได้วัดบนมือถือจริง; <code>.git</code> ในเครื่องยังเป็น loose objects 838 MB — รัน <code>git gc</code> ได้โดยไม่กระทบ GitHub</li>
       </ul>
       <div class="next-box"><b>สถานะท้ายวัน 7 ธ.ค.:</b> Dashboard โหลด <code>a3_a4_transition_visual_master_v35.glb</code> (5.2 MB) · ตรวจภาพทั้งใน Blender และบนเว็บทุกรอบ · รอ push/deploy ขึ้น Vercel</div>
+    </article>
+  </section>
+
+
+  <section>
+    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">9 ธันวาคม 2569 · Handoff Package + Demo Polish</span></div>
+    <article class="daily">
+      <h3>เตรียม Demo ให้พร้อมส่งต่อทีม Backend / Home Assistant และเก็บงานที่ค้าง</h3>
+      <div class="readiness-grid" aria-label="แผนงานวันที่ 9 ธันวาคม">
+        <div class="readiness ready"><small>ยกยอดจาก 7 ธ.ค.</small><strong>v35 ขึ้น GitHub แล้ว</strong><p><code>origin/main</code> ตรงกับ commit ล่าสุด (<code>6103cac</code> ซ่อน roof upstand ใน demo); ตรวจ production บน Vercel อีกรอบ</p></div>
+        <div class="readiness pending"><small>Handoff</small><strong>README + Device Mapping</strong><p>repo ยังไม่มี README หน้าแรก — เขียนวิธีเปิด/รัน, โครงสร้างไฟล์, workflow Blender → GLB และรายการอุปกรณ์ <code>DEV_*</code> สำหรับจับคู่ entity Home Assistant</p></div>
+        <div class="readiness pending"><small>Demo polish</small><strong>ของชิ้นเล็กที่ค้าง</strong><p>เป้สีดำ, ต้นไม้เล็กบนโต๊ะ A4, กล่องเคสดำใกล้หน้าต่าง A3 และแถบขาวที่รอยต่อหลังคาห้องกลาง</p></div>
+        <div class="readiness pending"><small>Performance</small><strong>มือถือจริง + เวลาโหลด</strong><p>ทดสอบบนมือถือจริง และลดเวลาหลังดาวน์โหลด (~7 วินาที) ด้วยการรวมวัสดุที่ซ้ำกัน (148 แบบ)</p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>Handoff-ready Demo</strong></div>
+        <div class="week-meta-card"><small>ขอบเขต</small><strong>Docs + Blender + Dashboard</strong></div>
+        <div class="week-meta-card"><small>เป้าหมายท้ายวัน</small><strong>README + mapping พร้อมส่งทีม</strong></div>
+      </div>
+      <h4>1. Handoff package สำหรับทีมที่รับงานต่อ</h4>
+      <ul>
+        <li>สร้าง <code>README.md</code> ที่ root: ภาพรวมโปรเจกต์, วิธีเปิด demo (Vercel / local server), โครงสร้างโฟลเดอร์, ไฟล์โมเดลปัจจุบัน</li>
+        <li>สรุปรายการอุปกรณ์ที่คลิกได้ (light, AC, plug, TV, CCTV, breaker) พร้อมชื่อ object และ key ใน dashboard เพื่อให้ทีม Home Assistant จับคู่ entity</li>
+        <li>รวมลิงก์เอกสารเดิม: coordinate contract, mock integration schema, HA read-only decision, workflow Blender → GLB (optimize pipeline)</li>
+      </ul>
+      <h4>2. เก็บรายละเอียด Demo</h4>
+      <ul>
+        <li>เพิ่มของชิ้นเล็กจากภาพถ่ายที่ยังขาด โดยไม่บังอุปกรณ์ IoT และจุดคลิก</li>
+        <li>ตรวจแถบขาวที่รอยต่อหลังคาห้องกลางกับหลังคาโค้ง (หลังซ่อน upstand) แล้วซ่อนหรือแก้สีตามที่ตกลง</li>
+      </ul>
+      <h4>3. Performance บนอุปกรณ์จริง</h4>
+      <ul>
+        <li>วัดบนมือถือจริงอย่างน้อย 1 เครื่อง (เวลาโหลด, FPS, การหมุนกล้อง) และบันทึกใน <code>docs/</code></li>
+        <li>ทดลองรวมวัสดุที่ค่าเหมือนกันตอน export เพื่อลดเวลา compile shader แล้วเทียบก่อน/หลัง</li>
+      </ul>
+      <div class="next-box"><b>หมายเหตุ:</b> ไฟล์ <code>.blend</code> หลักในเครื่องมีการแก้หลัง commit ล่าสุด (ไม่ใช่จากรอบทำงานของ Claude) — ยังไม่รวมใน commit นี้ รอยืนยันก่อนว่าจะเก็บหรือคืนค่า</div>
     </article>
   </section>
 
