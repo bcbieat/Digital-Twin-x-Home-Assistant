@@ -1,6 +1,6 @@
 # Device mapping: dashboard keys, GLB nodes and Home Assistant
 
-**Status:** current for dashboard `app/room_3d_preview_v2.html` and model v47 (9 Dec 2026). Home Assistant `entityId` values are still empty: they need the entity inventory from the HA admin.
+**Status:** current for dashboard `app/room_3d_preview_v2.html` and model v48 (9 Dec 2026). Home Assistant `entityId` values are still empty: they need the entity inventory from the HA admin.
 
 Machine-readable copy: `config/device-mapping.dashboard.json`.
 

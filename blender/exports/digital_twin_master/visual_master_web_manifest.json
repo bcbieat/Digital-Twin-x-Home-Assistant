@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v47: black steel joint strips where A3 and A4 meet the transition, on the north and south walls, matching the photos).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v48: three swagged strands of clear globe string lights across the A4 ceiling, as in the A4 photos).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -405,6 +405,9 @@
     "DECOR_A4_STRING_LIGHTS_BULBS",
     "DECOR_A4_STRING_LIGHTS_FILAMENTS",
     "DECOR_A4_STRING_LIGHTS_WIRE",
+    "DECOR_A4_STRING_LIGHTS_SWAG_WIRE",
+    "DECOR_A4_STRING_LIGHTS_SWAG_BULBS",
+    "DECOR_A4_STRING_LIGHTS_SWAG_FILAMENTS",
     "DECOR_A4_WINDOW_01_BLIND_CASSETTE",
     "DECOR_A4_WINDOW_01_BLIND_CORD",
     "DECOR_A4_WINDOW_01_BLIND_FABRIC",
