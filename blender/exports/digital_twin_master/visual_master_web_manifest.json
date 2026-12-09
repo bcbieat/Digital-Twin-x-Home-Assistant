@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v45: A3/A4 folding-table hinge pins rotated to run through the X-leg pivots; the A3 set had been 32 cm off to the side).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v46: floating-detail sweep: door handles, AC end seams, TV LED, AC status marks, window screws, banner/poster hooks, chair stitches, breaker slots, joist and shelf screws seated on their surfaces; zero-area WIP_HERO VECTOR helper lines dropped).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -1840,14 +1840,6 @@
     "WIP_HERO_A3__UV__label_c32",
     "WIP_HERO_A3__UV__label_c50",
     "WIP_HERO_A3__UV__schedule",
-    "WIP_HERO_A3__VECTOR__logo",
-    "WIP_HERO_A3__VECTOR__rating_01",
-    "WIP_HERO_A3__VECTOR__rating_02",
-    "WIP_HERO_A3__VECTOR__rating_03",
-    "WIP_HERO_A3__VECTOR__rating_04",
-    "WIP_HERO_A3__VECTOR__rating_05",
-    "WIP_HERO_A3__VECTOR__schedule",
-    "WIP_HERO_A3__VECTOR__warning",
     "WIP_HERO_A4__QUALITY__bezel_fastener_01",
     "WIP_HERO_A4__QUALITY__bezel_fastener_01_slot_1",
     "WIP_HERO_A4__QUALITY__bezel_fastener_01_slot_2",
@@ -1960,14 +1952,6 @@
     "WIP_HERO_A4__UV__label_c20",
     "WIP_HERO_A4__UV__label_c32",
     "WIP_HERO_A4__UV__label_c50",
-    "WIP_HERO_A4__UV__schedule",
-    "WIP_HERO_A4__VECTOR__logo",
-    "WIP_HERO_A4__VECTOR__rating_01",
-    "WIP_HERO_A4__VECTOR__rating_02",
-    "WIP_HERO_A4__VECTOR__rating_03",
-    "WIP_HERO_A4__VECTOR__rating_04",
-    "WIP_HERO_A4__VECTOR__rating_05",
-    "WIP_HERO_A4__VECTOR__schedule",
-    "WIP_HERO_A4__VECTOR__warning"
+    "WIP_HERO_A4__UV__schedule"
   ]
 }
