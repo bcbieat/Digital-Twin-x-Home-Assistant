@@ -195,3 +195,10 @@ WebGL textures from local files); the flat colours are used there.
 
 - ซ่อนใน dashboard (ไม่แก้ .blend): ฐานยึดโคมบนเพดาน `POLISH_06_DEV_{A3,A4,A3_A4_TRANSITION}_LIGHT_CEILING_01_MOUNT_1/_2` รวมสกรู `_MOUNT_SCREW_1/_2`, และ `ARCH_TRANSITION_{SOUTH,NORTH}_DRIP_EDGE`, `ARCH_TRANSITION_{SOUTH,NORTH}_FASCIA`
 - หมายเหตุ: ในไฟล์ไม่มี `..._LIGHT_CEILING_02_MOUNT` ชื่อจริงคือ `..._01_MOUNT_1/_2`
+
+## 9 ธ.ค. 2569 — หลังคา OSB โทนส้มอำพัน (dashboard)
+
+- รูปถ่ายหลังคา OSB เป็นสีส้มอำพันอบอุ่น ชิ้นไม้กลมกลืน ส่วนเดิมในเว็บออกเหลืองเข้ม มืด และลายชิ้นไม้ตัดกันแรง (ไฟส่องจากด้านล่าง หลังคาจึงมืด)
+- ปรับ `app/textures/osb_basecolor.jpg`: สีหลักส้มอำพัน (212,122,58), ลดความต่างของชิ้นไม้เหลือ 55%
+- `WEB_TEX.roof`: tint เป็นขาว และเพิ่มช่องที่ 7 (emissive) ให้หลังคาเรืองแสงจากเท็กซ์เจอร์เล็กน้อย (0x50301c) แทนแสงกลางวันที่ส่องผ่านหน้าต่าง
+- ไม่ต้อง export GLB ใหม่
