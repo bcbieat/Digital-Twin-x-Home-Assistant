@@ -133,3 +133,10 @@ WebGL textures from local files); the flat colours are used there.
 ## v40
 
 - Removed `PROP_A4_BACKPACK_*` at the user's request.
+
+## v41 (9 Dec 2026): roof framing and OSB
+
+- Roof framing widened to match the photos: longitudinal ribs scaled x1.7
+  (about 68 mm), cross frames 45 -> 72 mm.
+- OSB texture: flake contrast x1.7, tile 0.8 -> 1.0 m (larger flakes), tint
+  0xffd27a -> 0xffb45a (warmer orange as in the photos).

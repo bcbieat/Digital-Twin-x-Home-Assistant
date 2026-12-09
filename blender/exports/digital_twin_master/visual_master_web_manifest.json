@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v40: removed PROP_A4_BACKPACK).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v41: wider black roof framing - longitudinal ribs x1.7, cross frames 72 mm - to match the photos).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
