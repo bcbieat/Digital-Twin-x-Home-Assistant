@@ -336,3 +336,8 @@ WebGL textures from local files); the flat colours are used there.
 
 - รูป `Camera(อยู่มุมห้อง A3 ทิศ NE).jpg`: สายขาวจากกล้องวิ่งลงตามมุมเสาเหล็ก ส่วนโมเดลเดิม `DEV_A3_CAMERA_01_CABLE_02` ห่างมุม ~4 cm และขาดกลางอากาศที่ 0.82 m
 - เดินสายใหม่ (⌀9 mm วัสดุ `CCTV_Mount_White`): จากแคลมป์ใต้กล้องโค้งเข้ามุมระหว่างผนังตะวันออกกับเสา ลงตรงถึง 0.46 m แล้วเลี้ยวตามผนังเข้าข้างกล่องปลั๊ก `DEV_A3_OUTLET_WALL_02`
+
+## v61 (9 ธ.ค. 2569) — ลบฐานยึดโคม และซ่อนสายโคม (ตามคำขอ)
+
+- ลบ `POLISH_37_A3/A4_DIFFUSER_MOUNT_1/2` ออกจาก .blend และ manifest (ของห้องเชื่อม `POLISH_37_TRANS_*` ยังอยู่)
+- ซ่อนในเดโม: `POLISH_60_A3/A4_LAMP_POWER_CORD` และ `POLISH_60_A3/A4_LAMP_HANGER_WIRES`

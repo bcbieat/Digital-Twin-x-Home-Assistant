@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v60: CCTV cable rerouted into the A3 NE corner and down to outlet A3 02, as in the camera photo).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v61: A3/A4 diffuser mounts deleted).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -1384,12 +1384,8 @@
     "POLISH_36_TRANS_TABLE_HINGE_PIN_3",
     "POLISH_37_A3_DIFFUSER_END_SEAM_L",
     "POLISH_37_A3_DIFFUSER_END_SEAM_R",
-    "POLISH_37_A3_DIFFUSER_MOUNT_1",
-    "POLISH_37_A3_DIFFUSER_MOUNT_2",
     "POLISH_37_A4_DIFFUSER_END_SEAM_L",
     "POLISH_37_A4_DIFFUSER_END_SEAM_R",
-    "POLISH_37_A4_DIFFUSER_MOUNT_1",
-    "POLISH_37_A4_DIFFUSER_MOUNT_2",
     "POLISH_37_TRANS_DIFFUSER_END_SEAM_L",
     "POLISH_37_TRANS_DIFFUSER_END_SEAM_R",
     "POLISH_37_TRANS_DIFFUSER_MOUNT_1",
