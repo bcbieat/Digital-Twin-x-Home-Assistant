@@ -183,3 +183,10 @@ WebGL textures from local files); the flat colours are used there.
 - สร้าง `app/textures/floor_wood_basecolor.jpg` ใหม่: 6 แผ่นต่อ 1.22 m, ยาว 0.67–1.17 m เหลื่อมกัน, ลายเสี้ยนละเอียด, สีแต่ละแผ่นต่างกันเล็กน้อย, tile ต่อกันไร้รอยทั้งสองทิศ (ใช้ tile เดิม 1.22×2.44 m)
 - ลด roughness พื้น 0.42 → 0.30 ให้มีเงาสะท้อนแบบในรูป
 - ไม่ต้อง export GLB ใหม่ (พื้นผิวมาจาก dashboard)
+
+## 9 ธ.ค. 2569 — ผนังไม้ลายนูน (dashboard)
+
+- รูปใกล้ผนัง (มุม A3 NE) เป็นแผ่นไม้ฝาลายเสี้ยนนูนตามแนวตั้งถี่ ๆ จับแสง ส่วนเดิมเป็นลายเรียบ
+- สร้าง `app/textures/wall_wood_basecolor.jpg` ใหม่ (แผ่น 0.30 m, ร่อง V, ลายเสี้ยนละเอียด, tile 1.2 m ต่อเนื่อง) โทนสีเท่าเดิม
+- เพิ่ม `app/textures/wall_wood_bump.jpg` และรองรับ bump map ใน `WEB_TEX` (ช่องที่ 5–6: path, bumpScale) ผนังใช้ bumpScale 0.02 (0.0025 จางเกินไป)
+- ไม่ต้อง export GLB ใหม่
