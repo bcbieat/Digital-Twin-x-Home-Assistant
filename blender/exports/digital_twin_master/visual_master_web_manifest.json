@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v44: A3/A4 door keyholes and rose plates seated on the sash stile, no longer floating 49 mm in front).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v45: A3/A4 folding-table hinge pins rotated to run through the X-leg pivots; the A3 set had been 32 cm off to the side).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
