@@ -346,3 +346,9 @@ WebGL textures from local files); the flat colours are used there.
 
 - ลบ `DECOR_A3_WINDOW_02_BLIND_CORD` ออกจาก .blend และ manifest
 - ซ่อนในเดโม: `POLISH_60_TRANSITION_LAMP_POWER_CORD`
+
+## v63 (9 ธ.ค. 2569) — สายกล้อง CCTV เสียบปลั๊กจริง (ตามคำขอ)
+
+- เพิ่ม `DEV_A3_CAMERA_01_POWER_PLUG`: หัวอะแดปเตอร์สีขาว 3.6×4×2.4 cm ขอบมน เสียบที่เต้ารับ `DEV_A3_OUTLET_WALL_02_SOCKET_02` มีปลอกกันสายหักด้านข้าง
+- เดินสาย `DEV_A3_CAMERA_01_CABLE_02` ใหม่: ลงมุมห้อง → ตามผนังที่ระดับเต้ารับ → โค้งออกจากผนังเข้าปลอกข้างหัวปลั๊ก (เดิมสายชนข้างกล่องปลั๊ก)
+- ชื่อขึ้นต้นด้วย `DEV_A3_CAMERA_01` จึงไฮไลต์พร้อมกล้องเมื่อคลิก
