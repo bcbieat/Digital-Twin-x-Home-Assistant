@@ -459,3 +459,8 @@ WebGL textures from local files); the flat colours are used there.
 - After v76 the cover was an exact mirror, but the back curve still looked uneven. The cause was `FURN_A4_CHAIR_0x_CONTINUOUS_U_SHELL` (material STAGE9_5_Olive_Tailored_Seam, with solidify/bevel/subsurf modifiers). This inner shell shows through the cover and was not symmetric.
 - Both shells were bisected at y 1.38 / 2.23, the −y half mirrored and merged (56 → 60 base verts). Symmetry error is now 0.
 - QA view: SOFA1TOP, compared v76 vs v77. No console errors.
+
+## v78 — A4 sofa inner bowl in matching fabric (10 Dec)
+- Close-up (SEAMTOP): the inner bowl was the plain dark `STAGE9_5_Olive_Tailored_Seam` U-shell, and it showed a jagged edge where it met the cover rim at the top centre.
+- Both `FURN_A4_CHAIR_0x_CONTINUOUS_U_SHELL` now have box UVs and use the new `STAGE9_4_Unified_Olive_Cover_Inner`: the same herringbone texture multiplied by (0.6, 0.62, 0.58), which exports as baseColorFactor. The inside is the same fabric, slightly shaded, so the curve still reads. The old material name is saved in the custom property `prev_material`.
+- QA views: SEAMTOP, SOFA4. No console errors.
