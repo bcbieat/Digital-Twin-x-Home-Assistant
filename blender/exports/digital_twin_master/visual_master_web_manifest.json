@@ -1,5 +1,5 @@
 {
-  "description": "v67: floating scan round 3 (BVH distance) - 73 small parts snapped onto their surfaces: chair back stitches, shelf tray screws, lantern rivets, poster anchor, blind cord, CCTV and TV LEDs.",
+  "description": "v68: Transition TV matched to photo - gunmetal bottom chin with logo, stand height-adjust holes and joint ring.",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -75,6 +75,10 @@
     "ARCH_A3_STEEL_POST_NE",
     "ARCH_A3_STEEL_POST_SE",
     "ARCH_A3_STEEL_TOP_BEAM_E",
+    "POLISH_63_TV_BOTTOM_CHIN",
+    "POLISH_63_TV_CHIN_LOGO",
+    "POLISH_63_TV_STAND_ADJUST_HOLES",
+    "POLISH_63_TV_STAND_JOINT_RING",
     "POLISH_62_A3_PENDANT_RODS",
     "POLISH_62_A4_PENDANT_RODS",
     "ARCH_A3_EAST_SILL_RAIL",

@@ -391,3 +391,11 @@ WebGL textures from local files); the flat colours are used there.
   - 16 `POLISH_34_LANTERN_HANDLE_RIVET_*`
   - the poster anchor, the A3 blind cord, and the CCTV and TV LEDs
 - Left as is: the window glass with a 5 mm gap (it sits behind its frame) and the AC lower vanes with a 3 mm gap (a real vent gap).
+
+## v68 — Transition TV matched to the photo (10 Dec)
+- From `assets/pictures/TV(A3,_A4).jpg`, added:
+  - `POLISH_63_TV_BOTTOM_CHIN` (gunmetal bottom bezel) with `POLISH_63_TV_CHIN_LOGO`
+  - `POLISH_63_TV_STAND_ADJUST_HOLES` (6 height-adjust holes on the pole front)
+  - `POLISH_63_TV_STAND_JOINT_RING`
+- `REF_REALUSE_TV_CABLE` was a stray cable stub ending in mid-air at z 0.2. It is now hidden; the TV's real power cord to the outlet stays.
+- QA views: TV_FRONT, TV_POLE. No console errors.

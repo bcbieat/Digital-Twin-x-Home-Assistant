@@ -1,7 +1,7 @@
 {
   "schemaVersion": "0.3-dashboard",
   "status": "dashboard-current; entity ids pending",
-  "model": "blender/exports/digital_twin_master/a3_a4_transition_visual_master_v67.glb",
+  "model": "blender/exports/digital_twin_master/a3_a4_transition_visual_master_v68.glb",
   "dashboard": "app/room_3d_preview_v2.html",
   "coordinates": "Blender world metres, Z up, +Y north, origin at the A4 south-west outer corner. three.js on the web uses (x, z, -y).",
   "nodeMatching": "The dashboard groups every GLB node whose name contains the device name (children such as _SOCKET_01, _SCREW_00 belong to their parent device).",
