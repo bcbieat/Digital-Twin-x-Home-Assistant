@@ -420,3 +420,10 @@ WebGL textures from local files); the flat colours are used there.
 - `PROP_Folded_Chair_Khaki_Canvas` changed from (0.52, 0.42, 0.22) to mustard (0.46, 0.30, 0.06). The pale khaki washed out to cream under the scene lighting; the photo shows mustard yellow.
 - `POLISH_65_A3_CAMP_WAGON_LOGO`: a white mountain mark and text line on the wagon tub's south side, following the tub face's 3° tilt. Material: PROP_Logo_Print_White.
 - QA views: WAGON2, FOLDED. No console errors.
+
+## v72 — A4 tripod lantern stand + LED clock (10 Dec)
+- From `assets/pictures/มุมถ่ายกลางห้องหันไปหา A4.jpg`:
+  - `POLISH_66_A4_LANTERN_TRIPOD`: a black steel tripod stand at (0.85, 3.2) beside the ficus. Three legs plus braces, a 1.86 m mast, and a top arm with a hook.
+  - A copy of the shelf lantern (15 parts, suffix `__A4_TRIPOD`) hangs from the hook.
+  - `POLISH_66_A4_DIGITAL_CLOCK`: a black LED clock on the west sill rail, north of the window. 7-segment "10:54" in cyan plus a small "19" in green, as in the photo. The first export had mirrored digits; fixed by mirroring the LED faces around the screen centre.
+- QA views: TRIPOD, CLOCK. No console errors.
