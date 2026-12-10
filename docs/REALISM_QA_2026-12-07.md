@@ -382,3 +382,12 @@ WebGL textures from local files); the flat colours are used there.
 - The 3 empty outlets (A3 SE, A4 SW, Transition South) stay empty by choice.
 - Floating scan (bbox touch, 1824 visible meshes): 12 hits. 8 were `WIP_HERO_*__VECTOR_*` (not exported). 4 were `POLISH_10_A3/A4_WINDOW_*_INNER_JAMB` with an 8 mm gap in the reveal; widened to 28 mm so they touch the reference wood and the frame.
 - QA views: ROD_A3, ROD_A4, LAMP_A3, JAMB3. No console errors.
+
+## v67 — Floating scan round 3, by surface distance (10 Dec)
+- A stricter scan of the 1811 exported meshes: BVH surface distance, BVH overlap, and a check for parts buried inside other parts. 74 parts sat more than 3 mm off any surface.
+- 73 parts were snapped onto the nearest surface of their parent part (0.6 mm embed):
+  - 33 `POLISH_02_BACK_STITCH_*` on the chair and recliner backs (up to 7.6 cm off)
+  - 20 `POLISH_35_SHELF_TRAY_*_SCREW_*` (up to 5.6 cm off)
+  - 16 `POLISH_34_LANTERN_HANDLE_RIVET_*`
+  - the poster anchor, the A3 blind cord, and the CCTV and TV LEDs
+- Left as is: the window glass with a 5 mm gap (it sits behind its frame) and the AC lower vanes with a 3 mm gap (a real vent gap).
