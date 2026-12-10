@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 10 ธันวาคม 2569 · แผนงาน Video Tour QA + Final Detail Pass</div>
+    <div class="date">อัปเดตล่าสุด: 10 ธันวาคม 2569 · สรุปผล Video Tour QA + Detail Pass (v65 → v79)</div>
   </header>
 
   <div class="stats">
@@ -727,6 +727,62 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>เปิด <code>https://iv3diotproject.vercel.app/app/room_3d_preview_v2?perf=1</code> บนมือถือ กด Copy แล้วส่งตัวเลข เพื่อบันทึกใน <code>docs/PERFORMANCE_2026-12-07.md</code></li>
       </ul>
       <div class="next-box"><b>หมายเหตุ:</b> ไฟล์ที่แก้/ยังไม่ track ข้างต้นไม่รวมใน commit นี้ รอผู้ใช้ยืนยันก่อน</div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">10 ธันวาคม 2569 · Video Tour QA + Detail Pass + Demo UX (Visual Master v65 → v79)</span></div>
+    <article class="daily">
+      <h3>Demo ใช้งานง่ายขึ้น · ของในห้องตรงกับภาพถ่ายมากขึ้น · เก็บชิ้นส่วนลอยรอบใหญ่</h3>
+      <div class="readiness-grid" aria-label="ผลงานวันที่ 10 ธันวาคม">
+        <div class="readiness ready"><small>Repo</small><strong>เคลียร์ไฟล์ค้าง</strong><p><code>.gitignore</code> ใหม่ (ไฟล์สำรอง/scratch/ภาพหน้าจอ HA), commit reference 125 ไฟล์ + วิดีโอทัวร์ และ <code>app/digital-twin-demo.html</code></p></div>
+        <div class="readiness ready"><small>Video Tour QA</small><strong>ตรวจ 31 เฟรม</strong><p>เพิ่มรางเหล็กดำใต้หน้าต่าง A3/A4 (v65); ม่านและสาย CCTV ตรงกับวิดีโอ</p></div>
+        <div class="readiness ready"><small>Realism</small><strong>15 รอบ export (v65–v79)</strong><p>แก้ชิ้นลอย 77 จุด, สีวัสดุที่ export เป็นขาว, ของใหม่จากภาพถ่าย A3/A4/ทีวี</p></div>
+        <div class="readiness ready"><small>Dashboard</small><strong>ปรับ UX 9 รายการ</strong><p>กระพริบไฮไลต์ห้อง, แผงข้อมูลพับได้, เหลือมุมกล้อง 2 แบบ, Isometric เริ่มที่มุม CCTV และหมุน/ซูมได้อิสระ</p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>Commits วันนี้</small><strong>27</strong></div>
+        <div class="week-meta-card"><small>โมเดลปัจจุบัน</small><strong>v79 · 5.7 MB</strong></div>
+        <div class="week-meta-card"><small>บันทึก QA</small><strong>docs/REALISM_QA_2026-12-07.md</strong></div>
+      </div>
+      <h4>1. Production และ repo</h4>
+      <ul>
+        <li>✓ ตรวจเว็บจริงบน Vercel: โหลดโมเดลได้ ไม่มี error และระบบปลั๊ก → ทีวี/CCTV ทำงาน</li>
+        <li>✓ commit ไฟล์ .blend หลักที่บันทึกค้างไว้ (ไม่มีการเปลี่ยนแปลงวัตถุ), ignore ไฟล์ <code>blender/source/*.blend</code> สำรองและ <code>assets/home assistant/</code></li>
+        <li>✓ ไฟล์เก่า 5 ไฟล์ที่แก้ค้างไว้ ปล่อยไว้ตามที่ผู้ใช้เลือก</li>
+      </ul>
+      <h4>2. โคมไฟ ปลั๊ก และชิ้นส่วนลอย</h4>
+      <ul>
+        <li>✓ โคม A3/A4 แขวนด้วยก้านเหล็กดำ 2 ก้านจากฝาไม้ขึ้นคานหลังคา (v66) — ไม่ลอยแล้ว</li>
+        <li>✓ ปลั๊ก A3 SE, A4 SW, Transition South ปล่อยว่างตามที่ผู้ใช้เลือก</li>
+        <li>✓ ตรวจชิ้นลอยแบบวัดระยะถึงผิวจริง: ขยายวงกบหน้าต่างด้านใน 4 ชิ้น (v66) และย้าย 73 ชิ้นให้แปะผิว — ตะเข็บหลังเก้าอี้, น็อตชั้นวาง, หมุดตะเกียง, หมุดโปสเตอร์, สายม่าน, ไฟ LED กล้องและทีวี (v67)</li>
+      </ul>
+      <h4>3. ของในห้องเทียบกับภาพถ่าย</h4>
+      <ul>
+        <li>✓ ทีวีห้องเชื่อม: ขอบล่างสีเทาเงินมีโลโก้, รูปรับระดับบนเสา, แหวนข้อต่อ; ซ่อนสายดำที่ห้อยลอย (v68)</li>
+        <li>✓ แก้บั๊กสีวัสดุที่ใช้ ColorRamp แล้ว export เป็นสีขาว: เก้าอี้ผ้าใบ A3 กลับเป็นสีเขียวเทาตามรูป รวมสีใบไม้ ขอบกระถาง และขอบโต๊ะไม้เข้ม (v69)</li>
+        <li>✓ ป้ายโลโก้หนังบนเก้าอี้ผ้าใบ 9 ตัว และโลโก้ปักบนเก้าอี้ moon chair 2 ตัว (v70)</li>
+        <li>✓ เก้าอี้พับ A3 สีเหลืองมัสตาร์ด และโลโก้ขาวบนรถเข็นแคมป์ (v71)</li>
+        <li>✓ A4: ขาตั้งสามขาแขวนตะเกียง, นาฬิกา LED บนรางใต้หน้าต่าง (v72) และตะเกียงแขวนตะขอผนังข้างโปสเตอร์ (v79)</li>
+        <li>✓ พรม A4 ลายเปอร์เซียใหม่ พื้นครีม ดอกส้ม/แดงอิฐ วงลายกลางและขอบ (v74)</li>
+        <li>✓ เก้าอี้โซฟา A4: ผ้าคลุมลายก้างปลาสีเขียวมอส (v73, ผู้ใช้เลือกแบบนี้หลังลองย้อนกลับใน v75), ผ้าคลุมและโครงด้านในสมมาตรซ้าย-ขวา (v76–v77), ด้านในเป็นผ้าเดียวกันแบบเข้มขึ้นเล็กน้อย ไม่มีรอยหยัก (v78)</li>
+      </ul>
+      <h4>4. Dashboard (room_3d_preview_v2)</h4>
+      <ul>
+        <li>✓ เลือกห้องในเมนู Spaces แล้วห้องในโมเดลและปุ่มเมนูกระพริบไฮไลต์ 1.5 วินาที</li>
+        <li>✓ เลือก Transition ไม่ซูมแล้ว (ใช้มุมบนเหมือนห้องอื่น) และแก้ error เดิมของแผงควบคุมเมื่อเลือก Transition</li>
+        <li>✓ Alerts &amp; incidents และ Mock HA state พับไว้ตอนเปิดหน้า กดหัวข้อเพื่อเปิด พร้อมตัวเลขนับ</li>
+        <li>✓ ซ่อนกล่อง Selected device จนกว่าจะเลือกอุปกรณ์ และซ่อน Alerts ระหว่างเลือกอุปกรณ์</li>
+        <li>✓ เหลือปุ่มมุมกล้อง Top view กับ Isometric; Isometric เริ่มที่มุมกล้อง CCTV A3 เลนส์กว้าง หมุน ซูม และเลื่อนได้อิสระ</li>
+      </ul>
+      <h4>ข้อสังเกตและงานถัดไป</h4>
+      <ul>
+        <li>ยังไม่ได้วัดบนมือถือจริง (เปิด <code>/app/room_3d_preview_v2?perf=1</code> แล้วกด Copy ส่งตัวเลขมา)</li>
+        <li>วิวนอกหน้าต่าง A4 ฝั่งตะวันตกยังใช้รูปกลับด้านของ A3 — ในวิดีโอม่านปิดอยู่จึงไม่เห็นวิวจริง</li>
+        <li>โมเดลโตขึ้นจาก 5.3 เป็น 5.7 MB จาก texture ผ้าคลุมโซฟาและพรม</li>
+        <li>ชายครุยผ้าคลุมโซฟา A4 ยังไม่ได้ทำ</li>
+      </ul>
+      <div class="next-box"><b>สถานะท้ายวัน 10 ธ.ค.:</b> Dashboard โหลด <code>a3_a4_transition_visual_master_v79.glb</code> · ตรวจภาพบนเว็บทุกรอบไม่มี error · งานถึง v79 ขึ้น GitHub แล้ว รอ commit สรุปนี้ push + deploy</div>
     </article>
   </section>
 
