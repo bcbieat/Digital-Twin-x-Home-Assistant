@@ -409,3 +409,9 @@ WebGL textures from local files); the flat colours are used there.
   - "Table edge detail - dark wood"
 - OSB roof, Light_Plywood_Wall and Warm_Oak_Floor were left as is: the web dashboard applies its own textures to those.
 - QA views: GREENCH, A3_DOOR, A4_NW. No console errors.
+
+## v70 — Chair logo tags from the photos (10 Dec)
+- Director chairs (A3 green ×2, A4 ×2, Transition ×5): `POLISH_64_FURN_*_LOGO_TAG`. Each is a 55×32 mm tan leather tag with a printed mountain mark, raycast onto the top of the backrest front (12 cm below the top).
+- Moon chairs (A3 recliner ×2): `POLISH_64_FURN_A3_RECLINER_0x_LOGO_EMBROIDERY`. The first try was a patch with a background; it was replaced with a charcoal mountain mark and a text line with no background, as in the photo.
+- New materials: PROP_Logo_Tag_Leather, PROP_Logo_Print_Dark, PROP_Logo_Embroidery_Charcoal.
+- QA views: TAG_G, TAG_T, TAG_R. No console errors.
