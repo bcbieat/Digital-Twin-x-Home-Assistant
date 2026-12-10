@@ -464,3 +464,8 @@ WebGL textures from local files); the flat colours are used there.
 - Close-up (SEAMTOP): the inner bowl was the plain dark `STAGE9_5_Olive_Tailored_Seam` U-shell, and it showed a jagged edge where it met the cover rim at the top centre.
 - Both `FURN_A4_CHAIR_0x_CONTINUOUS_U_SHELL` now have box UVs and use the new `STAGE9_4_Unified_Olive_Cover_Inner`: the same herringbone texture multiplied by (0.6, 0.62, 0.58), which exports as baseColorFactor. The inside is the same fabric, slightly shaded, so the curve still reads. The old material name is saved in the custom property `prev_material`.
 - QA views: SEAMTOP, SOFA4. No console errors.
+
+## v79 — A4 wall-hook lantern (10 Dec)
+- `POLISH_67_A4_WALL_LANTERN_HOOK`: a black wall plate with 2 screws and a 12 cm arm ending in an upturned tip, on the north wall at x 0.78, z 1.47 (west edge of the poster).
+- A copy of the shelf lantern (suffix `__A4_WALL_HOOK`) hangs from the tip. It was moved 3.2 cm off the wall because the first placement cut into the poster backing.
+- QA view: WALLLANT (the tripod lantern hangs higher in front, the wall lantern lower behind, as in the photo). No console errors.
