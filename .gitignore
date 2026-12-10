@@ -35,3 +35,21 @@ desktop.ini
 *.raw.glb
 *.tmp1.glb
 *.tmp2.glb
+
+# Blender working copies and backups (only files already tracked stay in git; add new ones with git add -f)
+blender/source/*.blend
+blender/source/exports_glb/
+blender/source/renders/
+blender/exports/glb_test/
+blender/previews/
+blender/renders/
+
+# Agent/session scratch
+.agents/
+.claude/skills/
+skills-lock.json
+session-export.md
+2026-*-this-session-*.txt
+
+# Home Assistant UI screenshots may show instance URLs or tokens: keep out of git
+assets/home assistant/
