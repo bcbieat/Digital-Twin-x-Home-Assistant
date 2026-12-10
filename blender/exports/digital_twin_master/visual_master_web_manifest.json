@@ -1,5 +1,5 @@
 {
-  "description": "v76: A4 sofa throw covers mirrored to be left-right symmetric; v74 herringbone moss-green material restored.",
+  "description": "v77: A4 sofa inner U-shells (FURN_A4_CHAIR_0x_CONTINUOUS_U_SHELL) mirrored symmetric too - they showed through the cover and made the back curve look uneven.",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [

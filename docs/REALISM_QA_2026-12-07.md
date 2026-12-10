@@ -454,3 +454,8 @@ WebGL textures from local files); the flat colours are used there.
 - `STAGE18_A4_CHAIR_01/02_UNIFIED_CLOTH_COVER`: each was bisected at its centre plane (y 1.38 / 2.23). The −y half was kept, mirrored and merged on the seam (5340 → 5426 verts). Outer extents are unchanged.
 - `STAGE9_4_Unified_Olive_Cover` was reloaded from the v74 commit (herringbone colour + normal, packed), and the box UVs were rebuilt on the mirrored meshes.
 - QA views: SOFAFRONT, THROW. No console errors.
+
+## v77 — A4 sofa inner U-shells symmetric (10 Dec)
+- After v76 the cover was an exact mirror, but the back curve still looked uneven. The cause was `FURN_A4_CHAIR_0x_CONTINUOUS_U_SHELL` (material STAGE9_5_Olive_Tailored_Seam, with solidify/bevel/subsurf modifiers). This inner shell shows through the cover and was not symmetric.
+- Both shells were bisected at y 1.38 / 2.23, the −y half mirrored and merged (56 → 60 base verts). Symmetry error is now 0.
+- QA view: SOFA1TOP, compared v76 vs v77. No console errors.
