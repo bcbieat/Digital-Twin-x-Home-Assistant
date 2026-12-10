@@ -376,3 +376,9 @@ WebGL textures from local files); the flat colours are used there.
 - เพิ่ม `ARCH_A3_EAST_SILL_RAIL` และ `ARCH_A4_WEST_SILL_RAIL`: สูง 5.5 cm ยื่น 1.5 cm (z 0.52–0.575 ต่อกับขอบล่างกรอบไม้หน้าต่าง) ระหว่างเสามุมห้อง; ฝั่ง A3 เว้นช่องตรงสาย CCTV ที่มุม NE
 - ตรวจแล้วตรงกับวิดีโอ: ม่าน A3 บานใต้ลง/บานเหนือขึ้น, ม่าน A4 ตะวันตกลง, สาย CCTV ลงมุมห้อง
 - วิวนอกหน้าต่าง A4 ฝั่งตะวันตก: ในวิดีโอม่านปิดทั้งสองบาน จึงยังไม่มีรูปวิวจริง
+
+## v66 — Lamp pendant rods + floating scan round 2 (10 Dec)
+- A3/A4 lamps were floating after the hanger wires were hidden. Added `POLISH_62_A3/A4_PENDANT_RODS`: two ⌀9 mm weathered black steel rods per lamp at y 1.12 / 2.44, running from the timber hood top (z 2.488) to the roof rib (z 2.997), with a ceiling canopy and a hood nut. Checked by raycast at both ends.
+- The 3 empty outlets (A3 SE, A4 SW, Transition South) stay empty by choice.
+- Floating scan (bbox touch, 1824 visible meshes): 12 hits. 8 were `WIP_HERO_*__VECTOR_*` (not exported). 4 were `POLISH_10_A3/A4_WINDOW_*_INNER_JAMB` with an 8 mm gap in the reveal; widened to 28 mm so they touch the reference wood and the frame.
+- QA views: ROD_A3, ROD_A4, LAMP_A3, JAMB3. No console errors.
