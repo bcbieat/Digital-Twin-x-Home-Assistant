@@ -1,5 +1,5 @@
 {
-  "description": "v75: A4 sofa throw material reverted to the pre-v73 look (user preference); keeps the v74 rug.",
+  "description": "v76: A4 sofa throw covers mirrored to be left-right symmetric; v74 herringbone moss-green material restored.",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [

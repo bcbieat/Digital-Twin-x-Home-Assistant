@@ -448,3 +448,9 @@ WebGL textures from local files); the flat colours are used there.
 ## v75 — A4 sofa throw reverted (10 Dec)
 - The user preferred the pre-v73 sofa look. `STAGE9_4_Unified_Olive_Cover` was reloaded from `__pre_a4_throw_texture_backup.blend` (procedural nodes, flat olive in the web) and reassigned to every user. The v73 cover UVs and herringbone images were removed. The v74 rug stays.
 - QA view: SOFA4. No console errors.
+
+## v76 — A4 sofa covers symmetric + v74 throw material (10 Dec)
+- The user asked for a symmetric backrest and the v74 sofa colour.
+- `STAGE18_A4_CHAIR_01/02_UNIFIED_CLOTH_COVER`: each was bisected at its centre plane (y 1.38 / 2.23). The −y half was kept, mirrored and merged on the seam (5340 → 5426 verts). Outer extents are unchanged.
+- `STAGE9_4_Unified_Olive_Cover` was reloaded from the v74 commit (herringbone colour + normal, packed), and the box UVs were rebuilt on the mirrored meshes.
+- QA views: SOFAFRONT, THROW. No console errors.
