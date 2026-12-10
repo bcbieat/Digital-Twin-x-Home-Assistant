@@ -436,3 +436,11 @@ WebGL textures from local files); the flat colours are used there.
   - `TEX_A4_Throw_Herringbone_Normal`
 - Linked both into the material (roughness 0.92). The old bump chain name is saved in the custom property `prev_normal_link`. The GLB is now 5.5 MB (+0.2).
 - QA views: THROW, SOFA4. No console errors.
+
+## v74 — A4 Persian rug texture (10 Dec)
+- `RUG_A4_CO_WORK_01` (material FURN_Rug_Persian_Red) now uses a generated, packed 1024×2048 image, `rug_persian_v2_basecolor`, matched to the A4 photos:
+  - cream field with staggered orange, brick and rust rosettes and teal/brick leaf accents
+  - an 8-lobe centre medallion and 4 corner quarter-medallions
+  - a rosette main border between brick, teal and sand bands, with light wear noise
+- The old image name is saved in the custom property `prev_image` (rug_persian_basecolor.png). The GLB is now 5.6 MB.
+- QA view: RUG4. No console errors.
