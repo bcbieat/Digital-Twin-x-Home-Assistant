@@ -1,5 +1,5 @@
 {
-  "description": "v68: Transition TV matched to photo - gunmetal bottom chin with logo, stand height-adjust holes and joint ring.",
+  "description": "v69: colour-ramp materials baked to flat base colours so glTF keeps them (sage green chairs, foliage greens, woven pot rims, rug liner, dark table edges were exporting white).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [

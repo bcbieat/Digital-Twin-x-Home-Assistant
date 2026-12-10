@@ -399,3 +399,13 @@ WebGL textures from local files); the flat colours are used there.
   - `POLISH_63_TV_STAND_JOINT_RING`
 - `REF_REALUSE_TV_CABLE` was a stray cable stub ending in mid-air at z 0.2. It is now hidden; the TV's real power cord to the outlet stays.
 - QA views: TV_FRONT, TV_POLE. No console errors.
+
+## v69 — Colour-ramp materials exported as white (10 Dec)
+- Found 10 materials whose Base Color is driven by a ColorRamp. glTF can't carry that, so they exported as plain white. The A3 "green" director chairs showed white in the web demo (the photo shows sage green).
+- Baked the ramp's 0.3/0.5/0.7 average into a flat Base Color, unlinked the ramp, and kept its name in the custom property `baked_from_ramp`:
+  - PALETTE_Sage_Green, tuned to the photo at (0.14, 0.17, 0.10)
+  - PALETTE_Foliage_Deep/Mid/Light
+  - PALETTE_Woven_Rug, PALETTE_Woven_Terracotta
+  - "Table edge detail - dark wood"
+- OSB roof, Light_Plywood_Wall and Warm_Oak_Floor were left as is: the web dashboard applies its own textures to those.
+- QA views: GREENCH, A3_DOOR, A4_NW. No console errors.
