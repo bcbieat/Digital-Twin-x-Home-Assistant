@@ -1,5 +1,5 @@
 {
-  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-09 (v64: A4 power strip plugged into outlet A4 NW socket 02, laptop charger cables to both A4 laptops, strip power LED).",
+  "description": "Objects included in the web Digital Twin GLB (visual master). Updated 2026-12-10 (v65: continuous black sill rails under the A3 east and A4 west windows, from the video tour).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -75,6 +75,8 @@
     "ARCH_A3_STEEL_POST_NE",
     "ARCH_A3_STEEL_POST_SE",
     "ARCH_A3_STEEL_TOP_BEAM_E",
+    "ARCH_A3_EAST_SILL_RAIL",
+    "ARCH_A4_WEST_SILL_RAIL",
     "PROP_A4_POWER_STRIP_WALL_PLUG",
     "PROP_A4_LAPTOP_CHARGER_PLUGS",
     "PROP_A4_LAPTOP_01_CHARGER_CABLE",
