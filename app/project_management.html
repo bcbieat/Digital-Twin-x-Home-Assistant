@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 9 ธันวาคม 2569 · สรุปงาน Handoff Package + Realism Detail (v35 → v64)</div>
+    <div class="date">อัปเดตล่าสุด: 10 ธันวาคม 2569 · แผนงาน Video Tour QA + Final Detail Pass</div>
   </header>
 
   <div class="stats">
@@ -686,6 +686,47 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>ปลั๊ก A3 SE, A4 SW และ Transition South ยังไม่มีอุปกรณ์เสียบ; โคม A3/A4 ไม่มีลวดแขวนในเดโม (ตามคำขอ) จึงดูลอย</li>
       </ul>
       <div class="next-box"><b>สถานะท้ายวัน 9 ธ.ค.:</b> Dashboard โหลด <code>a3_a4_transition_visual_master_v64.glb</code> (5.3 MB) · ตรวจภาพบนเว็บทุกรอบไม่มี error · รอ push/deploy ขึ้น Vercel</div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">10 ธันวาคม 2569 · Video Tour QA + Final Detail Pass</span></div>
+    <article class="daily">
+      <h3>ใช้วิดีโอทัวร์ห้องตรวจมุมที่ภาพถ่ายยังไม่ครอบคลุม เก็บรายละเอียดรอบสุดท้าย และเคลียร์ไฟล์ค้างใน repo</h3>
+      <div class="readiness-grid" aria-label="แผนงานวันที่ 10 ธันวาคม">
+        <div class="readiness ready"><small>ยกยอดจาก 9 ธ.ค.</small><strong>v64 ขึ้น GitHub แล้ว</strong><p><code>origin/main</code> ตรงกับ commit สรุปงาน 9 ธ.ค. (<code>db9a276</code>) · Dashboard โหลด <code>a3_a4_transition_visual_master_v64.glb</code></p></div>
+        <div class="readiness pending"><small>Reference ใหม่</small><strong>วิดีโอทัวร์ 62 วินาที</strong><p><code>assets/A3-4's video tour.mp4</code> (960×540) ยังไม่เคยใช้เทียบ — ดึงเฟรมทุกมุมมาเทียบกับ Demo</p></div>
+        <div class="readiness pending"><small>Detail</small><strong>จุดที่ยังค้าง</strong><p>วิวนอกหน้าต่าง A4 ฝั่งตะวันตก, โคม A3/A4 ที่ดูลอยหลังซ่อนลวดแขวน, ปลั๊ก 3 จุดที่ยังไม่มีอุปกรณ์เสียบ</p></div>
+        <div class="readiness pending"><small>Repo</small><strong>ไฟล์ที่ยังไม่ commit</strong><p>.blend หลักถูกบันทึกหลัง commit สุดท้าย (16:47 น. 9 ธ.ค.), ไฟล์ untracked: วิดีโอทัวร์, <code>app/digital-twin-demo.html</code>, <code>.agents/</code>, <code>.claude/</code></p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>Video Tour QA</strong></div>
+        <div class="week-meta-card"><small>ขอบเขต</small><strong>Blender + Dashboard + Repo</strong></div>
+        <div class="week-meta-card"><small>เป้าหมายท้ายวัน</small><strong>Demo ตรงกับวิดีโอทุกมุม</strong></div>
+      </div>
+      <h4>1. Deploy check และ repo housekeeping</h4>
+      <ul>
+        <li>ตรวจ production บน Vercel ว่าโหลด v64 และระบบปลั๊ก → ทีวี/CCTV ทำงานบนเว็บจริง</li>
+        <li>ตรวจว่า .blend หลักที่ถูกบันทึกหลัง commit ต่างจาก v64 ตรงไหน แล้วตัดสินใจเก็บหรือคืนค่า</li>
+        <li>สรุปไฟล์ untracked ให้ผู้ใช้เลือก: commit วิดีโอทัวร์ (4.6 MB) เป็น reference หรือเก็บไว้นอก git, ไฟล์ <code>app/digital-twin-demo.html</code> และโฟลเดอร์ตั้งค่า <code>.agents/</code>, <code>.claude/</code></li>
+      </ul>
+      <h4>2. Video Tour QA</h4>
+      <ul>
+        <li>ดึงเฟรมจากวิดีโอทุก ~2 วินาที จัดกลุ่มตามมุม (A3, A4, ทางเชื่อม, ประตู, หน้าต่าง, หลังคา)</li>
+        <li>ถ่าย screenshot Demo มุมใกล้เคียง ทำรายการจุดต่าง แล้วแก้ทีละจุดพร้อมบันทึกใน <code>docs/REALISM_QA_2026-12-07.md</code></li>
+        <li>ถ้าวิดีโอเห็นวิวนอกหน้าต่าง A4 ฝั่งตะวันตก ครอปมาทำ <code>window_view_a4.jpg</code> แทนรูปกลับด้านของ A3</li>
+      </ul>
+      <h4>3. รายละเอียดที่ค้าง</h4>
+      <ul>
+        <li>โคม A3/A4: เสนอทางเลือกให้ไม่ลอย (เช่น สายแขวนเส้นเดียวบาง ๆ) แล้วให้ผู้ใช้เลือกก่อนทำ</li>
+        <li>ปลั๊ก A3 SE, A4 SW, Transition South: เพิ่มอุปกรณ์ที่เห็นในภาพ/วิดีโอ (เช่น ที่ชาร์จ, พัดลม, โคมตั้งโต๊ะ) พร้อมผูกให้เปิด-ปิดตามปลั๊กใน Dashboard</li>
+        <li>ตรวจชิ้นส่วนลอยรอบใหม่หลังงาน v36–v64</li>
+      </ul>
+      <h4>4. Performance บนมือถือ (ต้องใช้ผู้ใช้)</h4>
+      <ul>
+        <li>เปิด <code>https://iv3diotproject.vercel.app/app/room_3d_preview_v2?perf=1</code> บนมือถือ กด Copy แล้วส่งตัวเลข เพื่อบันทึกใน <code>docs/PERFORMANCE_2026-12-07.md</code></li>
+      </ul>
+      <div class="next-box"><b>หมายเหตุ:</b> ไฟล์ที่แก้/ยังไม่ track ข้างต้นไม่รวมใน commit นี้ รอผู้ใช้ยืนยันก่อน</div>
     </article>
   </section>
 
