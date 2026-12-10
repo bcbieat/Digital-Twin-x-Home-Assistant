@@ -1,5 +1,5 @@
 {
-  "description": "v74: A4 rug gets a new Persian texture matched to the photo - cream field with orange/brick florals, centre medallion, corner quarter-medallions and rosette border.",
+  "description": "v75: A4 sofa throw material reverted to the pre-v73 look (user preference); keeps the v74 rug.",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [

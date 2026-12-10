@@ -444,3 +444,7 @@ WebGL textures from local files); the flat colours are used there.
   - a rosette main border between brick, teal and sand bands, with light wear noise
 - The old image name is saved in the custom property `prev_image` (rug_persian_basecolor.png). The GLB is now 5.6 MB.
 - QA view: RUG4. No console errors.
+
+## v75 — A4 sofa throw reverted (10 Dec)
+- The user preferred the pre-v73 sofa look. `STAGE9_4_Unified_Olive_Cover` was reloaded from `__pre_a4_throw_texture_backup.blend` (procedural nodes, flat olive in the web) and reassigned to every user. The v73 cover UVs and herringbone images were removed. The v74 rug stays.
+- QA view: SOFA4. No console errors.
