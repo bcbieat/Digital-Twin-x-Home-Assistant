@@ -427,3 +427,12 @@ WebGL textures from local files); the flat colours are used there.
   - A copy of the shelf lantern (15 parts, suffix `__A4_TRIPOD`) hangs from the hook.
   - `POLISH_66_A4_DIGITAL_CLOCK`: a black LED clock on the west sill rail, north of the window. 7-segment "10:54" in cyan plus a small "19" in green, as in the photo. The first export had mirrored digits; fixed by mirroring the LED faces around the screen centre.
 - QA views: TRIPOD, CLOCK. No console errors.
+
+## v73 — A4 sofa throw: herringbone chenille texture (10 Dec)
+- `STAGE9_4_Unified_Olive_Cover` used only procedural noise/bump nodes, and the cover meshes had no UVs, so the web showed a flat dark olive. The photo (`เก้าอี้โซฟา A4(มุมเฉียง).jpg`) shows a moss-green herringbone chenille throw.
+- Added box-projected UVs (1 UV = 0.24 m) to both `STAGE18_A4_CHAIR_0x_UNIFIED_CLOTH_COVER` meshes.
+- Generated packed 512² textures:
+  - `TEX_A4_Throw_Herringbone_Color`: 16 herringbone columns per tile, chenille speckle and tonal noise
+  - `TEX_A4_Throw_Herringbone_Normal`
+- Linked both into the material (roughness 0.92). The old bump chain name is saved in the custom property `prev_normal_link`. The GLB is now 5.5 MB (+0.2).
+- QA views: THROW, SOFA4. No console errors.
