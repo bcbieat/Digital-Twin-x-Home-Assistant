@@ -415,3 +415,8 @@ WebGL textures from local files); the flat colours are used there.
 - Moon chairs (A3 recliner ×2): `POLISH_64_FURN_A3_RECLINER_0x_LOGO_EMBROIDERY`. The first try was a patch with a background; it was replaced with a charcoal mountain mark and a text line with no background, as in the photo.
 - New materials: PROP_Logo_Tag_Leather, PROP_Logo_Print_Dark, PROP_Logo_Embroidery_Charcoal.
 - QA views: TAG_G, TAG_T, TAG_R. No console errors.
+
+## v71 — Folded chairs + wagon logo (10 Dec)
+- `PROP_Folded_Chair_Khaki_Canvas` changed from (0.52, 0.42, 0.22) to mustard (0.46, 0.30, 0.06). The pale khaki washed out to cream under the scene lighting; the photo shows mustard yellow.
+- `POLISH_65_A3_CAMP_WAGON_LOGO`: a white mountain mark and text line on the wagon tub's south side, following the tub face's 3° tilt. Material: PROP_Logo_Print_White.
+- QA views: WAGON2, FOLDED. No console errors.

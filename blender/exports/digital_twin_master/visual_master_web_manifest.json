@@ -1,5 +1,5 @@
 {
-  "description": "v70: chair logo tags from the photos - leather mountain-logo tag on 9 director chair backrests, embroidered logo on 2 moon chairs.",
+  "description": "v71: folded chairs recoloured mustard to match the photo; white mountain logo on the A3 camp wagon side.",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -75,6 +75,7 @@
     "ARCH_A3_STEEL_POST_NE",
     "ARCH_A3_STEEL_POST_SE",
     "ARCH_A3_STEEL_TOP_BEAM_E",
+    "POLISH_65_A3_CAMP_WAGON_LOGO",
     "POLISH_64_FURN_A3_GREEN_CHAIR_E_LOGO_TAG",
     "POLISH_64_FURN_A3_GREEN_CHAIR_N_LOGO_TAG",
     "POLISH_64_FURN_A4_CHAIR_E_LOGO_TAG",
