@@ -73,5 +73,6 @@ npx vercel --prod
 
 ## ผลวัดและ QA ล่าสุด
 
-- [`docs/PERFORMANCE_2026-12-07.md`](docs/PERFORMANCE_2026-12-07.md) — GLB v79 5.7 MB บนดิสก์ / ส่งจริง 2.4 MB (Vercel บีบอัด brotli), draw calls ~340 มุม top view
-- [`docs/REALISM_QA_2026-12-07.md`](docs/REALISM_QA_2026-12-07.md) — เทียบภาพถ่ายจริง, สิ่งที่แก้และที่ยังต่าง
+- [`docs/PERFORMANCE_2026-12-07.md`](docs/PERFORMANCE_2026-12-07.md) — GLB v83 5.5 MB บนดิสก์ / ส่งจริง ~2.2 MB (Vercel บีบอัด brotli) · iPhone จริง: เปิดครั้งแรกบน 4G พร้อมใช้ 2.5 วินาที, 44 FPS
+- [`docs/REALISM_QA_2026-12-07.md`](docs/REALISM_QA_2026-12-07.md) — เทียบภาพถ่ายจริง v35–v79
+- [`docs/REALISM_QA_2026-12-11.md`](docs/REALISM_QA_2026-12-11.md) — v80–v83: เทียบอุปกรณ์/วิดีโอครบทุกมุม, ตรวจชิ้นลอยทั้งโมเดล, กระจกเงาสะท้อนจริง, กลางวัน/กลางคืน, ภายนอกด้านใต้

@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 11 ธันวาคม 2569 · แผนงาน Final Polish + Performance + Handoff Check</div>
+    <div class="date">อัปเดตล่าสุด: 11 ธันวาคม 2569 · สรุปผล Final Polish + Performance + Handoff (v80 → v83)</div>
   </header>
 
   <div class="stats">
@@ -823,6 +823,59 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>อัปเดต <code>README.md</code> และ <code>docs/DEVICE_MAPPING.md</code> ให้ตรงกับโมเดลล่าสุด และเพิ่มคำอธิบายปุ่ม/การทำงานใหม่ของ Dashboard (Spaces flash, แผงพับได้, Isometric มุม CCTV)</li>
       </ul>
       <div class="next-box"><b>หมายเหตุ:</b> งานที่กระทบหน้าตา (เช่น ชายครุย, ลดขนาด texture) จะส่งภาพให้ดูก่อน · ไฟล์ที่แก้/ยังไม่ track ข้างต้นไม่รวมใน commit นี้</div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">11 ธันวาคม 2569 · Final Polish + Performance + Handoff (Visual Master v80 → v83)</span></div>
+    <article class="daily">
+      <h3>เทียบของจริงครบทุกรูปและทุกมุมวิดีโอ · วัดบนมือถือจริงแล้ว · Dashboard มีโหมดกลางคืน กระดิ่งแจ้งเตือน และกระจกเงาสะท้อนจริง</h3>
+      <div class="readiness-grid" aria-label="ผลงานวันที่ 11 ธันวาคม">
+        <div class="readiness ready"><small>Performance</small><strong>iPhone 4G พร้อมใช้ 2.5 วิ</strong><p>เปิดครั้งแรก (ไม่มี cache) โหลดโมเดล 2.1 MB ใน 1.4 วินาที · 44 FPS · Vercel บีบอัด GLB เหลือ ~43%</p></div>
+        <div class="readiness ready"><small>Realism</small><strong>4 รอบ export (v80–v83)</strong><p>ชายครุยโซฟา, พรมเช็ดเท้า, สวิตช์ไฟ, ท่อเบรกเกอร์ A4, ป้ายและแผ่นป้ายภายนอก</p></div>
+        <div class="readiness ready"><small>QA</small><strong>ชิ้นลอย 0 · เทียบครบ</strong><p>ตรวจ 1,862 ชิ้นทั้งโมเดล · เทียบรูปอุปกรณ์ทุกรูปใน <code>assets/pictures</code> และวิดีโอทัวร์ 62 เฟรม</p></div>
+        <div class="readiness ready"><small>Handoff</small><strong>เอกสารตรงกับ v83</strong><p>README มีตาราง "ใช้งาน Dashboard", DEVICE_MAPPING มี Plugged loads และแก้วงจรทีวีที่ผิด</p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>Commits วันนี้</small><strong>14</strong></div>
+        <div class="week-meta-card"><small>โมเดลปัจจุบัน</small><strong>v83 · 5.5 MB</strong></div>
+        <div class="week-meta-card"><small>บันทึก QA</small><strong>docs/REALISM_QA_2026-12-11.md</strong></div>
+      </div>
+      <h4>1. Repo และ Performance</h4>
+      <ul>
+        <li>✓ .blend หลักที่บันทึกหลัง commit v79 — เทียบวัตถุ 2,572 ชิ้นและวัสดุทั้งหมดแล้วเหมือนเดิม ไม่ต้องเก็บ</li>
+        <li>✓ ไฟล์เก่า 5 ไฟล์ที่แก้ค้าง ผู้ใช้เลือกเก็บไว้แบบเดิม</li>
+        <li>✓ วัดใหม่: Vercel ส่ง GLB แบบ brotli (5.66 → 2.41 MB) · ลด normal map พรมกลม A3 เป็น 512² (−0.2 MB)</li>
+        <li>✓ มือถือจริง (iPhone iOS 18.7): cache — พร้อมใช้ 1.8 วิ · 4G ครั้งแรก — พร้อมใช้ 2.5 วิ, ภาพแรก 3.3 วิ · 44 FPS ทั้งสองแบบ</li>
+      </ul>
+      <h4>2. รายละเอียดภายในเทียบของจริง</h4>
+      <ul>
+        <li>✓ ชายครุยผ้าคลุมโซฟา A4 (80 พู่), พรมเช็ดเท้าสีกรมท่าเข้ม (v80)</li>
+        <li>✓ สวิตช์ไฟ A3/A4: กล่องดำลายเก่า, ปุ่ม A3 สีดีบุก, ท่อ A3 ซ่อน, ท่อ A4 เหล็กดำ (v81)</li>
+        <li>✓ ท่อร้อยสายดำ 2 เส้นจากตู้เบรกเกอร์ A4 ลงพื้น (v82)</li>
+        <li>✓ แอร์, ปลั๊ก, CCTV, ตู้เบรกเกอร์ A3 ตรงกับรูปอยู่แล้ว · วิดีโอมุมฝั่งเหนือ A3 และเพดาน A4 ตรงกับโมเดล</li>
+        <li>✓ ตรวจชิ้นลอยทั้งโมเดล 1,862 ชิ้น — ไม่มีชิ้นลอยจริง (เหลือกระจกหลังกรอบ 5 มม. และช่องลมแอร์ 3 มม. ที่ตั้งใจไว้)</li>
+      </ul>
+      <h4>3. ภายนอกด้านใต้ (วิดีโอเฟรม 1–8)</h4>
+      <ul>
+        <li>✓ แผ่นป้ายอลูมิเนียมสีขาวข้างประตู A3/A4 และป้ายไม้รูปบ้าน "A3"/"A4" ยื่นจากผนัง (v83)</li>
+        <li>✓ มองจากข้างนอก กระจกประตู/หน้าต่างเห็นภายในห้อง (เดิมเห็นเป็นรูปสวนแปะ)</li>
+      </ul>
+      <h4>4. Dashboard</h4>
+      <ul>
+        <li>✓ กระจกเงา A3 สะท้อนห้องจริง (planar reflector) — เปิดเฉพาะมุม Isometric, ปิดใน Top view และโหมดคุณภาพต่ำ</li>
+        <li>✓ ลำแสงใต้โคมนุ่มขึ้น ไม่มีแถบขาวขอบคม</li>
+        <li>✓ Alerts &amp; incidents ย้ายเข้ากระดิ่งแจ้งเตือน มีตัวเลขแดง กดรายการแล้วพาไปที่อุปกรณ์</li>
+        <li>✓ ปุ่มกลางวัน/กลางคืน: กลางคืนแสงมาจากโคมเพดาน (ปิดโคมแล้วห้องมืด) ไฟประดับเรืองสีอุ่น</li>
+        <li>✓ แก้บั๊กทีวีผูกเบรกเกอร์ปลั๊ก A3 ทั้งที่เสียบปลั๊กฝั่ง A4</li>
+      </ul>
+      <h4>ข้อสังเกตและงานถัดไป</h4>
+      <ul>
+        <li>ภายนอกทำเฉพาะด้านใต้ตามวิดีโอ ด้านอื่นยังไม่มีภาพอ้างอิง</li>
+        <li>วิวนอกหน้าต่าง A4 ฝั่งตะวันตกยังใช้รูปกลับด้านของ A3 — ยังไม่มีรูปวิวจริง</li>
+        <li><code>entityId</code> ของ Home Assistant ยังว่าง รอรายการ entity จากผู้ดูแล HA</li>
+      </ul>
+      <div class="next-box"><b>สถานะท้ายวัน 11 ธ.ค.:</b> Dashboard โหลด <code>a3_a4_transition_visual_master_v83.glb</code> · ตรวจภาพบนเว็บทุกรอบไม่มี error · รอ push + deploy</div>
     </article>
   </section>
 
