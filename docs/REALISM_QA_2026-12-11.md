@@ -48,3 +48,9 @@ Compared with `สวิตช์ไฟ(A3).jpg` / `สวิตช์ไฟ(A4)
   - the ×2.0 gain keeps the glow strength under the lamp
 - Dimmer and on/off logic (`updateVisualEffects`, `state.dim`) is unchanged.
 - QA: ISOCCTV, SOFA4 before/after; the hard edges are gone. No console errors.
+
+## Dashboard — Alerts & incidents moved into the notification bell
+- The bell in the top bar only showed a toast ("No new incidents"), which contradicted the Alerts panel (4 devices with issues). The Alerts section is now a dropdown under the bell. The ids (`incident-strip`, `incident-summary`, `incident-list`, `incident-count`) are unchanged, so `renderOperationalStatus` and `openIncident` work as before.
+- `notif-badge`: red count of devices that need attention (unavailable, unknown or stale = 4 in the mock data; the chips still break it down by issue). `toggleNotif`/`closeNotif` close the dropdown on an outside click or Esc. Clicking an incident row or FOCUS FIRST closes it and focuses the device. The list limit went from 3 to 12 rows.
+- Removed from the right inspector, along with its "hide while a device is selected" rule. Mock HA state stays in the inspector, collapsed.
+- QA: desktop 1600×1000 and mobile 414×860. Badge = 4, 4 rows, row click → "CCTV A3" selected and the dropdown closes, Esc closes it, no console errors.
