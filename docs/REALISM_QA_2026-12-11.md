@@ -39,3 +39,12 @@ Compared with `สวิตช์ไฟ(A3).jpg` / `สวิตช์ไฟ(A4)
   - Frames 13–19 and 27–32 (A3 north end): blinds match. East window 02 (north) is rolled up and window 01 (south) is fully down in the same brown fabric. In the QA shot it looks grey only because the lamp light cone falls on it.
   - Frames 46–49 (A4 ceiling, door wall): string lights run along the wall-top steel beam with swags across, as in the model. The AC, door and shelf positions match.
 - No new differences found that need a model change.
+
+## Dashboard — softer ceiling-light cones
+- The fake light cones under the 3 ceiling lamps (`createVisualEffects`) were open cones with one uniform additive opacity. They showed as hard white wedges and vertical bands over furniture in almost every view; the photos and video show no visible beams.
+- Added `softLightCone(shader)` via `onBeforeCompile`:
+  - fades alpha toward the cone bottom (`pow(height, 1.4)`)
+  - fades at the silhouette (`pow(|N·V|, 1.6)`)
+  - the ×2.0 gain keeps the glow strength under the lamp
+- Dimmer and on/off logic (`updateVisualEffects`, `state.dim`) is unchanged.
+- QA: ISOCCTV, SOFA4 before/after; the hard edges are gone. No console errors.
