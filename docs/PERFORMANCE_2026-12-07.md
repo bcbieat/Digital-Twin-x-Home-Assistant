@@ -124,3 +124,25 @@ The built-in browser pane numbers (`?perf=1`) were not usable: the pane was hidd
 
 ### Conclusion
 The v65–v79 detail work added ~0.35 MB raw (~0.15 MB over the wire). No action needed. Optional saving: resize `rug_jute_round_normal` to 512² (~-250 KB). Real mobile `?perf=1` numbers are still pending from the user.
+
+## 2026-12-11 — Real mobile measurement (v82, user's phone)
+Device: iPhone, iOS 18.7, Apple GPU. Opened from the Messenger in-app browser, Wi-Fi, Top view, `?perf=1`.
+
+| Metric | Value |
+|---|---|
+| FPS | **44.4** (worst frame 29 ms) |
+| Quality profile | low (auto), dpr 2 → 1.25 |
+| Canvas | 517 × 615 |
+| Draw calls / triangles | 411 / 541,511 |
+| GLB | 0 KB, 131 ms (cached, or Safari doesn't report transfer size) |
+| Model in | 1,486 ms |
+| Ready | **1,769 ms** |
+| First frame | 2,499 ms |
+
+Times are measured from the start of the dashboard script, not from the tap on the link.
+
+Reading:
+- Smooth enough to use: ~44 fps, and the worst frame (29 ms) is well under the 50 ms "visible stutter" level.
+- The auto profile correctly picked `low`, so the A3 mirror reflection stays off on this phone.
+- The GLB was served from cache, so this is a repeat-visit load. A first visit over 4G adds about 2 s of download (2.4 MB brotli; see the 11 Dec re-check above).
+- Draw calls (411) are higher than the desktop figure (~340) because the mobile canvas is portrait and shows more of the room at once. The scene isn't GPU-bound at this level.
