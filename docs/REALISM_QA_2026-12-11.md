@@ -115,3 +115,9 @@ Compared with `สวิตช์ไฟ(A3).jpg` / `สวิตช์ไฟ(A4)
   - Throttled load: the card shows 31 % · 1.6 MB and is removed on ready.
   - Thai labels on the tabs.
   - No console errors.
+
+## v84 — Power cable for the A4 NW digital clock
+- `POLISH_69_A4_CLOCK_PLUG`: a black copy of the power-strip wall plug, in the free left socket of `DEV_A4_OUTLET_WALL_02` (the NW smart outlet). The power strip keeps the right socket.
+- `POLISH_69_A4_CLOCK_CABLE`: a 4.4 mm black cable that dips below the plug, then runs up the wall in front of the sill rail and into the clock's bottom-left corner. It stays clear of the ficus trunk. Material: `PROP_Clock_Body_Black`.
+- This matches the dashboard rule that the clock goes dark when `plugA4NW` is off.
+- Backup: `blender/source/__pre_clock_cable_backup.blend`.

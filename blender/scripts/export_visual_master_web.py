@@ -23,7 +23,7 @@ import base64
 
 import bpy
 
-VERSION = "v83"                 # bump for each new export
+VERSION = "v84"                 # bump for each new export
 SKIP_BEVEL_BELOW = 0.001       # metres; set to 0 to export every bevel
 WRITE_EMBED_JS = True          # file:// fallback used by room_3d_preview_v2.html
 OPTIMIZE = True                # WebP textures + Draco geometry via tools/optimize_glb.py (needs Node.js)

@@ -1,5 +1,5 @@
 {
-  "description": "v83: exterior south facade from the video tour - white aluminium sign plates beside the A3/A4 doors and house-shaped wooden blade signs lettered A3/A4.",
+  "description": "v84: power cable for the A4 NW digital clock - black plug in the free socket of DEV_A4_OUTLET_WALL_02 and a cable running up the wall into the clock.",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -75,6 +75,8 @@
     "ARCH_A3_STEEL_POST_NE",
     "ARCH_A3_STEEL_POST_SE",
     "ARCH_A3_STEEL_TOP_BEAM_E",
+    "POLISH_69_A4_CLOCK_PLUG",
+    "POLISH_69_A4_CLOCK_CABLE",
     "EXT_A3_SOUTH_SIGN_PLATE",
     "EXT_A3_ROOM_BLADE_SIGN",
     "EXT_A3_ROOM_BLADE_SIGN_TEXT_W",

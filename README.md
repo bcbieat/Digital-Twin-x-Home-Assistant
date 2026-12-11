@@ -22,7 +22,7 @@ python -m http.server 8000
 | `app/room_3d_preview_v2.html` | Dashboard หลัก (Three.js r128, ไฟล์เดียว) |
 | `app/textures/` | texture พื้น / ผนัง / หลังคาที่ dashboard ใส่ตอนโหลด |
 | `blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend` | ไฟล์ Blender ต้นฉบับ (ไฟล์ `__pre_*_backup.blend` คือไฟล์สำรองก่อนแก้แต่ละรอบ) |
-| `blender/exports/digital_twin_master/` | โมเดลที่เว็บใช้ `a3_a4_transition_visual_master_vNN.glb` (ล่าสุด v83) + `visual_master_web_manifest.json` (รายชื่อ object ที่ส่งขึ้นเว็บ) |
+| `blender/exports/digital_twin_master/` | โมเดลที่เว็บใช้ `a3_a4_transition_visual_master_vNN.glb` (ล่าสุด v84) + `visual_master_web_manifest.json` (รายชื่อ object ที่ส่งขึ้นเว็บ) |
 | `blender/scripts/export_visual_master_web.py` | สคริปต์ export จาก Blender |
 | `tools/optimize_glb.py`, `tools/make_embed_js.py` | บีบอัด GLB (WebP + Draco) และสร้างไฟล์ fallback สำหรับ `file://` |
 | `config/` | mapping อุปกรณ์ และ schema + ข้อมูล mock ของ state / activity / history |
@@ -81,4 +81,4 @@ npx vercel --prod
 
 - [`docs/PERFORMANCE_2026-12-07.md`](docs/PERFORMANCE_2026-12-07.md) — GLB v83 5.5 MB บนดิสก์ / ส่งจริง ~2.2 MB (Vercel บีบอัด brotli) · iPhone จริง: เปิดครั้งแรกบน 4G พร้อมใช้ 2.5 วินาที, 44 FPS
 - [`docs/REALISM_QA_2026-12-07.md`](docs/REALISM_QA_2026-12-07.md) — เทียบภาพถ่ายจริง v35–v79
-- [`docs/REALISM_QA_2026-12-11.md`](docs/REALISM_QA_2026-12-11.md) — v80–v83: เทียบอุปกรณ์/วิดีโอครบทุกมุม, ตรวจชิ้นลอยทั้งโมเดล, กระจกเงาสะท้อนจริง, กลางวัน/กลางคืน, ภายนอกด้านใต้
+- [`docs/REALISM_QA_2026-12-11.md`](docs/REALISM_QA_2026-12-11.md) — v80–v84: เทียบอุปกรณ์/วิดีโอครบทุกมุม, ตรวจชิ้นลอยทั้งโมเดล, กระจกเงาสะท้อนจริง, กลางวัน/กลางคืน, ภายนอกด้านใต้
