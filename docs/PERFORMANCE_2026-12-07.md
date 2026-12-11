@@ -146,3 +146,14 @@ Reading:
 - The auto profile correctly picked `low`, so the A3 mirror reflection stays off on this phone.
 - The GLB was served from cache, so this is a repeat-visit load. A first visit over 4G adds about 2 s of download (2.4 MB brotli; see the 11 Dec re-check above).
 - Draw calls (411) are higher than the desktop figure (~340) because the mobile canvas is portrait and shows more of the room at once. The scene isn't GPU-bound at this level.
+
+### First visit, 4G (Safari Private, no cache), same iPhone
+| Metric | Cached (Wi-Fi) | **First visit (4G)** |
+|---|---|---|
+| GLB | 0 KB, 131 ms | **2,154 KB, 1,364 ms** (~12.6 Mbps) |
+| Model in | 1,486 ms | 2,356 ms |
+| Ready | 1,769 ms | **2,546 ms** |
+| First frame | 2,499 ms | **3,256 ms** |
+| FPS (worst frame) | 44.4 (29 ms) | 44.4 (27 ms) |
+
+A first visit over 4G costs only ~0.8 s more than the cached load. The brotli GLB (2.1 MB on the wire) downloads in 1.4 s. The demo is ready to use in about 2.5 s, and the first frame shows at 3.3 s from script start. No size work needed for mobile.
