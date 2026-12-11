@@ -82,3 +82,12 @@ Compared with `สวิตช์ไฟ(A3).jpg` / `สวิตช์ไฟ(A4)
   - `EXT_A3/A4_ROOM_BLADE_SIGN` with `_TEXT_E/_W`: house-shaped oak blade signs on a black steel bracket at the top-left of each door (z ~1.73–1.93), lettered "A3"/"A4" on both faces (Blender text converted to mesh, PROP_Logo_Print_Dark).
 - **Dashboard fix — glass seen from outside:** the window and door view planes (`gardenGlass`) are textures of the outside view for looking out from inside. From outside they showed a garden photo stuck on the glass. `updateViewGlass()` now swaps them to `WEB_GLASS_FROM_OUTSIDE` (dark, 50 % see-through, reflective) when the camera is outside the footprint and below roof height. From outside you see into the room; inside and Top view are unchanged. Night mode also picks up the view materials while the camera is outside.
 - QA: EXT1, EXT4, EXT3 (outside) and EYE2 (inside) next to video frames 1 and 5. No console errors.
+
+## Dashboard — Mobile layout: model first
+- Before: on phones (≤ 860 px) the page stacked as sidebar → model → inspector, so you had to scroll past the brand block, building intro, space-layer hint, room cards, building health and scenes (~800 px) before reaching the 3D model.
+- Now:
+  - Flex `order` puts the topbar first, then the model (`.stage`), then the room list (`.rail`), then the inspector.
+  - On mobile the rail's brand block and building intro are hidden; the stage title already says "Room A3 / A4 overview".
+  - Spaces is a horizontal swipe row (scroll-snap, 148 px cards).
+- "‹ Back to campus" is removed on all sizes (it only showed a "future route" toast). The i18n string is kept.
+- QA: 390×844. The model and room row fit the first screen, and tapping Room A4 works (active = A4). The 1366×768 desktop layout is unchanged. No console errors.
