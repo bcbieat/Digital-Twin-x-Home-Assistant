@@ -11,3 +11,11 @@
 - **Texture trim:** `rug_jute_round_normal` (A3 round rug) 1024² → 512², packed as `rug_jute_round_normal_512`. GLB 5.66 → 5.45 MB; no visible change in the JUTE view.
 - **Floating scan** of all 53 parts added since v62 (POLISH_62–68, logo tags, tripod and wall-hook lanterns, fringe): BVH overlap / inside / ≤3 mm. **0 floating.**
 - QA views: FRINGE, JUTE, MIRRORC, Isometric (mirror on), Top view (mirror off). No console errors.
+
+## v81 — Wall switches matched to photos
+Compared with `สวิตช์ไฟ(A3).jpg` / `สวิตช์ไฟ(A4).jpg`:
+- **Switch boxes:** they rendered golden-brown in the web. The new `ELEC_Switch_Box_Black_Distressed` is the outlet-box texture × (0.42, 0.42, 0.44), exported as baseColorFactor. Used on the DEV_A3/A4_SWITCH_WALL_01 boxes, the A3 outer faceplate and the A4 seam. The outlet boxes are unchanged; they already matched `Power_plug(A3,_A4).jpg`.
+- **A3 rocker:** changed to pewter (`ELEC_Switch_Rocker_Pewter`, 0.13/0.12/0.10, metallic 0.75). The A4 rockers stay brass, as in its photo.
+- **Conduits:** `DEV_A3_SWITCH_WALL_01_DETAIL_CONDUIT` is hidden because the A3 photo has no conduit. `DEV_A4_SWITCH_WALL_01_DETAIL_CONDUIT` changed from grey plastic to weathered black steel, like the conduit running up the frame in the A4 photo.
+- AC A3 (energy label, Mitsubishi front) and the outlets already matched their photos.
+- QA views: SWA3, SWA4 side by side with the photos. No console errors.
