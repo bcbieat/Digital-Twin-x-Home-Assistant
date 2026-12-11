@@ -54,3 +54,23 @@ Compared with `สวิตช์ไฟ(A3).jpg` / `สวิตช์ไฟ(A4)
 - `notif-badge`: red count of devices that need attention (unavailable, unknown or stale = 4 in the mock data; the chips still break it down by issue). `toggleNotif`/`closeNotif` close the dropdown on an outside click or Esc. Clicking an incident row or FOCUS FIRST closes it and focuses the device. The list limit went from 3 to 12 rows.
 - Removed from the right inspector, along with its "hide while a device is selected" rule. Mock HA state stays in the inspector, collapsed.
 - QA: desktop 1600×1000 and mobile 414×860. Badge = 4, 4 rows, row click → "CCTV A3" selected and the dropdown closes, Esc closes it, no console errors.
+
+## Dashboard — Day / night lighting toggle
+- New moon button (`#night-toggle`) in the right-hand viewport toolbar, after PBR. Calls `setNight()`.
+- **Night:**
+  - Background is darker and exposure drops 1.12 → 0.95.
+  - Window and door view textures are tinted dark blue.
+  - The OSB roof's daylight emissive drops to ×0.12.
+  - The sun becomes dim blue moonlight (0.1).
+- **Lamps drive the room light** (`updateDayNightLights()`, every frame):
+  - lit = average of the 3 ceiling lights' on/dim state
+  - warm hemisphere light = 0.05 + 0.34·lit
+  - fill = 0.02 + 0.1·lit
+  - PBR environment intensity = ×(0.08 + 0.32·lit)
+  - Turning the lamps off at night leaves the room dark except the string lights. No new light objects were added, so there's no extra shader or mobile cost.
+- **Emissives:**
+  - Lamp diffuser glow ×1.7 and light cones ×1.9 at night.
+  - String-light bulbs glow warm (0xffa64d, intensity 0.85, so tone mapping doesn't wash them out to white).
+  - Filaments are brighter.
+- Day restores everything. Toggling PBR at night keeps night scaling (`setRealism` wrapper around `setRealismBase`).
+- QA: iso and A4 views in day, night, and night with lamps off. Hemisphere 0.39 with lamps on, 0.05 off. No console errors.
