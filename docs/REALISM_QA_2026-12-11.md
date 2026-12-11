@@ -91,3 +91,27 @@ Compared with `สวิตช์ไฟ(A3).jpg` / `สวิตช์ไฟ(A4)
   - Spaces is a horizontal swipe row (scroll-snap, 148 px cards).
 - "‹ Back to campus" is removed on all sizes (it only showed a "future route" toast). The i18n string is kept.
 - QA: 390×844. The model and room row fit the first screen, and tapping Room A4 works (active = A4). The 1366×768 desktop layout is unchanged. No console errors.
+
+## Dashboard — Clean-up and new panels (A–G)
+- **A. Room status from data:** room cards now compute device count and issues from `mockMapping.rooms` and `mockStates` (offline = red, unknown/stale = amber). Before, the text was hard-coded.
+- **B. Compact pins:** pins are now a 24 px dot. The name shows on hover, focus, or when selected, so the floor is no longer covered.
+- **C. Duplicates removed:**
+  - The 2D/3D buttons are gone; both did the same top view.
+  - The Layers button is gone; it only showed a toast.
+  - The rail brand block is gone; the topbar already has it.
+  - The "Space layer" hint is gone.
+  - The inspector Total load / Current row is hidden (ids kept); Building health already shows them.
+- **D. Inspector tabs:** Devices | Breakers (TH: อุปกรณ์ | เบรกเกอร์), with Devices first. `setInspectorTab(t)`.
+- **E. Power sparkline:** a 60-sample (2 min) buffer under Building health. It is pushed on every `renderControls()` and sampled every 2 s with ±1.5 % demo ripple. It shows the min–max range.
+- **F. Temperature heatmap:**
+  - What it is: a `WEB_TEMP_HEATMAP` plane at y = 0.045 with a canvas gradient A4 → transition (average) → A3, from `state.ac[k].room`.
+  - How it looks: soft edges, opacity 0.62, redrawn every 1.5 s while on.
+  - Controls: toolbar thermometer toggle plus a legend. On mobile the legend sits top-right, clear of the toolbar.
+- **G. Loading card:** `GLTFLoader` onProgress drives a progress card (% and MB). It falls back to a 5.9 MB estimate when the length is not computable, as with brotli. It shows an error state on failure and fades out on ready. Pins stay hidden until `body.model-ready`.
+- QA:
+  - Desktop 1366×768 and mobile 390×844.
+  - Toggling AC/TV moves the sparkline (1,710–3,060 W).
+  - Heatmap at A4 24.6 ° / A3 28.4 °: blue → red.
+  - Throttled load: the card shows 31 % · 1.6 MB and is removed on ready.
+  - Thai labels on the tabs.
+  - No console errors.
