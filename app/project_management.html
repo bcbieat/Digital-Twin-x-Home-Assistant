@@ -827,18 +827,19 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
   </section>
 
   <section>
-    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">11 ธันวาคม 2569 · Final Polish + Performance + Handoff (Visual Master v80 → v83)</span></div>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">11 ธันวาคม 2569 · Final Polish + Performance + Handoff + Dashboard UX (Visual Master v80 → v84)</span></div>
     <article class="daily">
-      <h3>เทียบของจริงครบทุกรูปและทุกมุมวิดีโอ · วัดบนมือถือจริงแล้ว · Dashboard มีโหมดกลางคืน กระดิ่งแจ้งเตือน และกระจกเงาสะท้อนจริง</h3>
+      <h3>เทียบของจริงครบทุกรูปและทุกมุมวิดีโอ · วัดบนมือถือจริงแล้ว · Dashboard มีโหมดกลางคืน กระดิ่งแจ้งเตือน กระจกเงา heatmap อุณหภูมิ และกราฟพลังงาน</h3>
       <div class="readiness-grid" aria-label="ผลงานวันที่ 11 ธันวาคม">
         <div class="readiness ready"><small>Performance</small><strong>iPhone 4G พร้อมใช้ 2.5 วิ</strong><p>เปิดครั้งแรก (ไม่มี cache) โหลดโมเดล 2.1 MB ใน 1.4 วินาที · 44 FPS · Vercel บีบอัด GLB เหลือ ~43%</p></div>
         <div class="readiness ready"><small>Realism</small><strong>4 รอบ export (v80–v83)</strong><p>ชายครุยโซฟา, พรมเช็ดเท้า, สวิตช์ไฟ, ท่อเบรกเกอร์ A4, ป้ายและแผ่นป้ายภายนอก</p></div>
         <div class="readiness ready"><small>QA</small><strong>ชิ้นลอย 0 · เทียบครบ</strong><p>ตรวจ 1,862 ชิ้นทั้งโมเดล · เทียบรูปอุปกรณ์ทุกรูปใน <code>assets/pictures</code> และวิดีโอทัวร์ 62 เฟรม</p></div>
-        <div class="readiness ready"><small>Handoff</small><strong>เอกสารตรงกับ v83</strong><p>README มีตาราง "ใช้งาน Dashboard", DEVICE_MAPPING มี Plugged loads และแก้วงจรทีวีที่ผิด</p></div>
+        <div class="readiness ready"><small>Dashboard UX</small><strong>ปรับ 9 รายการช่วงบ่าย</strong><p>มือถือเห็นโมเดลก่อน, สถานะห้องจากข้อมูลจริง, หมุดไอคอน, แท็บอุปกรณ์/เบรกเกอร์, กราฟพลังงาน, heatmap, แถบโหลด</p></div>
+        <div class="readiness ready"><small>Handoff</small><strong>เอกสารตรงกับ v84</strong><p>README มีตาราง "ใช้งาน Dashboard" ครบปุ่มใหม่, DEVICE_MAPPING มี Plugged loads และ passive load นาฬิกา</p></div>
       </div>
       <div class="week-meta" style="margin-top:4px">
-        <div class="week-meta-card"><small>Commits วันนี้</small><strong>14</strong></div>
-        <div class="week-meta-card"><small>โมเดลปัจจุบัน</small><strong>v83 · 5.5 MB</strong></div>
+        <div class="week-meta-card"><small>Commits วันนี้</small><strong>27</strong></div>
+        <div class="week-meta-card"><small>โมเดลปัจจุบัน</small><strong>v84 · 5.5 MB</strong></div>
         <div class="week-meta-card"><small>บันทึก QA</small><strong>docs/REALISM_QA_2026-12-11.md</strong></div>
       </div>
       <h4>1. Repo และ Performance</h4>
@@ -869,13 +870,26 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>✓ ปุ่มกลางวัน/กลางคืน: กลางคืนแสงมาจากโคมเพดาน (ปิดโคมแล้วห้องมืด) ไฟประดับเรืองสีอุ่น</li>
         <li>✓ แก้บั๊กทีวีผูกเบรกเกอร์ปลั๊ก A3 ทั้งที่เสียบปลั๊กฝั่ง A4</li>
       </ul>
+      <h4>5. Dashboard ช่วงบ่าย (ใช้งานง่ายขึ้น)</h4>
+      <ul>
+        <li>✓ มือถือ: แถบบน → โมเดล 3D → ห้อง (ปัดซ้าย-ขวา) → แผงควบคุม · เอาปุ่ม Back to campus ออก</li>
+        <li>✓ การ์ดห้องนับอุปกรณ์และปัญหาจาก mock HA จริง เช่น "4 devices · 1 offline" (จุดแดง/เหลือง)</li>
+        <li>✓ หมุดอุปกรณ์เล็กลงและเป็นไอคอนตามชนิด (หลอดไฟ แอร์ กล้อง เบรกเกอร์ ทีวี) เขียว = เปิด, เทา = ปิด, ฟ้า = เลือก · ชื่อขึ้นเมื่อชี้/แตะ</li>
+        <li>✓ ตัดของซ้ำ: ปุ่ม 2D/3D/Layers, โลโก้ซ้ำ, กล่อง Space layer, ตัวเลขวัตต์ซ้ำในแผงขวา</li>
+        <li>✓ แผงขวาแบ่งแท็บ อุปกรณ์ | เบรกเกอร์ (อุปกรณ์ขึ้นก่อน)</li>
+        <li>✓ Building health มีกราฟเส้นพลังงาน 2 นาทีล่าสุด · ปุ่มเทอร์โมมิเตอร์เปิด heatmap อุณหภูมิบนพื้น A4 → A3</li>
+        <li>✓ การ์ด "Loading 3D model" แสดง % และ MB ตอนเปิดหน้า · หมุดซ่อนจนโมเดลพร้อม</li>
+        <li>✓ นาฬิกาดิจิทัล A4 มุม NW ผูกกับปลั๊ก NW: ปิดปลั๊ก/เบรกเกอร์แล้วจอดับ · เพิ่มปลั๊กสีดำและสายไฟจริงจากปลั๊กขึ้นไปที่นาฬิกา (v84)</li>
+      </ul>
       <h4>ข้อสังเกตและงานถัดไป</h4>
       <ul>
         <li>ภายนอกทำเฉพาะด้านใต้ตามวิดีโอ ด้านอื่นยังไม่มีภาพอ้างอิง</li>
         <li>วิวนอกหน้าต่าง A4 ฝั่งตะวันตกยังใช้รูปกลับด้านของ A3 — ยังไม่มีรูปวิวจริง</li>
         <li><code>entityId</code> ของ Home Assistant ยังว่าง รอรายการ entity จากผู้ดูแล HA</li>
+        <li>กราฟพลังงานและ heatmap ตอนนี้ใช้ข้อมูล demo — เมื่อต่อ HA จริงให้ดึงประวัติวัตต์และอุณหภูมิห้องจาก entity</li>
+        <li>ไฟล์ <code>a3_a4_transition_visual_master_v83.glb</code> เก่ายังอยู่ในเครื่อง (ไม่ได้ track แล้ว) ลบเองได้</li>
       </ul>
-      <div class="next-box"><b>สถานะท้ายวัน 11 ธ.ค.:</b> Dashboard โหลด <code>a3_a4_transition_visual_master_v83.glb</code> · ตรวจภาพบนเว็บทุกรอบไม่มี error · รอ push + deploy</div>
+      <div class="next-box"><b>สถานะท้ายวัน 11 ธ.ค.:</b> Dashboard โหลด <code>a3_a4_transition_visual_master_v84.glb</code> · ตรวจภาพบนเว็บทุกรอบไม่มี error · รอ push + deploy</div>
     </article>
   </section>
 
