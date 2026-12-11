@@ -1,5 +1,5 @@
 {
-  "description": "v84: power cable for the A4 NW digital clock - black plug in the free socket of DEV_A4_OUTLET_WALL_02 and a cable running up the wall into the clock.",
+  "description": "v85: removed the A4 string-light swag line (DECOR_A4_STRING_LIGHTS_SWAG_WIRE with its bulbs and filaments); the main A4 string light stays.",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -513,9 +513,6 @@
     "DECOR_A4_STRING_LIGHTS_BULBS",
     "DECOR_A4_STRING_LIGHTS_FILAMENTS",
     "DECOR_A4_STRING_LIGHTS_WIRE",
-    "DECOR_A4_STRING_LIGHTS_SWAG_WIRE",
-    "DECOR_A4_STRING_LIGHTS_SWAG_BULBS",
-    "DECOR_A4_STRING_LIGHTS_SWAG_FILAMENTS",
     "DECOR_A4_WINDOW_01_BLIND_CASSETTE",
     "DECOR_A4_WINDOW_01_BLIND_CORD",
     "DECOR_A4_WINDOW_01_BLIND_FABRIC",

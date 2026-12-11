@@ -121,3 +121,8 @@ Compared with `สวิตช์ไฟ(A3).jpg` / `สวิตช์ไฟ(A4)
 - `POLISH_69_A4_CLOCK_CABLE`: a 4.4 mm black cable that dips below the plug, then runs up the wall in front of the sill rail and into the clock's bottom-left corner. It stays clear of the ficus trunk. Material: `PROP_Clock_Body_Black`.
 - This matches the dashboard rule that the clock goes dark when `plugA4NW` is off.
 - Backup: `blender/source/__pre_clock_cable_backup.blend`.
+
+## v85 — A4 string-light swag removed
+- Removed at the user's request: `DECOR_A4_STRING_LIGHTS_SWAG_WIRE` together with `_SWAG_BULBS` and `_SWAG_FILAMENTS`. The bulbs hung on that wire (about 4 cm away), so they would have floated without it.
+- The main A4 string light (`DECOR_A4_STRING_LIGHTS_WIRE/BULBS/FILAMENTS`) stays.
+- Backup: `blender/source/__pre_remove_swag_backup.blend`.
