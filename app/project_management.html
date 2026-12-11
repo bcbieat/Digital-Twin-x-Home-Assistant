@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 10 ธันวาคม 2569 · สรุปผล Video Tour QA + Detail Pass (v65 → v79)</div>
+    <div class="date">อัปเดตล่าสุด: 11 ธันวาคม 2569 · แผนงาน Final Polish + Performance + Handoff Check</div>
   </header>
 
   <div class="stats">
@@ -783,6 +783,46 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>ชายครุยผ้าคลุมโซฟา A4 ยังไม่ได้ทำ</li>
       </ul>
       <div class="next-box"><b>สถานะท้ายวัน 10 ธ.ค.:</b> Dashboard โหลด <code>a3_a4_transition_visual_master_v79.glb</code> · ตรวจภาพบนเว็บทุกรอบไม่มี error · งานถึง v79 ขึ้น GitHub แล้ว รอ commit สรุปนี้ push + deploy</div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">11 ธันวาคม 2569 · Final Polish + Performance + Handoff Check</span></div>
+    <article class="daily">
+      <h3>เก็บรายละเอียดที่ค้าง ตรวจขนาดและความเร็วโมเดลหลังเพิ่ม texture แล้วเตรียมเอกสารส่งต่อให้ตรงกับ v79+</h3>
+      <div class="readiness-grid" aria-label="แผนงานวันที่ 11 ธันวาคม">
+        <div class="readiness ready"><small>ยกยอดจาก 10 ธ.ค.</small><strong>v79 ขึ้น Production แล้ว</strong><p><code>origin/main</code> = <code>29ecb88</code> · Vercel โหลด <code>a3_a4_transition_visual_master_v79.glb</code> และหน้าสรุป 10 ธ.ค.</p></div>
+        <div class="readiness pending"><small>Repo</small><strong>.blend หลักถูกบันทึกหลัง commit</strong><p>บันทึกเวลา 12:37 น. 10 ธ.ค. หลัง commit v79 — ตรวจว่ามีอะไรเปลี่ยนก่อนเก็บหรือคืนค่า</p></div>
+        <div class="readiness pending"><small>Performance</small><strong>โมเดลโตเป็น 5.7 MB</strong><p>จาก texture ผ้าคลุมโซฟาและพรม A4 (เดิม 5.3 MB) — วัดเวลาโหลดใหม่และลดขนาดถ้าทำได้โดยไม่เสียคุณภาพ</p></div>
+        <div class="readiness pending"><small>Detail</small><strong>งานค้าง</strong><p>ชายครุยผ้าคลุมโซฟา A4, เทียบภาพ A3 มุม SE/NE ที่ยังไม่ได้เทียบรอบนี้, ตรวจชิ้นลอยหลังเพิ่มของ v68–v79</p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>Polish + Performance</strong></div>
+        <div class="week-meta-card"><small>ขอบเขต</small><strong>Blender + Dashboard + Docs</strong></div>
+        <div class="week-meta-card"><small>เป้าหมายท้ายวัน</small><strong>Demo พร้อมส่งต่อทีม</strong></div>
+      </div>
+      <h4>1. Repo housekeeping</h4>
+      <ul>
+        <li>เทียบ .blend หลักที่บันทึกหลัง commit กับ v79 (วัตถุ/วัสดุ) แล้วตัดสินใจ commit หรือคืนค่า</li>
+        <li>ไฟล์เก่า 5 ไฟล์ที่แก้ค้าง (<code>room_3d_preview.html</code>, blockout .blend, <code>device-mapping.example.json</code>, <code>BLENDER_WORKFLOW.md</code>, <code>INTERIOR_ASSET_PLAN.md</code>) ยังปล่อยไว้ตามที่ผู้ใช้เลือก — ถามอีกครั้งก่อนส่งต่อทีม</li>
+      </ul>
+      <h4>2. Performance และขนาดโมเดล</h4>
+      <ul>
+        <li>วัดเวลาโหลด/FPS บนเดสก์ท็อปด้วย <code>?perf=1</code> เทียบกับตัวเลข 9 ธ.ค. (~3.2 วินาที)</li>
+        <li>ตรวจ texture ใหม่ (ผ้าคลุม 512², พรม 1024×2048) ว่าบีบเป็น WebP แล้ว และลดขนาดพรมถ้าภาพไม่ต่างกัน</li>
+        <li>มือถือจริง (ต้องใช้ผู้ใช้): เปิด <code>https://iv3diotproject.vercel.app/app/room_3d_preview_v2?perf=1</code> กด Copy แล้วส่งตัวเลข</li>
+      </ul>
+      <h4>3. รายละเอียดภายใน</h4>
+      <ul>
+        <li>ชายครุยตามขอบผ้าคลุมโซฟา A4 ตามรูป <code>เก้าอี้โซฟา A4(มุมเฉียง).jpg</code></li>
+        <li>เทียบภาพ <code>A3 มุมถ่ายจากทิศ SE/NE</code>, กระจก A3 และตู้เบรกเกอร์ กับ Demo แล้วแก้จุดต่าง</li>
+        <li>ตรวจชิ้นลอยรอบใหม่ (วัดระยะถึงผิวจริง) ครอบคลุมของที่เพิ่ม v68–v79</li>
+      </ul>
+      <h4>4. เอกสารส่งต่อ</h4>
+      <ul>
+        <li>อัปเดต <code>README.md</code> และ <code>docs/DEVICE_MAPPING.md</code> ให้ตรงกับโมเดลล่าสุด และเพิ่มคำอธิบายปุ่ม/การทำงานใหม่ของ Dashboard (Spaces flash, แผงพับได้, Isometric มุม CCTV)</li>
+      </ul>
+      <div class="next-box"><b>หมายเหตุ:</b> งานที่กระทบหน้าตา (เช่น ชายครุย, ลดขนาด texture) จะส่งภาพให้ดูก่อน · ไฟล์ที่แก้/ยังไม่ track ข้างต้นไม่รวมใน commit นี้</div>
     </article>
   </section>
 
