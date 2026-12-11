@@ -1,5 +1,5 @@
 {
-  "description": "v79: A4 north wall - black wall hook with a hanging lantern at the poster west edge, as in the A4 photo.",
+  "description": "v80: A4 sofa throw fringe; A3 door mat darker navy as in photo; A3 jute rug normal map 1024->512 to save size.",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -75,6 +75,8 @@
     "ARCH_A3_STEEL_POST_NE",
     "ARCH_A3_STEEL_POST_SE",
     "ARCH_A3_STEEL_TOP_BEAM_E",
+    "POLISH_68_A4_CHAIR_01_THROW_FRINGE",
+    "POLISH_68_A4_CHAIR_02_THROW_FRINGE",
     "POLISH_67_A4_WALL_LANTERN_HOOK",
     "POLISH_34_LANTERN_HANDLE_RIVET_1__A4_WALL_HOOK",
     "POLISH_34_LANTERN_HANDLE_RIVET_2__A4_WALL_HOOK",
