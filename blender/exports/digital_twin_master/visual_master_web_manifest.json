@@ -1,5 +1,5 @@
 {
-  "description": "v82: two black conduits run from the A4 breaker box down to the floor, as in Breaker(A4).jpg.",
+  "description": "v83: exterior south facade from the video tour - white aluminium sign plates beside the A3/A4 doors and house-shaped wooden blade signs lettered A3/A4.",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -75,6 +75,14 @@
     "ARCH_A3_STEEL_POST_NE",
     "ARCH_A3_STEEL_POST_SE",
     "ARCH_A3_STEEL_TOP_BEAM_E",
+    "EXT_A3_SOUTH_SIGN_PLATE",
+    "EXT_A3_ROOM_BLADE_SIGN",
+    "EXT_A3_ROOM_BLADE_SIGN_TEXT_W",
+    "EXT_A3_ROOM_BLADE_SIGN_TEXT_E",
+    "EXT_A4_SOUTH_SIGN_PLATE",
+    "EXT_A4_ROOM_BLADE_SIGN",
+    "EXT_A4_ROOM_BLADE_SIGN_TEXT_W",
+    "EXT_A4_ROOM_BLADE_SIGN_TEXT_E",
     "DECOR_A4_WALL_CONDUIT_01",
     "POLISH_68_A4_CHAIR_01_THROW_FRINGE",
     "POLISH_68_A4_CHAIR_02_THROW_FRINGE",

@@ -74,3 +74,11 @@ Compared with `สวิตช์ไฟ(A3).jpg` / `สวิตช์ไฟ(A4)
   - Filaments are brighter.
 - Day restores everything. Toggling PBR at night keeps night scaling (`setRealism` wrapper around `setRealismBase`).
 - QA: iso and A4 views in day, night, and night with lamps off. Hemisphere 0.39 with lamps on, 0.05 off. No console errors.
+
+## v83 — Exterior south façade (video frames 1–8)
+- The existing exterior already matched: gable ends, black steel frames and posts, glass doors, deck.
+- Added from the video:
+  - `EXT_A3/A4_SOUTH_SIGN_PLATE`: 45×55 cm white aluminium plates with 4 screws, on the outer face (y = 0) left of each door, at z 0.95–1.5.
+  - `EXT_A3/A4_ROOM_BLADE_SIGN` with `_TEXT_E/_W`: house-shaped oak blade signs on a black steel bracket at the top-left of each door (z ~1.73–1.93), lettered "A3"/"A4" on both faces (Blender text converted to mesh, PROP_Logo_Print_Dark).
+- **Dashboard fix — glass seen from outside:** the window and door view planes (`gardenGlass`) are textures of the outside view for looking out from inside. From outside they showed a garden photo stuck on the glass. `updateViewGlass()` now swaps them to `WEB_GLASS_FROM_OUTSIDE` (dark, 50 % see-through, reflective) when the camera is outside the footprint and below roof height. From outside you see into the room; inside and Top view are unchanged. Night mode also picks up the view materials while the camera is outside.
+- QA: EXT1, EXT4, EXT3 (outside) and EYE2 (inside) next to video frames 1 and 5. No console errors.
