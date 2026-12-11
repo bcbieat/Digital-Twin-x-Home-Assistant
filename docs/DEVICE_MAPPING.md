@@ -1,6 +1,6 @@
 # Device mapping: dashboard keys, GLB nodes and Home Assistant
 
-**Status:** current for dashboard `app/room_3d_preview_v2.html` and model v65 (9 Dec 2026). Home Assistant `entityId` values are still empty: they need the entity inventory from the HA admin.
+**Status:** current for dashboard `app/room_3d_preview_v2.html` and model v79 (11 Dec 2026). Home Assistant `entityId` values are still empty: they need the entity inventory from the HA admin.
 
 Machine-readable copy: `config/device-mapping.dashboard.json`.
 
@@ -24,8 +24,21 @@ Machine-readable copy: `config/device-mapping.dashboard.json`.
 | `plugA4TransitionNorth` | `switch` | A3_A4_TRANSITION | `DEV_A3_A4_TRANSITION_OUTLET_WALL_02` | Smart outlet transition north wall (A4 side) (2.55, 3.47, 0.35 m) | `plugA4` |
 | `plugA4SW` | `switch` | A4 | `DEV_A4_OUTLET_WALL_01` | Smart outlet A4 west wall, south end (0.05, 0.63, 0.46 m) | `plugA4` |
 | `plugA4NW` | `switch` | A4 | `DEV_A4_OUTLET_WALL_02` | Smart outlet A4 west wall, north end (0.05, 2.93, 0.46 m) | `plugA4` |
-| `tv` | `media_player` | A3_A4_TRANSITION | `DEV_TRANSITION_TV_01` | Google TV on stand, transition (3.15, 3.22, 0.85 m) | `plugA3` |
-| `cctv` | `camera` | A3 | `DEV_A3_CAMERA_01` | CCTV camera A3 NE corner (6.66, 3.3, 1.99 m) | `plugA3` |
+| `tv` | `media_player` | A3_A4_TRANSITION | `DEV_TRANSITION_TV_01` | Google TV on stand, transition (3.15, 3.22, 0.85 m) · plugged into `plugA4TransitionNorth` | `plugA4` |
+| `cctv` | `camera` | A3 | `DEV_A3_CAMERA_01` | CCTV camera A3 NE corner (6.66, 3.3, 1.99 m) · plugged into `plugA3NE` | `plugA3` |
+
+## Plugged loads
+
+Two devices draw power through a smart outlet. The dashboard treats them as loads of that outlet (`pluggedInto` in the JSON):
+
+| Load | Outlet | Behaviour in the dashboard |
+|---|---|---|
+| `tv` | `plugA4TransitionNorth` | Turning the outlet off turns the TV off. The TV can't be turned on while the outlet is off. |
+| `cctv` | `plugA3NE` | Same rule for the CCTV camera. |
+
+A device is shown as **on** only when its own state is on, its room main and breaker circuit are on, and (for plugged loads) its outlet is on. Turning an outlet off only dims the outlet's status LED; the outlet body keeps its normal colour.
+
+The other outlets (`plugA3SE`, `plugA3TransitionSouth`, `plugA4SW`, `plugA4NW`) have nothing modelled plugged into them except the A4 NW power strip (laptop chargers, decorative only).
 
 ## Breakers (visual only)
 
@@ -52,4 +65,5 @@ A Home Assistant adapter only has to fill these keys from entity states (read-on
 
 - Node names are stable identifiers; do not rename `DEV_*` objects in Blender without updating this table.
 - Decorative objects were merged at load for performance; `DEV_*`, `ELEC_*` and breaker parts are never merged, so picking by name keeps working.
+- 11 Dec 2026 fix: the TV was assigned to breaker circuit `plugA3`, but it is plugged into the transition north outlet on circuit `plugA4`. Code (`circuitOf`), JSON and this table now say `plugA4`.
 - 9 Dec 2026 fixes: outlet keys previously matched any child name containing `_01` and the NE/NW/North labels were swapped with SE/SW/South; CCTV cable parts were grouped under `tv`. Keys now follow the table above.

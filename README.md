@@ -22,12 +22,24 @@ python -m http.server 8000
 | `app/room_3d_preview_v2.html` | Dashboard หลัก (Three.js r128, ไฟล์เดียว) |
 | `app/textures/` | texture พื้น / ผนัง / หลังคาที่ dashboard ใส่ตอนโหลด |
 | `blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend` | ไฟล์ Blender ต้นฉบับ (ไฟล์ `__pre_*_backup.blend` คือไฟล์สำรองก่อนแก้แต่ละรอบ) |
-| `blender/exports/digital_twin_master/` | โมเดลที่เว็บใช้ `a3_a4_transition_visual_master_vNN.glb` + `visual_master_web_manifest.json` (รายชื่อ object ที่ส่งขึ้นเว็บ) |
+| `blender/exports/digital_twin_master/` | โมเดลที่เว็บใช้ `a3_a4_transition_visual_master_vNN.glb` (ล่าสุด v79) + `visual_master_web_manifest.json` (รายชื่อ object ที่ส่งขึ้นเว็บ) |
 | `blender/scripts/export_visual_master_web.py` | สคริปต์ export จาก Blender |
 | `tools/optimize_glb.py`, `tools/make_embed_js.py` | บีบอัด GLB (WebP + Draco) และสร้างไฟล์ fallback สำหรับ `file://` |
 | `config/` | mapping อุปกรณ์ และ schema + ข้อมูล mock ของ state / activity / history |
 | `docs/` | เอกสารสัญญา (contract), QA และผลวัด performance |
 | `assets/` | รูปถ่ายอ้างอิงและ texture ต้นฉบับ (ไม่ขึ้น Vercel) |
+
+## ใช้งาน Dashboard
+
+| ส่วน | ทำอะไร |
+|---|---|
+| เมนู **Spaces** (ซ้าย) | เลือกทั้งอาคาร / A3 / Transition / A4 — ห้องที่เลือกกระพริบไฮไลต์ในโมเดล 1.5 วินาที และแผงควบคุมด้านขวากรองเฉพาะห้องนั้น (กล้องอยู่มุมบนทุกห้อง) |
+| ปุ่ม **Top view** | มุมมองจากด้านบน ซ่อนหลังคา แสดงหมุดอุปกรณ์ให้กด |
+| ปุ่ม **Isometric** | เริ่มที่มุมกล้อง CCTV ของห้อง A3 (เลนส์กว้าง) แล้วหมุน ซูม และเลื่อน (คลิกขวาลาก) ได้อิสระ |
+| คลิกอุปกรณ์ในโมเดล | เปิดการ์ด **Selected device** พร้อมปุ่มควบคุม (การ์ดนี้ซ่อนอยู่จนกว่าจะเลือกอุปกรณ์ และซ่อน Alerts ระหว่างเลือก) |
+| **Alerts & incidents** / **Mock HA state** | พับไว้ตอนเปิดหน้า กดหัวข้อเพื่อเปิด ตัวเลขบนหัวข้อ = จำนวนเรื่องที่ต้องดู / จำนวนอุปกรณ์ |
+| ปลั๊กอัจฉริยะ | ปิดปลั๊กแล้วอุปกรณ์ที่เสียบอยู่ดับตาม: TV ↔ Transition North, CCTV ↔ A3 NE |
+| `?perf=1` | แสดง HUD เวลาโหลด / FPS / draw calls พร้อมปุ่ม Copy · `?quality=high` หรือ `low` บังคับคุณภาพ |
 
 ## สำหรับทีม Backend / Home Assistant
 
@@ -43,10 +55,10 @@ python -m http.server 8000
 1. สำรองไฟล์ `.blend` ก่อนแก้ (`cp` เป็น `..._v22__pre_<งาน>_backup.blend`)
 2. แก้ใน Blender แล้วเพิ่มชื่อ object ใหม่ลงใน `visual_master_web_manifest.json`
 3. เพิ่มเลข `VERSION` ใน `blender/scripts/export_visual_master_web.py` แล้วรันสคริปต์ใน Blender (Scripting → Run Script) — จะ export, บีบอัดด้วย `tools/optimize_glb.py` (ต้องมี Node.js) และเขียน `.embed.js` ให้
-4. เปลี่ยนชื่อไฟล์ `visual_master_vNN` ใน `app/room_3d_preview_v2.html` (2 จุด)
+4. เปลี่ยนชื่อไฟล์ `visual_master_vNN` ใน `app/room_3d_preview_v2.html` (2 จุด), `docs/DEVICE_MAPPING.md` และ `config/device-mapping.dashboard.json`
 5. ลบ GLB เวอร์ชันก่อนออก (`git rm`) แล้ว commit เฉพาะ `.glb` ใหม่ (`*.raw.glb` และ `*.embed.js` ไม่ขึ้น git)
 
-รายละเอียด workflow: [`docs/BLENDER_WORKFLOW.md`](docs/BLENDER_WORKFLOW.md) · ตั้งชื่อ object อย่าใช้คำ `GLASS`, `FRAME`, `LEAF`, `PLANT`, `POT`, `WOOD` กับของที่ไม่ใช่สิ่งนั้น เพราะ dashboard ใช้ชื่อในการกำหนดสีวัสดุ
+รายละเอียด workflow: [`docs/BLENDER_WORKFLOW.md`](docs/BLENDER_WORKFLOW.md) · ตั้งชื่อ object อย่าใช้คำ `GLASS`, `FRAME`, `LEAF`, `PLANT`, `POT`, `WOOD` กับของที่ไม่ใช่สิ่งนั้น เพราะ dashboard ใช้ชื่อในการกำหนดสีวัสดุ · ชื่อที่มี `LIGHT_CEILING`, `OUTLET`, `CAMERA`, `TV`, `BREAKER` จะถูกผูกเป็นอุปกรณ์ · วัสดุที่ Base Color ต่อผ่าน ColorRamp จะ export เป็นสีขาว ให้ใส่สีตรงที่ Base Color หรือใช้ภาพ texture
 
 ## Deploy
 
@@ -59,5 +71,5 @@ npx vercel --prod
 
 ## ผลวัดและ QA ล่าสุด
 
-- [`docs/PERFORMANCE_2026-12-07.md`](docs/PERFORMANCE_2026-12-07.md) — GLB 5.2 MB, draw calls ~370 มุม top view
+- [`docs/PERFORMANCE_2026-12-07.md`](docs/PERFORMANCE_2026-12-07.md) — GLB v79 5.7 MB บนดิสก์ / ส่งจริง 2.4 MB (Vercel บีบอัด brotli), draw calls ~340 มุม top view
 - [`docs/REALISM_QA_2026-12-07.md`](docs/REALISM_QA_2026-12-07.md) — เทียบภาพถ่ายจริง, สิ่งที่แก้และที่ยังต่าง

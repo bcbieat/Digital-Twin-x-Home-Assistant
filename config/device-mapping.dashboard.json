@@ -232,12 +232,13 @@
         "y": 3.22,
         "z": 0.85
       },
-      "breakerCircuit": "plugA3",
+      "breakerCircuit": "plugA4",
       "capabilities": [
         "on_off"
       ],
       "entityId": null,
-      "verification": "pending-home-assistant-entity-inventory"
+      "verification": "pending-home-assistant-entity-inventory",
+      "pluggedInto": "plugA4TransitionNorth"
     },
     {
       "dashboardKey": "cctv",
@@ -256,7 +257,8 @@
         "stream_status"
       ],
       "entityId": null,
-      "verification": "pending-home-assistant-entity-inventory"
+      "verification": "pending-home-assistant-entity-inventory",
+      "pluggedInto": "plugA3NE"
     }
   ],
   "breakers": [
