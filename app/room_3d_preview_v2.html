@@ -44,7 +44,16 @@
 .room-list .room-btn.active{border-color:#287486}.inspector{border-left:0;border-top:1px solid var(--line);padding:16px}.stage-top{left:16px;right:16px}.stage-bottom{left:16px;right:16px}.stage-title h2{font-size:21px}.view-tools{display:none}.map-toolbar{right:10px}}
     @media(max-width:560px){.topbar-search{padding:7px 8px}.topbar-action[aria-label="Language"]{display:none}.room-list{grid-template-columns:1fr 1fr 1fr}.scenarios{grid-template-columns:1fr 1fr}.stage{height:58vh;min-height:380px}.stage-top{top:14px}.stage-title h2{font-size:19px}.stage-title p{font-size:10px}.hint{font-size:9px}.scene-status{display:none}.metric-row{grid-template-columns:1fr 1fr}.map-toolbar{top:auto;bottom:55px;right:10px;transform:none;grid-auto-flow:column}.map-toolbar .toolbar-divider{width:1px;height:auto;margin:3px 2px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-  </style>
+  
+    /* compact equipment pins: dot by default, label on hover / focus / selected */
+    .equipment-pin,.equipment-pin.selected{min-width:0;width:24px;height:24px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:rgba(8,24,32,.72);box-shadow:0 3px 10px rgba(0,0,0,.35)}
+    .equipment-pin:hover,.equipment-pin.active,.equipment-pin.selected{transform:translate(-50%,-50%) scale(1.15)}
+    .equipment-pin i{width:10px;height:10px}
+    .equipment-pin span{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);padding:5px 9px;border:1px solid rgba(119,237,243,.55);border-radius:8px;background:rgba(7,22,30,.94);box-shadow:0 6px 16px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .15s;z-index:2}
+    .equipment-pin:hover span,.equipment-pin:focus-visible span,.equipment-pin.selected span{opacity:1}
+    .equipment-pin.selected::after{display:none}
+    .equipment-pins.show-labels .equipment-pin span{opacity:1}
+</style>
 </head>
 <body>
   <div class="app">
