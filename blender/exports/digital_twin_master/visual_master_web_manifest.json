@@ -1,5 +1,5 @@
 {
-  "description": "v81: wall switches matched to photos - black distressed boxes, A3 pewter rocker, A3 switch conduit hidden (none in photo), A4 conduit black steel.",
+  "description": "v82: two black conduits run from the A4 breaker box down to the floor, as in Breaker(A4).jpg.",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
   "count": 1960,
   "objects": [
@@ -75,6 +75,7 @@
     "ARCH_A3_STEEL_POST_NE",
     "ARCH_A3_STEEL_POST_SE",
     "ARCH_A3_STEEL_TOP_BEAM_E",
+    "DECOR_A4_WALL_CONDUIT_01",
     "POLISH_68_A4_CHAIR_01_THROW_FRINGE",
     "POLISH_68_A4_CHAIR_02_THROW_FRINGE",
     "POLISH_67_A4_WALL_LANTERN_HOOK",

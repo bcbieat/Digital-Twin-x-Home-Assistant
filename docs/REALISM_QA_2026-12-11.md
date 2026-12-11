@@ -19,3 +19,13 @@ Compared with `สวิตช์ไฟ(A3).jpg` / `สวิตช์ไฟ(A4)
 - **Conduits:** `DEV_A3_SWITCH_WALL_01_DETAIL_CONDUIT` is hidden because the A3 photo has no conduit. `DEV_A4_SWITCH_WALL_01_DETAIL_CONDUIT` changed from grey plastic to weathered black steel, like the conduit running up the frame in the A4 photo.
 - AC A3 (energy label, Mitsubishi front) and the outlets already matched their photos.
 - QA views: SWA3, SWA4 side by side with the photos. No console errors.
+
+## v82 — A4 breaker conduits + CCTV check
+- `Breaker(A4).jpg` shows 2 black conduits coming out of the bottom of the Bi-Tek box. The model had none.
+- Added `DECOR_A4_WALL_CONDUIT_01`:
+  - 2 pipes, ⌀21 mm, at y 0.155 / 0.23, x 0.062, from the box bottom (z 1.535) to the floor
+  - 4 wall clips per pipe and a floor flange
+  - material QA_Presentation_Dark_Plastic, same as the A3 conduit
+- BVH check: clear of `ARCH_A4_STEEL_POST_SW` and `ARCH_A4_WEST_SILL_RAIL`. The first try at y 0.125 cut into the corner post.
+- CCTV vs `Camera(อยู่มุมห้อง A3 ทิศ NE).jpg`: already matches (black body and front, white mount and cable). In Top-view QA shots it looks white only because the HTML device pin covers it. Shoot QA with `setCamera('iso')` to hide the pins.
+- QA views: BRKA4LOW, CAMA3 (iso). No console errors.
