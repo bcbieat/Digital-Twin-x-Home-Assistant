@@ -29,3 +29,13 @@ Compared with `สวิตช์ไฟ(A3).jpg` / `สวิตช์ไฟ(A4)
 - BVH check: clear of `ARCH_A4_STEEL_POST_SW` and `ARCH_A4_WEST_SILL_RAIL`. The first try at y 0.125 cut into the corner post.
 - CCTV vs `Camera(อยู่มุมห้อง A3 ทิศ NE).jpg`: already matches (black body and front, white mount and cable). In Top-view QA shots it looks white only because the HTML device pin covers it. Shoot QA with `setCamera('iso')` to hide the pins.
 - QA views: BRKA4LOW, CAMA3 (iso). No console errors.
+
+## Full floating scan + video-tour pass (v82, no model change)
+- **Full-model floating scan:** all 1,862 exported meshes (BVH overlap, inside test, nearest-surface distance > 3 mm). Only 4 hits, all expected:
+  - `ARCH_A3_EAST_WINDOW_01/02` glass sits 5 mm behind its frame
+  - `POLISH_25_A3/A4_MUGK15VA_LOWER_VANE` keeps a 3 mm vent gap
+- **Video tour** (62 frames at 1 fps), angles the photos don't cover:
+  - Frames 1–8: exterior; out of scope for the interior model.
+  - Frames 13–19 and 27–32 (A3 north end): blinds match. East window 02 (north) is rolled up and window 01 (south) is fully down in the same brown fabric. In the QA shot it looks grey only because the lamp light cone falls on it.
+  - Frames 46–49 (A4 ceiling, door wall): string lights run along the wall-top steel beam with swags across, as in the model. The AC, door and shelf positions match.
+- No new differences found that need a model change.
