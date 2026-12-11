@@ -95,3 +95,32 @@ calls, triangles, GLB size/time, model-in / ready / first-frame times, GPU
 and user agent, with a Copy button. Use this to record real phone results:
 
 `https://iv3diotproject.vercel.app/app/room_3d_preview_v2?perf=1`
+
+## 2026-12-11 — Re-check after v65–v79 (Visual Master v79)
+
+### Size
+| | v64 | v79 |
+|---|---|---|
+| GLB on disk | 5.30 MB | 5.66 MB (+0.35) |
+| Sent by Vercel (brotli `content-encoding: br`) | — | **2.41 MB** |
+
+v79 GLB breakdown: JSON chunk 1.99 MB (1,869 Draco meshes, 7,171 accessors, node extras ~0.34 MB), geometry 2.24 MB, 34 WebP images 1.43 MB.
+
+Largest textures:
+- `rug_jute_round_normal` 331 KB (A3 round rug)
+- `rug_persian_v2_basecolor` 139 KB (new in v74)
+- `outlet_box_distressed_basecolor` 95 KB
+- `TEX_A4_Throw_Herringbone_Normal` 94 KB (new in v73)
+
+### Load time (headless Chrome + SwiftShader, cache off, uncompressed local server, so this is worst case)
+| Network | v64 ready | v79 ready |
+|---|---|---|
+| 20 Mbps / 40 ms | 3.97 s | 3.87 s |
+| 9 Mbps 4G / 70 ms | 6.93 s | 7.28 s (+0.35 s) |
+
+With brotli on Vercel the real transfer is ~43% of these sizes, so download time on 4G is about 2.1 s instead of 5.3 s.
+
+The built-in browser pane numbers (`?perf=1`) were not usable: the pane was hidden during load (DOMContentLoaded 9.8 s, first frame delayed) and the GLB came from cache.
+
+### Conclusion
+The v65–v79 detail work added ~0.35 MB raw (~0.15 MB over the wire). No action needed. Optional saving: resize `rug_jute_round_normal` to 512² (~-250 KB). Real mobile `?perf=1` numbers are still pending from the user.
