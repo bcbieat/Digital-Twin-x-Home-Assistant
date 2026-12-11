@@ -67,3 +67,5 @@ A Home Assistant adapter only has to fill these keys from entity states (read-on
 - Decorative objects were merged at load for performance; `DEV_*`, `ELEC_*` and breaker parts are never merged, so picking by name keeps working.
 - 11 Dec 2026 fix: the TV was assigned to breaker circuit `plugA3`, but it is plugged into the transition north outlet on circuit `plugA4`. Code (`circuitOf`), JSON and this table now say `plugA4`.
 - 9 Dec 2026 fixes: outlet keys previously matched any child name containing `_01` and the NE/NW/North labels were swapped with SE/SW/South; CCTV cable parts were grouped under `tv`. Keys now follow the table above.
+
+- Passive load (no HA entity): the A4 digital clock (`POLISH_66_A4_DIGITAL_CLOCK_*`) is plugged into `plugA4NW`. When that outlet, the `plugA4` breaker or the A4 main is off, the dashboard blanks the clock screen and LEDs (`passiveLoads` in `room_3d_preview_v2.html`).
