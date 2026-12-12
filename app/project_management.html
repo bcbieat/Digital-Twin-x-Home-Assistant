@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 12 ธันวาคม 2569 · แผนงาน Deploy Check + HA-ready Dashboard + Handoff (โมเดล v85)</div>
+    <div class="date">อัปเดตล่าสุด: 12 ธันวาคม 2569 · แผนงาน Deploy Check + Model Polish + Handoff (โมเดล v85)</div>
   </header>
 
   <div class="stats">
@@ -895,25 +895,23 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
   </section>
 
   <section>
-    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">12 ธันวาคม 2569 · Deploy Check + HA-ready Dashboard + Handoff</span></div>
+    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">12 ธันวาคม 2569 · Deploy Check + Model Polish + Handoff</span></div>
     <article class="daily">
-      <h3>ตรวจของที่ deploy แล้วบนเว็บจริง · เตรียม Dashboard ให้ต่อ Home Assistant ได้ทันทีเมื่อได้ entity · เก็บ repo ให้สะอาดก่อนส่งต่อ</h3>
+      <h3>ตรวจของที่ deploy แล้วบนเว็บจริง · เก็บรายละเอียดโมเดล · เก็บ repo ให้สะอาดก่อนส่งต่อ</h3>
       <div class="week-meta">
         <div class="week-meta-card"><small>จุดเริ่มต้น</small><strong>v85 · push แล้ว</strong></div>
-        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>Live QA + HA readiness</strong></div>
+        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>Live QA + Model polish</strong></div>
         <div class="week-meta-card"><small>เป้าหมายท้ายวัน</small><strong>Demo ตรงกับ main · เอกสารพร้อม</strong></div>
       </div>
       <h4>1. ตรวจเว็บจริงหลัง deploy</h4>
       <ul>
-        <li>เปิด <code>https://iv3diotproject.vercel.app/app/room_3d_preview_v2</code> ตรวจว่าโหลด v85 และมีของใหม่ครบ: หมุดไอคอน, แท็บอุปกรณ์/เบรกเกอร์, กราฟพลังงาน, heatmap, การ์ดโหลด, นาฬิกาดับตามปลั๊ก NW</li>
-        <li>ถ้ายังเป็นเวอร์ชันเก่า: รัน <code>npx vercel --prod</code> แล้วรีเฟรชแบบล้าง cache</li>
+        <li>✓ (12 ธ.ค. 17:20) เปิด <code>https://iv3diotproject.vercel.app/app/room_3d_preview_v2</code> ตรวจว่าโหลด v85 และมีของใหม่ครบ: หมุดไอคอน, แท็บอุปกรณ์/เบรกเกอร์, กราฟพลังงาน, heatmap, การ์ดโหลด, นาฬิกาดับตามปลั๊ก NW</li>
+        <li>✓ ผลตรวจ: โหลด v85, ของใหม่ทำงานครบ ไม่มี console error — ไม่ต้อง deploy ซ้ำ</li>
         <li>มือถือจริง (ผู้ใช้): ลองแตะหมุดไอคอน, สลับแท็บ, เปิด heatmap ดูว่ากล่องค่าอุณหภูมิไม่บังปุ่ม</li>
       </ul>
-      <h4>2. Dashboard พร้อมต่อ Home Assistant</h4>
+      <h4>2. การเชื่อม Home Assistant</h4>
       <ul>
-        <li>แยกแหล่งข้อมูลกราฟพลังงานและ heatmap ออกจาก demo: ถ้ามี <code>entityId</code> ให้ใช้ค่า/ประวัติจาก HA, ถ้าไม่มีใช้ demo เหมือนเดิม (ไม่ใส่ token หรือ URL ใน repo)</li>
-        <li>เพิ่มช่อง entity สำหรับกำลังไฟรวมและอุณหภูมิห้อง A3/A4 ใน <code>config/device-mapping.dashboard.json</code> และอธิบายใน <code>docs/DEVICE_MAPPING.md</code></li>
-        <li>ป้าย "DEMO DATA" เปลี่ยนเป็น "LIVE" อัตโนมัติเมื่อต่อ HA สำเร็จ</li>
+        <li>ทีมอื่นต่อ demo เข้ากับ Home Assistant ได้แล้ว — ไม่อยู่ในขอบเขตงานเราช่วงนี้ (งานเชื่อม HA ใน dashboard นี้พักไว้)</li>
       </ul>
       <h4>3. Repo housekeeping</h4>
       <ul>
@@ -926,7 +924,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>ดูไฟประดับ A4 หลังลบเส้นระย้าในโหมดกลางคืน ว่าแสงยังพอและสมดุลกับฝั่ง A3</li>
         <li>ไล่ของที่เสียบปลั๊กอื่น (ทีวี, CCTV, power strip) ว่ามีสายไฟครบเหมือนนาฬิกา</li>
       </ul>
-      <div class="next-box"><b>รอข้อมูลจากทีมอื่น:</b> รายการ entity ของ Home Assistant · รูปวิวนอกหน้าต่าง A4 ฝั่งตะวันตก</div>
+      <div class="next-box"><b>รอข้อมูลจากทีมอื่น:</b> รูปวิวนอกหน้าต่าง A4 ฝั่งตะวันตก</div>
     </article>
   </section>
 
