@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 11 ธันวาคม 2569 · สรุปผล Final Polish + Performance + Handoff (v80 → v83)</div>
+    <div class="date">อัปเดตล่าสุด: 12 ธันวาคม 2569 · แผนงาน Deploy Check + HA-ready Dashboard + Handoff (โมเดล v85)</div>
   </header>
 
   <div class="stats">
@@ -827,7 +827,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
   </section>
 
   <section>
-    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">11 ธันวาคม 2569 · Final Polish + Performance + Handoff + Dashboard UX (Visual Master v80 → v84)</span></div>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">11 ธันวาคม 2569 · Final Polish + Performance + Handoff + Dashboard UX (Visual Master v80 → v85)</span></div>
     <article class="daily">
       <h3>เทียบของจริงครบทุกรูปและทุกมุมวิดีโอ · วัดบนมือถือจริงแล้ว · Dashboard มีโหมดกลางคืน กระดิ่งแจ้งเตือน กระจกเงา heatmap อุณหภูมิ และกราฟพลังงาน</h3>
       <div class="readiness-grid" aria-label="ผลงานวันที่ 11 ธันวาคม">
@@ -838,8 +838,8 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <div class="readiness ready"><small>Handoff</small><strong>เอกสารตรงกับ v84</strong><p>README มีตาราง "ใช้งาน Dashboard" ครบปุ่มใหม่, DEVICE_MAPPING มี Plugged loads และ passive load นาฬิกา</p></div>
       </div>
       <div class="week-meta" style="margin-top:4px">
-        <div class="week-meta-card"><small>Commits วันนี้</small><strong>27</strong></div>
-        <div class="week-meta-card"><small>โมเดลปัจจุบัน</small><strong>v84 · 5.5 MB</strong></div>
+        <div class="week-meta-card"><small>Commits วันนี้</small><strong>28</strong></div>
+        <div class="week-meta-card"><small>โมเดลปัจจุบัน</small><strong>v85 · 5.4 MB</strong></div>
         <div class="week-meta-card"><small>บันทึก QA</small><strong>docs/REALISM_QA_2026-12-11.md</strong></div>
       </div>
       <h4>1. Repo และ Performance</h4>
@@ -880,6 +880,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>✓ Building health มีกราฟเส้นพลังงาน 2 นาทีล่าสุด · ปุ่มเทอร์โมมิเตอร์เปิด heatmap อุณหภูมิบนพื้น A4 → A3</li>
         <li>✓ การ์ด "Loading 3D model" แสดง % และ MB ตอนเปิดหน้า · หมุดซ่อนจนโมเดลพร้อม</li>
         <li>✓ นาฬิกาดิจิทัล A4 มุม NW ผูกกับปลั๊ก NW: ปิดปลั๊ก/เบรกเกอร์แล้วจอดับ · เพิ่มปลั๊กสีดำและสายไฟจริงจากปลั๊กขึ้นไปที่นาฬิกา (v84)</li>
+        <li>✓ ลบไฟประดับเส้นระย้า A4 (<code>DECOR_A4_STRING_LIGHTS_SWAG_*</code> สาย + หลอด + ไส้หลอด) ตามที่ผู้ใช้ขอ — เหลือไฟประดับเส้นหลัก (v85)</li>
       </ul>
       <h4>ข้อสังเกตและงานถัดไป</h4>
       <ul>
@@ -889,7 +890,43 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>กราฟพลังงานและ heatmap ตอนนี้ใช้ข้อมูล demo — เมื่อต่อ HA จริงให้ดึงประวัติวัตต์และอุณหภูมิห้องจาก entity</li>
         <li>ไฟล์ <code>a3_a4_transition_visual_master_v83.glb</code> เก่ายังอยู่ในเครื่อง (ไม่ได้ track แล้ว) ลบเองได้</li>
       </ul>
-      <div class="next-box"><b>สถานะท้ายวัน 11 ธ.ค.:</b> Dashboard โหลด <code>a3_a4_transition_visual_master_v84.glb</code> · ตรวจภาพบนเว็บทุกรอบไม่มี error · รอ push + deploy</div>
+      <div class="next-box"><b>สถานะท้ายวัน 11 ธ.ค.:</b> Dashboard โหลด <code>a3_a4_transition_visual_master_v85.glb</code> · ตรวจภาพบนเว็บทุกรอบไม่มี error · รอ push + deploy</div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">12 ธันวาคม 2569 · Deploy Check + HA-ready Dashboard + Handoff</span></div>
+    <article class="daily">
+      <h3>ตรวจของที่ deploy แล้วบนเว็บจริง · เตรียม Dashboard ให้ต่อ Home Assistant ได้ทันทีเมื่อได้ entity · เก็บ repo ให้สะอาดก่อนส่งต่อ</h3>
+      <div class="week-meta">
+        <div class="week-meta-card"><small>จุดเริ่มต้น</small><strong>v85 · push แล้ว</strong></div>
+        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>Live QA + HA readiness</strong></div>
+        <div class="week-meta-card"><small>เป้าหมายท้ายวัน</small><strong>Demo ตรงกับ main · เอกสารพร้อม</strong></div>
+      </div>
+      <h4>1. ตรวจเว็บจริงหลัง deploy</h4>
+      <ul>
+        <li>เปิด <code>https://iv3diotproject.vercel.app/app/room_3d_preview_v2</code> ตรวจว่าโหลด v85 และมีของใหม่ครบ: หมุดไอคอน, แท็บอุปกรณ์/เบรกเกอร์, กราฟพลังงาน, heatmap, การ์ดโหลด, นาฬิกาดับตามปลั๊ก NW</li>
+        <li>ถ้ายังเป็นเวอร์ชันเก่า: รัน <code>npx vercel --prod</code> แล้วรีเฟรชแบบล้าง cache</li>
+        <li>มือถือจริง (ผู้ใช้): ลองแตะหมุดไอคอน, สลับแท็บ, เปิด heatmap ดูว่ากล่องค่าอุณหภูมิไม่บังปุ่ม</li>
+      </ul>
+      <h4>2. Dashboard พร้อมต่อ Home Assistant</h4>
+      <ul>
+        <li>แยกแหล่งข้อมูลกราฟพลังงานและ heatmap ออกจาก demo: ถ้ามี <code>entityId</code> ให้ใช้ค่า/ประวัติจาก HA, ถ้าไม่มีใช้ demo เหมือนเดิม (ไม่ใส่ token หรือ URL ใน repo)</li>
+        <li>เพิ่มช่อง entity สำหรับกำลังไฟรวมและอุณหภูมิห้อง A3/A4 ใน <code>config/device-mapping.dashboard.json</code> และอธิบายใน <code>docs/DEVICE_MAPPING.md</code></li>
+        <li>ป้าย "DEMO DATA" เปลี่ยนเป็น "LIVE" อัตโนมัติเมื่อต่อ HA สำเร็จ</li>
+      </ul>
+      <h4>3. Repo housekeeping</h4>
+      <ul>
+        <li>ไฟล์ GLB เก่า v83/v84 (ไม่ได้ track แล้ว) และไฟล์ <code>.git/stale-*</code> ที่เกิดจาก lock — ลบได้เมื่อผู้ใช้อนุญาตให้ลบไฟล์ในโฟลเดอร์</li>
+        <li>.blend หลักถูกบันทึกอีกครั้งหลัง commit v85 — ตรวจแล้ววัตถุ 2,101 ชิ้นและวัสดุเหมือนเดิม (เป็นแค่สถานะหน้าจอ) commit รวมไปกับรอบนี้</li>
+        <li>ไฟล์เก่า 5 ไฟล์ที่แก้ค้างยังเก็บไว้ตามที่ผู้ใช้เลือก</li>
+      </ul>
+      <h4>4. รายละเอียดโมเดล (ถ้ามีเวลา)</h4>
+      <ul>
+        <li>ดูไฟประดับ A4 หลังลบเส้นระย้าในโหมดกลางคืน ว่าแสงยังพอและสมดุลกับฝั่ง A3</li>
+        <li>ไล่ของที่เสียบปลั๊กอื่น (ทีวี, CCTV, power strip) ว่ามีสายไฟครบเหมือนนาฬิกา</li>
+      </ul>
+      <div class="next-box"><b>รอข้อมูลจากทีมอื่น:</b> รายการ entity ของ Home Assistant · รูปวิวนอกหน้าต่าง A4 ฝั่งตะวันตก</div>
     </article>
   </section>
 
