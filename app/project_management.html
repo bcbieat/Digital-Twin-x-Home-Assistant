@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 12 ธันวาคม 2569 · แผนงาน Deploy Check + Model Polish + Handoff (โมเดล v85)</div>
+    <div class="date">อัปเดตล่าสุด: 12 ธันวาคม 2569 · สรุปผล Deploy Check + Model Polish + Handoff (โมเดล v85)</div>
   </header>
 
   <div class="stats">
@@ -925,6 +925,48 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>✓ สายไฟครบแล้ว: ทีวี (สายจากหลังทีวีลงพื้น + สายบนพื้นไปปลั๊ก Transition North), CCTV A3 (สาย 2 ช่วง + ปลอกรัด + ปลั๊ก), power strip A4 (สาย + ปลั๊กผนัง), นาฬิกา (v84) — ทุกเส้นขึ้นบนเว็บ</li>
       </ul>
       <div class="next-box"><b>รอข้อมูลจากทีมอื่น:</b> รูปวิวนอกหน้าต่าง A4 ฝั่งตะวันตก</div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">12 ธันวาคม 2569 · Deploy Check + Model Polish + Handoff (Visual Master v85)</span></div>
+    <article class="daily">
+      <h3>เว็บจริงตรงกับ main และทำงานครบ · repo สะอาด · ตรวจไฟกลางคืนและสายไฟอุปกรณ์ผ่านทั้งหมด</h3>
+      <div class="readiness-grid" aria-label="ผลงานวันที่ 12 ธันวาคม">
+        <div class="readiness ready"><small>Live site</small><strong>v85 ทำงานครบ</strong><p>หมุดไอคอน 9 จุด, แท็บอุปกรณ์/เบรกเกอร์, กราฟพลังงาน, heatmap, การ์ดโหลด, นาฬิกาดับตามปลั๊ก NW · ไม่มี console error</p></div>
+        <div class="readiness ready"><small>Scope</small><strong>HA ทีมอื่นดูแล</strong><p>ทีมอื่นต่อ demo เข้ากับ Home Assistant ได้แล้ว — งานเชื่อม HA ใน dashboard นี้พักไว้</p></div>
+        <div class="readiness ready"><small>Repo</small><strong>สะอาด</strong><p>ลบ GLB เก่า v83/v84 และไฟล์ lock ค้าง 15 ไฟล์ · git ลบ lock เองได้แล้ว</p></div>
+        <div class="readiness ready"><small>Model QA</small><strong>ผ่าน ไม่ต้องแก้</strong><p>ไฟประดับ A4 กลางคืนหลังลบเส้นระย้ายังสวย · สายไฟทีวี, CCTV, power strip, นาฬิกาครบ</p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>Commits วันนี้</small><strong>5</strong></div>
+        <div class="week-meta-card"><small>โมเดลปัจจุบัน</small><strong>v85 · 5.4 MB</strong></div>
+        <div class="week-meta-card"><small>เว็บ</small><strong>iv3diotproject.vercel.app</strong></div>
+      </div>
+      <h4>1. ตรวจเว็บจริง (built-in browser)</h4>
+      <ul>
+        <li>✓ โหลด <code>a3_a4_transition_visual_master_v85.glb</code> · การ์ดโหลดแสดงแล้วหายเมื่อโมเดลพร้อม</li>
+        <li>✓ ปิดแอร์ A3 → หมุดเป็นสีเทา, วัตต์ลด 3,060 → 1,860 W, กราฟตาม · เปิดกลับเหมือนเดิม</li>
+        <li>✓ ปิดปลั๊ก NW → นาฬิกาดับ + toast "Digital clock OFF" · เปิดกลับจอติด</li>
+        <li>✓ แท็บเบรกเกอร์มี 8 สวิตช์ · heatmap แสดง A4 27.9° / A3 28.4° · ไม่ต้อง deploy ซ้ำ</li>
+      </ul>
+      <h4>2. Repo housekeeping</h4>
+      <ul>
+        <li>✓ ผู้ใช้อนุญาตให้ลบไฟล์ในโฟลเดอร์ → ลบ GLB v83, v84 (+ .raw.glb, .embed.js) และ <code>.git/stale-*</code> 15 ไฟล์</li>
+        <li>✓ .blend หลักที่ถูกบันทึกหลัง v85 ตรวจแล้ววัตถุ 2,101 ชิ้น/วัสดุเหมือนเดิม — commit ไปแล้ว</li>
+        <li>ไฟล์เก่า 5 ไฟล์ที่แก้ค้างยังเก็บไว้ตามที่ผู้ใช้เลือก</li>
+      </ul>
+      <h4>3. ตรวจโมเดล</h4>
+      <ul>
+        <li>✓ ไฟประดับ A4 กลางคืน: เส้นหลักเรืองสีอุ่นรอบห้องและพาดกลางห้อง แสงหลักจากโคมเพดาน</li>
+        <li>✓ สายไฟ: ทีวี (curve 2 เส้น หลังทีวี → พื้น → ปลั๊ก Transition North), CCTV A3 (สาย 2 ช่วง + ปลอกรัด + ปลั๊ก), power strip A4 (สาย + ปลั๊กผนัง), นาฬิกา (v84)</li>
+      </ul>
+      <h4>ข้อสังเกตและงานถัดไป</h4>
+      <ul>
+        <li>ทดสอบบนมือถือจริง: แตะหมุดไอคอน, สลับแท็บ, เปิด heatmap ดูว่ากล่องค่าไม่บังปุ่ม</li>
+        <li>รอรูปวิวนอกหน้าต่าง A4 ฝั่งตะวันตก (ตอนนี้ยังใช้รูปกลับด้านของ A3)</li>
+      </ul>
+      <div class="next-box"><b>สถานะท้ายวัน 12 ธ.ค.:</b> เว็บจริงโหลด v85 ตรงกับ <code>main</code> · ไม่มีงานค้างใน repo นอกจากไฟล์เก่า 5 ไฟล์ที่ตั้งใจเก็บไว้</div>
     </article>
   </section>
 
