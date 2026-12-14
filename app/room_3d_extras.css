@@ -2,7 +2,8 @@
 :root{--xs-bg:rgba(8,22,30,.92);--xs-line:rgba(119,237,243,.22);--xs-acc:#77edf3;--xs-mut:#8aa3ad;--xs-txt:#e6f6f8;--xs-warn:#f5c542;--xs-bad:#ef5b5b}
 .xs-modal svg,.xs-settings svg,.xs-quickbar svg,.xs-filters svg,.xs-roomnav svg,.xs-replay svg,.xs-wx svg,.xs-help-btn svg,.xs-ask svg,.xs-room svg,.map-toolbar #xs-replay-btn svg,.map-toolbar #xs-energy-btn svg,.map-toolbar #xs-settings-btn svg,.map-toolbar #xs-full-btn svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
-/* 5 · filter chips */
+/* 5 · filter chips — sit right under the stage title */
+.stage-title .xs-filters{position:relative;left:auto;top:auto;display:inline-flex;margin-top:10px;pointer-events:auto}
 .xs-filters{position:absolute;left:24px;top:168px;z-index:6;display:flex;gap:4px;padding:4px;border:1px solid var(--xs-line);border-radius:11px;background:var(--xs-bg);backdrop-filter:blur(6px)}
 .xs-filters button{display:flex;align-items:center;gap:5px;height:28px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--xs-mut);font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
 .xs-filters button svg{width:14px;height:14px}
@@ -284,7 +285,8 @@ body.xs-hw-only .equipment-pin.pin-cctv{visibility:hidden!important;pointer-even
 
 /* mobile */
 @media(max-width:860px){
-  .xs-filters{left:10px;top:118px;padding:3px}
+  .xs-filters{padding:3px}
+  .stage-title .xs-filters{margin-top:8px}
   .stage .map-toolbar{left:10px;right:10px;bottom:58px;justify-content:start;overflow-x:auto;scrollbar-width:none;max-width:none}
   .stage .map-toolbar::-webkit-scrollbar{display:none}
   .xs-filters button{padding:0 8px;font-size:11px}

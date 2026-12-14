@@ -125,7 +125,7 @@ function buildUI(){
   tb('xs-settings-btn',I.sliders,'Display settings',e=>{e.stopPropagation();Settings.toggle()});
   tb('xs-full-btn',I.full,'Full screen',()=>toggleFull());
   // filter chips (5)
-  stage.appendChild(el(`<div class="xs-filters" role="toolbar" aria-label="Icon filter">
+  ($('.stage-title')||stage).appendChild(el(`<div class="xs-filters" role="toolbar" aria-label="Icon filter">
     <button type="button" data-f="all"><span data-en="All" data-th="ทั้งหมด"></span></button>
     <button type="button" data-f="light">${I.bulb}<span data-en="Lights" data-th="ไฟ"></span></button>
     <button type="button" data-f="device">${I.power}<span data-en="Devices" data-th="อุปกรณ์"></span></button>
