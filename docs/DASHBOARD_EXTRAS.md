@@ -55,3 +55,53 @@ Power uses the same numbers as the main page: AC 1,200 W, lights 36 W at 100 %, 
 | Leaving check / All off | Make these HA scripts or scenes, so a wall button or automation can run the same thing. |
 | Alerts | Use device `unavailable` states and stale `last_updated` values, which the mock data already models. |
 | Presence | An occupancy or motion sensor per room, which could also drive "leaving check" reminders. |
+
+## Round 2 (14 Dec afternoon): matching the real IoT list
+
+The backend team's device list is in [`IOT_HARDWARE.md`](IOT_HARDWARE.md). The dashboard now behaves like that hardware will.
+
+### 1 · The UI matches what the hardware can do
+
+| Change | Why |
+|---|---|
+| **Lights are on/off only.** The selected-light card shows "On / off only" instead of a brightness slider, and the Eco preset no longer dims. | The Tuya no-neutral switches cannot dim. |
+| **Device badges.** *Real* (green) for the 3 lights and AC A3. *Partial* (amber) for AC A4 (needs a 2nd IR remote) and the TV (IR only if the remote can see it). *Simulated* (grey) for the 6 outlets, the CCTV and the breaker switches. | Shows which parts will be live when connected. |
+| **Display settings → "Only devices we really have".** | Hides the simulated rows and the CCTV pin. |
+| **Meter cards on the Breakers tab.** Per board: V, A, W, PF, % of MAIN 63 A, clamp 1 (board total), clamp 2 (AC, compressor running or fan only), and today's kWh, AC kWh, compressor hours and ฿. | One 2-clamp meter per board. |
+| **Building health follows the meters.** It shows the total of both boards, with a per-board line (total W · AC W). | Same source of truth as the meter cards. |
+| **Energy panel is split by what the meters measure.** AC A3, Other A3, AC A4, Other A4 (other = clamp 1 − clamp 2). The board cards show compressor hours. | The hardware cannot split lights, outlets and TV further. |
+
+### 2 · Using the clamp meters
+
+- **AC confirmed by its meter.** IR gives no feedback, so after an AC command the dashboard waits about 6 s in the demo. Then it shows *meter ✓ 1,180 W*, *fan only*, or **⚠ not responding** when the AC clamp sees no load. This appears on the device row, the selected AC card and the AC pin (red pulse).
+- **Compressor duty.** Full power for 15 minutes after the AC starts, then it cycles at about 80 % (1,180 W running, 85 W with the fan only). The day model and the energy totals use the same duty.
+- **Live alerts in the bell** ("From the meters (live)"), added on top of the mock-HA count:
+  - AC not responding, with a *Send again* button;
+  - meter offline;
+  - board has no power (0 V);
+  - load ≥ 60 % (warning) or ≥ 80 % (problem) of MAIN 63 A;
+  - lights or AC still on after hours (after 18:30, before 07:00, or at weekends), with a *Switch off* button.
+- **Simulate events (demo),** in Display settings: AC A4 ignores the IR command, meter A4 offline, high load on board A3, and "pretend it is after hours". These switches are not saved.
+- **CSV · 30 days,** in the energy panel. Columns: date, weekday, A3 total/AC/other kWh, A4 total/AC/other kWh, total kWh, compressor hours per AC, and cost.
+
+### 3 · System and automation
+
+- **System health** (the "System OK" chip in the top bar):
+  - **Pi 5:** CPU temperature and load, RAM, microSD, uptime and last backup.
+  - **Zigbee devices from the list:** coordinator, 2 switches, 2 meters and the IR remote, each with its role, LQI and last-seen time.
+  - The chip turns amber or red when a device is offline or an alert is a problem.
+- **Schedules:**
+  - **Defaults:** AC A3 09:00–17:00, AC A4 10:00–16:30, lights off 18:45 on weekdays, and all off 19:00 every day.
+  - **Editing:** you can turn each rule on or off, change the time, days and action, run it now, add or delete rules, or reset to the defaults.
+  - **Running:** rules run when the clock reaches their time, once per day (not while replaying), and are saved in this browser. The quick bar shows *Next: …*.
+- **All off** now means the 3 Zigbee lights plus both ACs and the TV through IR. Outlets and the CCTV have no smart control.
+
+### More ideas for Home Assistant
+
+| Feature | What to plug in |
+|---|---|
+| Meter cards and alerts | The Tuya meter's voltage, current, power, power factor and energy entities (via Zigbee2MQTT or Local Tuya), one meter per board, clamp 1 and clamp 2. |
+| AC confirmation | An automation: after an IR "on", if the AC clamp is under 200 W for 3 minutes, send a notification and resend once. |
+| Compressor hours | A `history_stats` sensor on "AC clamp > 500 W". |
+| System health | The System Monitor integration (CPU temperature, load, memory, disk), Zigbee2MQTT device `linkquality` and `last_seen`, and the backup sensor. |
+| Schedules | HA automations or the Schedule helper, so they keep running when no browser is open. The dashboard would then only edit them. |

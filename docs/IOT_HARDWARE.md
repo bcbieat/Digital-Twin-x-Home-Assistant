@@ -35,4 +35,12 @@ A rough list of what will be installed. Prices are per unit in Thai baht.
 | AC and TV controls | The IR remote. IR has no feedback, so on/off is the last command sent. The AC clamp can confirm whether an AC is really on. |
 | Breaker board view | Each meter's voltage and current readings |
 
-Not in this list: room temperature/humidity sensors, smart outlets and the CCTV. The dashboard still shows those from demo data.
+Not in this list: room temperature/humidity sensors, smart outlets and the CCTV. The dashboard still shows those from demo data, marked *Simulated*.
+
+Since 14 Dec the dashboard already behaves this way on demo data (meter cards, on/off-only lights, AC confirmed by its clamp, meter alerts, system health, schedules). See [`DASHBOARD_EXTRAS.md`](DASHBOARD_EXTRAS.md#round-2-14-dec-afternoon-matching-the-real-iot-list).
+
+## Suggested additions to the list
+
+- One Zigbee temperature/humidity sensor per room, so the room tags and heatmap use real readings.
+- A second IR remote for the other AC, since there are 2 ACs and 1 remote.
+- An occupancy/motion sensor per room, so "still on after hours" can become "still on with nobody in the room".

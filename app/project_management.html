@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 14 ธันวาคม 2569 · Dashboard UX จากไอเดีย Homely Nest (13 ฟีเจอร์ · โมเดล v85)</div>
+    <div class="date">อัปเดตล่าสุด: 14 ธันวาคม 2569 · Dashboard UX + ปรับตาม IoT list จริง (โมเดล v85)</div>
   </header>
 
   <div class="stats">
@@ -999,6 +999,42 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>✓ มือถือ: แถบเครื่องมือและแถบปุ่มลัดเลื่อนซ้าย-ขวาได้ ไม่บังกัน</li>
       </ul>
       <div class="next-box"><b>ไอเดียต่อ Home Assistant (เก็บไว้ ยังไม่ทำ):</b> ประวัติจาก <code>history/period</code> + logbook สำหรับย้อนดู, เซนเซอร์ kWh/ค่าไฟจาก statistics, เซนเซอร์อุณหภูมิ/ความชื้นต่อห้อง, <code>weather.*</code> + <code>sun.sun</code>, ถามผ่าน HA Assist, ปุ่มลัดเป็น script/scene — รายละเอียดใน <code>docs/DASHBOARD_EXTRAS.md</code></div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">14 ธันวาคม 2569 · Dashboard UX + ปรับตาม IoT list จริง (โมเดล v85)</span></div>
+    <article class="daily">
+      <h3>เช้า: 13 ไอเดียจาก Homely Nest · บ่าย: ได้ IoT list จากทีมหลังบ้าน แล้วปรับ dashboard ให้ตรงกับอุปกรณ์จริง 3 กลุ่ม</h3>
+      <div class="readiness-grid" aria-label="ผลงานวันที่ 14 ธันวาคม">
+        <div class="readiness ready"><small>ช่วงเช้า</small><strong>13 ฟีเจอร์ UI</strong><p>ย้อนดูทั้งวัน, ปุ่มลัด, พลังงาน/ค่าไฟ, ป้ายห้อง, ตัวกรอง, หน้าต้อนรับ, อากาศ+นาฬิกา, ถามอาคาร, ซูมห้อง, ตั้งค่า, จำค่า, เต็มจอ+คีย์บอร์ด, วงตัวเลข</p></div>
+        <div class="readiness ready"><small>กลุ่ม 1</small><strong>UI ตรงกับอุปกรณ์จริง</strong><p>ไฟเปิด/ปิดอย่างเดียว · พลังงานแยกตามแค้มป์ · ป้าย ของจริง/บางส่วน/จำลอง · การ์ดมิเตอร์ต่อตู้</p></div>
+        <div class="readiness ready"><small>กลุ่ม 2</small><strong>ใช้แค้มป์มิเตอร์</strong><p>ยืนยันแอร์ด้วยมิเตอร์ · คอมเพรสเซอร์ทำงาน/พัก · แจ้งเตือนสด 5 แบบ + จำลองเหตุการณ์ · CSV 30 วัน</p></div>
+        <div class="readiness ready"><small>กลุ่ม 3</small><strong>ระบบ + ตั้งเวลา</strong><p>สถานะ Pi 5 + Zigbee 6 ตัว · ตั้งเวลาที่ทำงานจริงในเดโม · ปิดทั้งหมด = ไฟ 3 + แอร์/ทีวีผ่าน IR</p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>Commits วันนี้</small><strong>8</strong></div>
+        <div class="week-meta-card"><small>ไฟล์ใหม่</small><strong>app/room_3d_extras.js / .css</strong></div>
+        <div class="week-meta-card"><small>เอกสาร</small><strong>DASHBOARD_EXTRAS.md · IOT_HARDWARE.md</strong></div>
+      </div>
+      <h4>IoT list จากทีมหลังบ้าน (฿11,103)</h4>
+      <ul>
+        <li>Raspberry Pi 5 + SONOFF Dongle-E · สวิตช์ไฟ Tuya Zigbee 2 ช่อง + 1 ช่อง (ไม่ต่อ N) · แค้มป์มิเตอร์ 2 ตัว (ตู้ละตัว: สายไฟรวม + สายแอร์) · IR remote 1 ตัว</li>
+      </ul>
+      <h4>ตรวจแล้ว</h4>
+      <ul>
+        <li>✓ เดสก์ท็อป 1440×900 / มือถือ 390×844 · ไทย/อังกฤษ · ไม่มี console error</li>
+        <li>✓ จำลองแอร์ A4 ไม่ติด → 6 วินาทีขึ้น "ไม่ตอบสนอง" + กระดิ่ง + หมุดแดง · หลังเลิกงาน → แจ้งเตือนพร้อมปุ่มปิด</li>
+        <li>✓ CSV 30 วัน วันที่ตรงตามเวลาไทย · ตั้งเวลาทำงานเมื่อถึงเวลาและครั้งเดียวต่อวัน</li>
+      </ul>
+      <h4>ควรถามทีมหลังบ้าน / งานถัดไป</h4>
+      <ul>
+        <li>IR remote มีตัวเดียว แต่แอร์ 2 เครื่อง + ทีวี — ซื้อเพิ่มอีกตัวไหม</li>
+        <li>สวิตช์ 3 ช่องตรงกับไฟ A3 / ทางเชื่อม / A4 จริงไหม · มิเตอร์ใช้รุ่น Zigbee หรือ Wi-Fi</li>
+        <li>เสนอเพิ่ม: เซนเซอร์อุณหภูมิ/ความชื้นห้องละตัว, เซนเซอร์ตรวจจับคน</li>
+        <li>ทดสอบบนมือถือจริงอีกรอบหลัง deploy</li>
+      </ul>
+      <div class="next-box"><b>สถานะท้ายรอบ:</b> commit ครบ รอ <code>git push</code> + <code>npx vercel --prod</code> · ไอเดียต่อ HA อยู่ใน <code>docs/DASHBOARD_EXTRAS.md</code></div>
     </article>
   </section>
 
