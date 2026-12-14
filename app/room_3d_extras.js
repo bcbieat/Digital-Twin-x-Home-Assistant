@@ -145,6 +145,7 @@ function buildUI(){
   const act=$('.topbar-actions');
   if(act){act.insertBefore(el('<button type="button" id="xs-wx" class="xs-wx" title="Weather (demo) · day/night"></button>'),act.firstChild);
     $('#xs-wx').addEventListener('click',e=>{e.stopPropagation();Settings.toggle()});
+    const sys=el('<button type="button" id="xs-sys" class="xs-sys ok" title="System health"></button>');sys.addEventListener('click',()=>Health.open());act.insertBefore(sys,$('#xs-wx').nextSibling);
     const help=el(`<button type="button" id="xs-help-btn" class="topbar-action xs-help-btn" aria-label="Help" title="Help · how to use">${I.help}</button>`);help.addEventListener('click',()=>Welcome.open());
     const lang=$('#language-toggle');lang?lang.parentNode.insertBefore(help,lang):act.appendChild(help)}
   // modals root
@@ -290,6 +291,7 @@ function renderQuickbar(){
    <button type="button" data-q="lights">${I.bulb}<span>${lights===3?T('Lights off','ปิดไฟทั้งหมด'):T('Lights on','เปิดไฟทั้งหมด')}</span></button>
    <button type="button" data-q="ac">${I.snow}<span>${acs===2?T('AC off','ปิดแอร์ทั้งหมด'):T('AC on · 25°','เปิดแอร์ · 25°')}</span></button>`;
   $$('[data-q]',q).forEach(b=>b.addEventListener('click',()=>Quick[b.dataset.q]()));
+  try{renderSchedChip()}catch(e){}
 }
 function setDev(k,v){if(!(k in state.devices))return;if(v){const room=k.startsWith('acA3')||k==='lightA3'||k==='cctv'||k.startsWith('plugA3')?'A3':'A4';state.mains[room]=true;const br=k.startsWith('light')?(k==='lightA3'?'lightA3':'lightA4'):k.startsWith('ac')?k:(room==='A3'?'plugA3':'plugA4');if(br in state.breakers)state.breakers[br]=true;if(typeof pluggedInto!=='undefined'&&pluggedInto[k])state.devices[pluggedInto[k]]=true}state.devices[k]=v}
 const Quick={
@@ -519,7 +521,9 @@ const Welcome={isOpen:false,
     ['energy',I.bolt,T('Energy & cost','ดูพลังงานและค่าไฟ'),()=>{Energy.open('today')}],
     ['night',I.moon,T('Night mode','โหมดกลางคืน'),()=>{Modal.close();Day.set('night')}],
     ['ask',I.search,T('Ask the building','ถามอาคาร'),()=>{Modal.close();const i=$('#device-search');i.focus();i.value=T('Which AC is on?','แอร์ห้องไหนเปิดอยู่');Ask.show(i.value)}],
-    ['leave',I.door,T('Leaving check','ตรวจก่อนออกจากห้อง'),()=>Leave.open()]]},
+    ['leave',I.door,T('Leaving check','ตรวจก่อนออกจากห้อง'),()=>Leave.open()],
+    ['sched',I.clock,T('Schedules','ตั้งเวลา'),()=>Sched.open()],
+    ['health',I.chip,T('System health','สถานะระบบ'),()=>Health.open()]]},
   open(){
     this.isOpen=true;const tr=this.tries();
     const ctl=[[T('Rotate','หมุน'),T('Drag','ลาก'),T('One finger','ลากนิ้วเดียว'),'Q E'],[T('Pan','เลื่อน'),T('Right-drag / Shift-drag','คลิกขวาลาก / Shift+ลาก'),T('Two fingers','ลากสองนิ้ว'),'W A S D / ↑↓←→'],[T('Zoom','ซูม'),T('Scroll','หมุนลูกกลิ้ง'),T('Pinch','ถ่าง-บีบ'),'+ −'],[T('Tilt','เงย-ก้ม'),'',T(''),'R F'],[T('Enter a room','เข้าห้อง'),T('Double-click the floor','ดับเบิลคลิกที่พื้น'),T('Double-tap the floor','แตะสองครั้งที่พื้น'),'[ ]  Esc'],[T('Search / ask','ค้นหา / ถาม'),'','','/']];
@@ -659,7 +663,85 @@ function downloadCSV(days=30){
 }
 
 /* --- meter tick: every 2 s --- */
-function meterTick(){if(typeof camera==='undefined')return;trackAc();applyMeterToRail();renderMeters();decorateRows();renderAlerts();if(typeof selected!=='undefined'&&selected&&selected.key)decorateSelected(selected.key)}
+function meterTick(){if(typeof camera==='undefined')return;try{renderSysChip()}catch(e){}trackAc();applyMeterToRail();renderMeters();decorateRows();renderAlerts();if(typeof selected!=='undefined'&&selected&&selected.key)decorateSelected(selected.key)}
+
+/* ====================== GROUP 3: system health · schedules ====================== */
+/* --- system health (Raspberry Pi 5 + SONOFF Dongle-E + Zigbee devices) — demo readings --- */
+const BOOT=(()=>{const d=new Date();d.setDate(d.getDate()-6);d.setHours(2,10,0,0);return d})();
+function zigbeeDevices(){
+  const ago=s=>s<60?T(`${s}s ago`,`${s} วินาทีที่แล้ว`):T(`${Math.round(s/60)} min ago`,`${Math.round(s/60)} นาทีที่แล้ว`);
+  const t=Math.floor(Date.now()/1000);
+  return[
+    {n:T('Coordinator · SONOFF Dongle-E','ตัวประสาน · SONOFF Dongle-E'),r:'—',type:T('Coordinator','ตัวประสาน'),lqi:255,seen:T('USB on the Pi','USB ที่ Pi'),ok:true},
+    {n:T('Light switch 2-gang (A3 + transition)','สวิตช์ไฟ 2 ช่อง (A3 + ทางเชื่อม)'),r:'A3',type:T('End device','อุปกรณ์ปลายทาง'),lqi:142+(t%7),seen:ago(8+(t%40)),ok:true},
+    {n:T('Light switch 1-gang (A4)','สวิตช์ไฟ 1 ช่อง (A4)'),r:'A4',type:T('End device','อุปกรณ์ปลายทาง'),lqi:118+(t%9),seen:ago(14+(t%30)),ok:true},
+    {n:T('Clamp meter · board A3','มิเตอร์แค้มป์ · ตู้ A3'),r:'A3',type:'Router',lqi:196+(t%5),seen:ago(2+(t%5)),ok:!Sim.meterOff.A3},
+    {n:T('Clamp meter · board A4','มิเตอร์แค้มป์ · ตู้ A4'),r:'A4',type:'Router',lqi:Sim.meterOff.A4?0:171+(t%6),seen:Sim.meterOff.A4?ago(720):ago(3+(t%6)),ok:!Sim.meterOff.A4},
+    {n:T('IR remote (Zemismart)','IR remote (Zemismart)'),r:'A3',type:'Router',lqi:184+(t%4),seen:ago(20+(t%50)),ok:true}];
+}
+function health(){
+  const m=nowMin(),cpu=Math.round(6+((m*37)%9)+(ACS.filter(active).length*2)),tmp=+(46.5+Math.sin(Date.now()/6e5)*2.4+cpu*.12).toFixed(1);
+  const up=Date.now()-BOOT,dd=Math.floor(up/864e5),hh=Math.floor(up%864e5/36e5);
+  return{cpu,tmp,ram:1.42,sd:9.8,up:T(`${dd} d ${hh} h`,`${dd} วัน ${hh} ชม.`),z:zigbeeDevices()};
+}
+function sysState(){const z=zigbeeDevices().filter(d=>!d.ok).length,bad=alertsNow.filter(a=>a.lvl==='bad').length;return z||bad?(bad?'bad':'warn'):'ok'}
+function renderSysChip(){const b=$('#xs-sys');if(!b)return;const st=sysState();b.className='xs-sys '+st;b.innerHTML=`<i></i><span>${st==='ok'?T('System OK','ระบบปกติ'):st==='warn'?T('Check system','ตรวจระบบ'):T('Problem','มีปัญหา')}</span>`}
+const Health={open(){Modal.open('<div id="xs-health"></div>','xs-health-card');this.render();clearInterval(this.t);this.t=setInterval(()=>{if($('#xs-health'))this.render();else clearInterval(this.t)},3000)},
+  render(){const box=$('#xs-health');if(!box)return;const h=health();
+    const bar=(v,max,warn,bad)=>`<div class="xs-bar ${v>=bad?'b':v>=warn?'w':''}"><i style="width:${Math.min(100,v/max*100)}%"></i></div>`;
+    box.innerHTML=`<div class="xs-mh"><div><small>${T('System health','สถานะระบบ')} · <span class="xs-demo">${T('demo data','ข้อมูลจำลอง')}</span></small><h3>${T('Hub and Zigbee network','ฮับและเครือข่าย Zigbee')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
+     <div class="xs-hub">
+      <div class="xs-hub-h">${I.chip}<div><b>Raspberry Pi 5 · 4 GB</b><small>Home Assistant · Zigbee2MQTT · ${T('27 W USB-C PSU · active cooler','PSU USB-C 27 W · พัดลมระบายความร้อน')}</small></div><span class="xs-pill ok">${T('Online','ออนไลน์')}</span></div>
+      <div class="xs-hub-g">
+       <div><small>${T('CPU temperature','อุณหภูมิ CPU')}</small><b>${h.tmp}°C</b>${bar(h.tmp,85,65,75)}</div>
+       <div><small>${T('CPU load','การใช้ CPU')}</small><b>${h.cpu}%</b>${bar(h.cpu,100,70,90)}</div>
+       <div><small>RAM</small><b>${h.ram} / 4 GB</b>${bar(h.ram,4,3,3.6)}</div>
+       <div><small>microSD</small><b>${h.sd} / 64 GB</b>${bar(h.sd,64,48,58)}</div>
+       <div><small>${T('Uptime','เปิดเครื่องมาแล้ว')}</small><b>${h.up}</b></div>
+       <div><small>${T('Last backup','สำรองข้อมูลล่าสุด')}</small><b>${T('Today 02:00','วันนี้ 02:00')}</b></div>
+      </div></div>
+     <div class="xs-chart-h"><b>${T('Zigbee devices','อุปกรณ์ Zigbee')} (${h.z.length})</b><span>${T('LQI = link quality, 0–255','LQI = คุณภาพสัญญาณ 0–255')}</span></div>
+     <table class="xs-ztable"><thead><tr><th>${T('Device','อุปกรณ์')}</th><th>${T('Room','ห้อง')}</th><th>${T('Role','บทบาท')}</th><th>LQI</th><th>${T('Last seen','เห็นล่าสุด')}</th></tr></thead><tbody>
+      ${h.z.map(d=>`<tr class="${d.ok?'':'off'}"><td><i class="${d.ok?'ok':'off'}"></i>${d.n}</td><td>${d.r}</td><td>${d.type}</td><td><span class="xs-lqi"><span style="width:${d.lqi/2.55}%"></span></span>${d.lqi}</td><td>${d.seen}</td></tr>`).join('')}</tbody></table>
+     <p class="xs-note">${T('With the real hub these come from Home Assistant (System Monitor, backups) and Zigbee2MQTT (LQI, last seen). Not in the list yet: room temperature sensors, smart outlets, CCTV.','ตอนต่อจริงค่าพวกนี้มาจาก Home Assistant (System Monitor, สำรองข้อมูล) และ Zigbee2MQTT (LQI, เห็นล่าสุด) · ยังไม่มีในรายการ: เซนเซอร์อุณหภูมิห้อง ปลั๊กอัจฉริยะ กล้อง')}</p>`;
+    $$('[data-close]',box).forEach(b=>b.onclick=()=>Modal.close())}};
+
+/* --- schedules (run in the demo; stored in this browser) --- */
+const ACTIONS_=()=>({
+  lights_on:[T('All lights on','เปิดไฟทั้งหมด'),()=>LIGHTS.forEach(k=>setDev(k,true))],
+  lights_off:[T('All lights off','ปิดไฟทั้งหมด'),()=>LIGHTS.forEach(k=>state.devices[k]=false)],
+  acA3_on:[T('AC A3 on · 25°C (IR)','เปิดแอร์ A3 · 25°C (IR)'),()=>{setDev('acA3',true);state.ac.acA3.set=25;state.ac.acA3.mode='cool'}],
+  acA3_off:[T('AC A3 off (IR)','ปิดแอร์ A3 (IR)'),()=>state.devices.acA3=false],
+  acA4_on:[T('AC A4 on · 25°C (IR*)','เปิดแอร์ A4 · 25°C (IR*)'),()=>{setDev('acA4',true);state.ac.acA4.set=25;state.ac.acA4.mode='cool'}],
+  acA4_off:[T('AC A4 off (IR*)','ปิดแอร์ A4 (IR*)'),()=>state.devices.acA4=false],
+  tv_off:[T('TV off (IR)','ปิดทีวี (IR)'),()=>state.devices.tv=false],
+  all_off:[T('All off · lights + AC + TV','ปิดทั้งหมด · ไฟ + แอร์ + ทีวี'),()=>[...LIGHTS,...ACS,'tv'].forEach(k=>state.devices[k]=false)]});
+const DAYS_=()=>({wk:[T('Mon–Fri','จ.–ศ.'),d=>!isWeekend(d)],all:[T('Every day','ทุกวัน'),()=>true],we:[T('Sat–Sun','ส.–อา.'),d=>isWeekend(d)]});
+const DEF_RULES=[{id:'r1',on:true,t:'09:00',d:'wk',a:'acA3_on'},{id:'r2',on:true,t:'10:00',d:'wk',a:'acA4_on'},{id:'r3',on:true,t:'16:30',d:'wk',a:'acA4_off'},{id:'r4',on:true,t:'17:00',d:'wk',a:'acA3_off'},{id:'r5',on:true,t:'18:45',d:'wk',a:'lights_off'},{id:'r6',on:true,t:'19:00',d:'all',a:'all_off'}];
+if(!Array.isArray(S.rules))S.rules=JSON.parse(JSON.stringify(DEF_RULES));if(!S.ran)S.ran={};
+const toMin=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+function nextRule(){const now=nowMin(),d=new Date();let best=null;for(let add=0;add<8&&!best;add++){const day=dayAt(add);S.rules.filter(r=>r.on&&DAYS_()[r.d][1](day)).map(r=>({r,m:toMin(r.t)})).filter(x=>add>0||x.m>now).sort((a,b)=>a.m-b.m).slice(0,1).forEach(x=>best={...x,add})}return best}
+function runRule(r,manual){if(Replay.on&&!manual)return;const a=ACTIONS_()[r.a];if(!a)return;a[1]();refresh();toast(`${I.clock?'⏰ ':''}${manual?T('Ran now','สั่งทันที'):T('Schedule','ตั้งเวลา')} ${r.t} · ${a[0]}`)}
+function schedTick(){const now=nowMin(),day=dayAt(0),key=ymd(day);S.rules.forEach(r=>{if(!r.on||!DAYS_()[r.d][1](day))return;const m=toMin(r.t);const id=r.id+'@'+key;if(now>=m&&now<m+3&&!S.ran[id]){S.ran[id]=1;save();runRule(r)}});
+  Object.keys(S.ran).forEach(k=>{if(!k.endsWith(key))delete S.ran[k]});renderSchedChip()}
+function renderSchedChip(){const q=$('#xs-quickbar');if(!q)return;let c=$('#xs-next',q);const n=nextRule();if(!c){c=el('<button type="button" id="xs-next" class="xs-next"></button>');c.addEventListener('click',()=>Sched.open());q.appendChild(c)}
+  c.innerHTML=`${I.clock}<span><small>${T('Next','ถัดไป')}${n&&n.add?` · ${n.add===1?T('tomorrow','พรุ่งนี้'):dayAt(n.add).toLocaleDateString(TH()?'th-TH':'en-GB',{weekday:'short'})}`:''}</small><b>${n?`${n.r.t} ${ACTIONS_()[n.r.a][0]}`:T('No schedules','ไม่มีการตั้งเวลา')}</b></span>`}
+const Sched={open(){Modal.open('<div id="xs-sched"></div>','xs-sched-card');this.render()},
+  render(){const box=$('#xs-sched');if(!box)return;const n=nextRule();
+    const opt=(o,v)=>Object.entries(o).map(([k,x])=>`<option value="${k}" ${k===v?'selected':''}>${x[0]}</option>`).join('');
+    box.innerHTML=`<div class="xs-mh"><div><small>${T('Schedules','ตั้งเวลา')} · ${T('runs in this demo, saved in this browser','ทำงานจริงในเดโม จำไว้ในเบราว์เซอร์นี้')}</small><h3>${n?T(`Next: ${n.r.t} · ${ACTIONS_()[n.r.a][0]}`,`ถัดไป: ${n.r.t} · ${ACTIONS_()[n.r.a][0]}`):T('No schedules','ไม่มีการตั้งเวลา')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
+     <div class="xs-rules">${S.rules.slice().sort((a,b)=>toMin(a.t)-toMin(b.t)).map(r=>`<div class="xs-rule ${r.on?'':'dis'}" data-id="${r.id}">
+       <label class="xs-tog"><input type="checkbox" data-f="on" ${r.on?'checked':''}><span></span></label>
+       <input type="time" data-f="t" value="${r.t}"><select data-f="d">${opt(DAYS_(),r.d)}</select><select data-f="a">${opt(ACTIONS_(),r.a)}</select>
+       <button type="button" class="xs-ib" data-run title="${T('Run now','สั่งทันที')}">${I.play}</button><button type="button" class="xs-ib" data-del title="${T('Delete','ลบ')}">${I.x}</button></div>`).join('')}</div>
+     <div class="xs-mf"><small class="xs-muted">${T('* AC A4 needs a 2nd IR remote in the real room. Lights use the Zigbee switches; AC and TV use the IR remote.','* แอร์ A4 ต้องมี IR ตัวที่ 2 ในห้องจริง · ไฟใช้สวิตช์ Zigbee แอร์และทีวีใช้ IR')}</small><button class="xs-btn" id="xs-r-reset">${T('Reset','คืนค่าเริ่มต้น')}</button><button class="xs-btn primary" id="xs-r-add">+ ${T('Add','เพิ่ม')}</button></div>`;
+    $$('[data-close]',box).forEach(b=>b.onclick=()=>Modal.close());
+    $$('.xs-rule',box).forEach(row=>{const r=S.rules.find(x=>x.id===row.dataset.id);
+      $$('[data-f]',row).forEach(inp=>inp.onchange=()=>{const f=inp.dataset.f;r[f]=f==='on'?inp.checked:inp.value;save();this.render();renderSchedChip()});
+      $('[data-run]',row).onclick=()=>runRule(r,true);
+      $('[data-del]',row).onclick=()=>{S.rules=S.rules.filter(x=>x!==r);save();this.render();renderSchedChip()}});
+    $('#xs-r-add').onclick=()=>{const h=new Date();h.setMinutes(h.getMinutes()+2);S.rules.push({id:'r'+Date.now(),on:true,t:`${String(h.getHours()).padStart(2,'0')}:${String(h.getMinutes()).padStart(2,'0')}`,d:'all',a:'lights_off'});save();this.render();renderSchedChip()};
+    $('#xs-r-reset').onclick=()=>{S.rules=JSON.parse(JSON.stringify(DEF_RULES));save();this.render();renderSchedChip()}}};
 
 /* ---------- wrap existing functions ---------- */
 function wrap(name,after){const f=window[name];if(typeof f!=='function')return;window[name]=function(){const r=f.apply(this,arguments);try{after.apply(this,arguments)}catch(e){console.warn('extras',name,e)}return r}}
@@ -671,7 +753,7 @@ function hooks(){
   wrap('renderEquipmentPins',applyPinClasses);
   wrap('setHeatmap',on=>{S.heat=!!on;save()});
   wrap('setNight',on=>{if(!Replay.on){S.night=!!on;save()}renderWx()});
-  wrap('applyLanguage',()=>{i18n();renderQuickbar();renderWx();renderRoomTags();Ask.ph&&Ask.ph();if(Replay.on)Replay.render()});
+  wrap('applyLanguage',()=>{i18n();try{renderSysChip()}catch(e){}renderQuickbar();renderWx();renderRoomTags();Ask.ph&&Ask.ph();if(Replay.on)Replay.render()});
   // the moon button: a manual choice switches auto off
   const nb=$('#night-toggle');if(nb)nb.addEventListener('click',()=>{if(S.dayMode==='auto'){S.dayMode='manual';save();renderWx()}},true);
 }
@@ -682,7 +764,7 @@ function boot(){
   i18n();hooks();Keys.init();Ask.init();setupFloorPick();
   applyPinClasses();renderQuickbar();renderWx();renderRoomTags();
   setInterval(()=>{renderWx();Day.auto()},20000);
-  LIGHTS.forEach(k=>state.dim[k]=100);setInterval(meterTick,2000);
+  LIGHTS.forEach(k=>state.dim[k]=100);setInterval(meterTick,2000);setInterval(schedTick,20000);setTimeout(schedTick,1500);
   $$('small').filter(n=>/dimmed lights/.test(n.textContent)).forEach(n=>n.textContent=n.textContent.replace('dimmed lights','lights unchanged (on/off only)'));
   requestAnimationFrame(overlayLoop);
   const ready=()=>{
@@ -693,7 +775,7 @@ function boot(){
   };
   if(document.body.classList.contains('model-ready'))ready();
   else{const mo=new MutationObserver(()=>{if(document.body.classList.contains('model-ready')){mo.disconnect();ready()}});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}
-  window.VillageExtras={downloadCSV,meter,acStatus,Sim,computeAlerts,S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt};
+  window.VillageExtras={Health,Sched,schedTick,nextRule,downloadCSV,meter,acStatus,Sim,computeAlerts,S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
