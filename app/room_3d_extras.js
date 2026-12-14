@@ -1,0 +1,549 @@
+/* Village Twin · dashboard extras (UI only, demo data)
+   Loaded after room_3d_preview_v2.html's main script. Uses its globals:
+   state, active, powered, applyVisuals, renderControls, setNight, isNight, setHeatmap, heatOn,
+   camera, controls, cameraTween, setCamera, activeCameraMode, SPACE_BOUNDS, pinPoint,
+   selectEquipmentPin, toast, currentLang, keyLabel, powerDeviceKeys, outletKeys, modeWatts.
+   Ideas for a real Home Assistant feed are noted in docs/DASHBOARD_EXTRAS.md (not wired here). */
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const TH=()=>typeof currentLang!=='undefined'&&currentLang==='TH';
+const T=(en,th)=>TH()?th:en;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const RATE=4.18; // ฿ per kWh, demo flat rate
+const ROOMS=['A4','TRANSITION','A3'];
+const roomName=r=>r==='TRANSITION'?T('Transition','ทางเชื่อม'):T('Room ','ห้อง ')+r;
+
+/* ---------- settings (11: remembered in this browser) ---------- */
+const DEF={filter:'all',labels:false,roomTags:true,groups:{light:true,device:true,sensor:true},dayMode:'manual',night:false,heat:false,quickbar:true,welcomed:false};
+let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('iv-extras')||'{}'));S.groups=Object.assign({},DEF.groups,S.groups||{})}catch(e){S=JSON.parse(JSON.stringify(DEF))}
+function save(){try{localStorage.setItem('iv-extras',JSON.stringify(S))}catch(e){}}
+
+/* ---------- icons ---------- */
+const I={
+ sliders:'<svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+ history:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>',
+ full:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 8-11h-6Z"/></svg>',
+ help:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h0"/></svg>',
+ x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ play:'<svg viewBox="0 0 24 24"><path d="M7 5v14l12-7Z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+ left:'<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>',
+ right:'<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>',
+ power:'<svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>',
+ door:'<svg viewBox="0 0 24 24"><path d="M5 21V4h10v17"/><path d="M15 6h4v15"/><path d="M12 12h0"/></svg>',
+ snow:'<svg viewBox="0 0 24 24"><path d="M12 3v18M4 7.5l16 9M20 7.5l-16 9"/></svg>',
+ bulb:'<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z"/></svg>',
+ sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+ cloudsun:'<svg viewBox="0 0 24 24"><path d="M8 4v1M3.5 8.5h1M4.6 4.6l.8.8M11.4 4.6l-.8.8"/><path d="M5.5 11a3 3 0 0 1 5.6-1.5"/><path d="M7 19h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.6A3.2 3.2 0 0 0 7 19Z"/></svg>',
+ moon:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>',
+ drop:'<svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></svg>',
+ therm:'<svg viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/></svg>',
+ cam:'<svg viewBox="0 0 24 24"><path d="M3 7l12 3.5-1.4 4.6L2 11.6Z"/><path d="M15 10.5l4-1.2 1 3.2-4.6 1.4"/><path d="M7 13.2 6 18H3"/></svg>',
+ search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>'
+};
+
+/* ---------- simulated day model (shared by energy panel + replay) ---------- */
+function hashDay(d){const k=d.getFullYear()*372+d.getMonth()*31+d.getDate();let x=Math.sin(k*12.9898)*43758.5453;return x-Math.floor(x)}
+function dayAt(offset){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+offset);return d}
+function isWeekend(d){const w=d.getDay();return w===0||w===6}
+const inR=(m,a,b)=>m>=a&&m<b;
+const hm=(h,m=0)=>h*60+m;
+/* schedule for a weekday in the innovation space; weekend = only CCTV + standby */
+function schedule(d){
+  const j=hashDay(d),sh=Math.round((j-.5)*20); // ±10 min shift per day
+  if(isWeekend(d))return{weekend:true,j};
+  return{weekend:false,j,
+    lightA3:[hm(7,45)+sh,hm(18,30)+sh],lightA4:[hm(8,10)+sh,hm(18,0)+sh],lightMiddle:[hm(8,0)+sh,hm(19,0)+sh],
+    acA3:[hm(9,0)+sh,hm(17,0)+sh],acA4:[hm(10,0)+sh,hm(16,30)+sh],
+    tv:[[hm(10,0)+sh,hm(12,0)+sh],[hm(13,30)+sh,hm(16,0)+sh]],
+    occ:[hm(8,0)+sh,hm(18,0)+sh]};
+}
+function simAt(d,min){
+  const s=schedule(d),dev={},dim={};
+  const on=k=>!s.weekend&&inR(min,s[k][0],s[k][1]);
+  ['lightA3','lightA4','lightMiddle','acA3','acA4'].forEach(k=>dev[k]=on(k));
+  dev.tv=!s.weekend&&s.tv.some(r=>inR(min,r[0],r[1]));
+  dev.cctv=true;
+  outletKeys.forEach(k=>dev[k]=true);
+  ['lightA3','lightA4','lightMiddle'].forEach(k=>dim[k]=100);
+  const occ=!s.weekend&&inR(min,s.occ[0],s.occ[1]);
+  // room temperature: outdoor curve + AC pull-down
+  const out=outdoorTemp(min);
+  const room=k=>{const r=s[k];if(s.weekend||min<r[0])return Math.min(31,out+1.2);if(min<r[1]){const t=Math.min(1,(min-r[0])/50);return +(out+1.2-(out+1.2-24.6)*t).toFixed(1)}const t=Math.min(1,(min-r[1])/90);return +(24.6+(out+1-24.6)*t).toFixed(1)};
+  return{dev,dim,occ,temp:{acA3:room('acA3'),acA4:room('acA4')},w:wattsOf(dev,dim,occ)};
+}
+function wattsOf(dev,dim,occ){
+  const c={acA3:0,acA4:0,lights:0,plugs:0,tv:0,cctv:0};
+  if(dev.acA3)c.acA3=1200;if(dev.acA4)c.acA4=1200;
+  ['lightA3','lightA4','lightMiddle'].forEach(k=>{if(dev[k])c.lights+=36*(dim[k]??100)/100});
+  outletKeys.forEach(k=>{if(dev[k])c.plugs+=occ?65:6});
+  if(dev.tv)c.tv=150;if(dev.cctv)c.cctv=12;
+  c.total=c.acA3+c.acA4+c.lights+c.plugs+c.tv+c.cctv;
+  c.A3=c.acA3+(dev.lightA3?36:0)+(occ?65*3:18);c.A4=c.total-c.A3;
+  return c;
+}
+function outdoorTemp(min){const h=min/60;return +(27.5+5*Math.sin((h-8.5)/24*2*Math.PI)).toFixed(1)}
+/* integrate a day; upTo minutes (default whole day). step 5 min */
+function dayEnergy(d,upTo=1440){
+  const r={total:0,acA3:0,acA4:0,lights:0,plugs:0,tv:0,cctv:0,A3:0,A4:0,hourly:new Array(24).fill(0)};
+  const f=1+(hashDay(d)-.5)*.12;
+  for(let m=0;m<upTo;m+=5){const w=simAt(d,m).w,k=5/60/1000*f;['total','acA3','acA4','lights','plugs','tv','cctv','A3','A4'].forEach(x=>r[x]+=w[x]*k);r.hourly[Math.floor(m/60)]+=w.total*k}
+  return r;
+}
+const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+
+/* ---------- live helpers ---------- */
+const LIGHTS=['lightA3','lightMiddle','lightA4'],ACS=['acA3','acA4'];
+function liveWatts(){const dev={};powerDeviceKeys.forEach(k=>dev[k]=active(k));return wattsOf(dev,state.dim,true)}
+function onList(){return powerDeviceKeys.filter(k=>!outletKeys.includes(k)&&active(k))}
+function refresh(){try{applyVisuals()}catch(e){try{renderControls()}catch(_){}}}
+
+/* ---------- DOM scaffolding ---------- */
+function el(html){const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild}
+let stage,toolbar;
+function buildUI(){
+  stage=$('.stage');toolbar=$('.map-toolbar');if(!stage||!toolbar)return false;
+  // toolbar additions
+  toolbar.appendChild(el('<span class="toolbar-divider"></span>'));
+  const tb=(id,icon,label,fn)=>{const b=el(`<button type="button" id="${id}" aria-label="${label}" title="${label}">${icon}</button>`);b.addEventListener('click',fn);toolbar.appendChild(b);return b};
+  tb('xs-replay-btn',I.history,'Replay the day',()=>Replay.toggle());
+  tb('xs-energy-btn',I.bolt,'Energy & cost',()=>Energy.open());
+  tb('xs-settings-btn',I.sliders,'Display settings',e=>{e.stopPropagation();Settings.toggle()});
+  tb('xs-full-btn',I.full,'Full screen',()=>toggleFull());
+  // filter chips (5)
+  stage.appendChild(el(`<div class="xs-filters" role="toolbar" aria-label="Icon filter">
+    <button type="button" data-f="all"><span data-en="All" data-th="ทั้งหมด"></span></button>
+    <button type="button" data-f="light">${I.bulb}<span data-en="Lights" data-th="ไฟ"></span></button>
+    <button type="button" data-f="device">${I.power}<span data-en="Devices" data-th="อุปกรณ์"></span></button>
+    <button type="button" data-f="sensor">${I.therm}<span data-en="Sensors" data-th="เซนเซอร์"></span></button></div>`));
+  $$('.xs-filters button').forEach(b=>b.addEventListener('click',()=>{S.filter=b.dataset.f;save();applyPinClasses()}));
+  // room tags layer (4) + cluster layer (13) + room nav (9)
+  stage.appendChild(el('<div id="xs-rooms" class="xs-rooms" aria-label="Room readings"></div>'));
+  stage.appendChild(el('<div id="xs-clusters" class="xs-clusters"></div>'));
+  stage.appendChild(el(`<div id="xs-roomnav" class="xs-roomnav" hidden><button type="button" data-d="-1" aria-label="Previous room">${I.left}</button><b id="xs-roomnav-name"></b><button type="button" data-d="1" aria-label="Next room">${I.right}</button><button type="button" class="xs-roomnav-x" aria-label="Back to whole building">${I.x}</button></div>`));
+  $$('#xs-roomnav [data-d]').forEach(b=>b.addEventListener('click',()=>Room.step(+b.dataset.d)));
+  $('#xs-roomnav .xs-roomnav-x').addEventListener('click',()=>Room.exit());
+  // quick bar (2)
+  stage.appendChild(el('<div id="xs-quickbar" class="xs-quickbar"></div>'));
+  // replay panel (1)
+  stage.appendChild(el('<div id="xs-replay" class="xs-replay" hidden></div>'));
+  // weather + clock (7) in topbar
+  const act=$('.topbar-actions');
+  if(act){act.insertBefore(el('<button type="button" id="xs-wx" class="xs-wx" title="Weather (demo) · day/night"></button>'),act.firstChild);
+    $('#xs-wx').addEventListener('click',e=>{e.stopPropagation();Settings.toggle()});
+    const help=el(`<button type="button" id="xs-help-btn" class="topbar-action xs-help-btn" aria-label="Help" title="Help · how to use">${I.help}</button>`);help.addEventListener('click',()=>Welcome.open());
+    const lang=$('#language-toggle');lang?lang.parentNode.insertBefore(help,lang):act.appendChild(help)}
+  // modals root
+  document.body.appendChild(el('<div id="xs-modal" class="xs-modal" hidden><div class="xs-modal-card" role="dialog" aria-modal="true"></div></div>'));
+  $('#xs-modal').addEventListener('click',e=>{if(e.target.id==='xs-modal')Modal.close()});
+  // settings popover
+  document.body.appendChild(el('<div id="xs-settings" class="xs-settings" hidden></div>'));
+  document.addEventListener('click',e=>{if(!e.target.closest('#xs-settings,#xs-settings-btn,#xs-wx'))Settings.close()});
+  // ask popover (8)
+  const sb=$('.topbar-search');if(sb){sb.style.position='relative';sb.appendChild(el('<div id="xs-ask" class="xs-ask" hidden></div>'))}
+  // energy entry on Building health card
+  const sum=$('.summary');if(sum){sum.classList.add('xs-clickable');sum.setAttribute('role','button');sum.tabIndex=0;sum.title='Open energy & cost';sum.appendChild(el('<div class="xs-sum-more"><span data-en="Energy today" data-th="พลังงานวันนี้"></span> <b id="xs-sum-kwh"></b> ›</div>'));sum.addEventListener('click',()=>Energy.open());sum.addEventListener('keydown',e=>{if(e.key==='Enter')Energy.open()})}
+  return true;
+}
+function i18n(root=document){$$('[data-en]',root).forEach(n=>n.textContent=TH()?n.dataset.th:n.dataset.en)}
+
+/* ---------- 5 / 10: pin filter + groups + labels ---------- */
+function applyPinClasses(){
+  const pins=$('#equipment-pins');if(pins){
+    ['light','device','sensor'].forEach(g=>pins.classList.toggle('xs-hide-'+g,S.filter!=='all'&&S.filter!==g||!S.groups[g]));
+    pins.classList.toggle('xs-labels',!!S.labels)}
+  $$('.xs-filters button').forEach(b=>b.classList.toggle('active',b.dataset.f===S.filter));
+  const rooms=$('#xs-rooms');if(rooms)rooms.classList.toggle('xs-off',!S.roomTags||S.filter==='light'||S.filter==='device'||!S.groups.sensor);
+  const q=$('#xs-quickbar');if(q)q.hidden=!S.quickbar||Replay.on;
+  const sb=$('.stage-bottom');if(sb)sb.style.visibility=S.quickbar?'hidden':'';
+}
+
+/* ---------- 4: room tags · 13: pin clusters · overlay loop ---------- */
+const roomCenter=r=>{const b=SPACE_BOUNDS[r];return new THREE.Vector3((b[0]+b[1])/2+(r==='A3'?.35:0),.05,-.55)};
+function roomReading(r){
+  const t3=state.ac.acA3.room,t4=state.ac.acA4.room;
+  const t=r==='A3'?t3:r==='A4'?t4:+((t3+t4)/2+.4).toFixed(1);
+  const hum=Math.round(r==='A3'?58+(28-t)*-1.5:r==='A4'?61+(28-t)*-1.5:63);
+  return{t,hum:Math.max(45,Math.min(75,hum))};
+}
+function renderRoomTags(){
+  const root=$('#xs-rooms');if(!root)return;
+  if(!root.children.length)root.innerHTML=ROOMS.map(r=>`<button type="button" class="xs-room" data-room="${r}"><b></b><span><i class="xs-t"></i><i class="xs-h"></i></span></button>`).join('');
+  $$('.xs-room',root).forEach(n=>{const r=n.dataset.room,v=roomReading(r);n.querySelector('b').textContent=roomName(r);
+    n.querySelector('.xs-t').innerHTML=I.therm+v.t.toFixed(1)+'°';n.querySelector('.xs-h').innerHTML=I.drop+v.hum+'%';
+    n.classList.toggle('hot',v.t>=27.5);n.classList.toggle('cool',v.t<=25);
+    if(!n._b){n._b=1;n.addEventListener('click',()=>Room.enter(r))}});
+}
+let frame=0;
+function overlayLoop(){
+  requestAnimationFrame(overlayLoop);
+  if(typeof camera==='undefined'||!camera)return;
+  frame++;
+  Keys.step();
+  const top=activeCameraMode==='topOverview'&&!(typeof selected!=='undefined'&&selected);
+  const rooms=$('#xs-rooms');
+  if(rooms){rooms.style.display=top?'block':'none';
+    if(top){const w=stage.clientWidth,h=stage.clientHeight,canvas=$('#scene');const cr=canvas.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+      $$('.xs-room',rooms).forEach(n=>{const p=roomCenter(n.dataset.room).project(camera);const vis=p.z<1&&p.z>-1&&(!Room.cur||Room.cur===n.dataset.room);
+        n.style.display=vis?'':'none';n.style.left=(cr.left-sr.left+(p.x*.5+.5)*cr.width)+'px';n.style.top=(cr.top-sr.top+(-p.y*.5+.5)*cr.height)+'px'});
+      if(!Room.cur){const a=$('.xs-room[data-room="A4"]',rooms),b=$('.xs-room[data-room="A3"]',rooms);const gap=Math.hypot(parseFloat(a.style.left)-parseFloat(b.style.left),parseFloat(a.style.top)-parseFloat(b.style.top));rooms.classList.toggle('xs-tight',gap<230)}else rooms.classList.remove('xs-tight')}}
+  if(frame%6===0)clusterPins(top);
+  if(frame%30===0)renderRoomTags();
+}
+function clusterPins(top){
+  const layer=$('#xs-clusters');if(!layer)return;
+  const pins=$$('#equipment-pins .equipment-pin');pins.forEach(p=>p.classList.remove('xs-clustered'));
+  if(!top||Room.cur){layer.innerHTML='';return}
+  const sr=stage.getBoundingClientRect();
+  const vis=pins.filter(p=>p.style.display!=='none'&&getComputedStyle(p).display!=='none'&&!p.classList.contains('selected')).map(p=>{const r=p.getBoundingClientRect();return{p,x:r.left+r.width/2-sr.left,y:r.top+r.height/2-sr.top}}).filter(o=>o.x>0&&o.y>0);
+  const R=stage.clientWidth<700?30:24,groups=[];
+  vis.forEach(o=>{const g=groups.find(g=>Math.hypot(g.x-o.x,g.y-o.y)<R);if(g){g.m.push(o);g.x=(g.x*(g.m.length-1)+o.x)/g.m.length;g.y=(g.y*(g.m.length-1)+o.y)/g.m.length}else groups.push({x:o.x,y:o.y,m:[o]})});
+  const multi=groups.filter(g=>g.m.length>1);
+  layer.innerHTML=multi.map((g,i)=>`<button type="button" class="xs-cluster" data-i="${i}" style="left:${g.x}px;top:${g.y}px" title="${g.m.length} ${T('devices','อุปกรณ์')}">${g.m.length}</button>`).join('');
+  multi.forEach((g,i)=>{g.m.forEach(o=>o.p.classList.add('xs-clustered'));layer.children[i].addEventListener('click',()=>{const wk=g.m[0].p.dataset.world;const pt=pinPoint(wk);Room.enter(pt?roomOfX(pt.x):'A3')})});
+}
+const roomOfX=x=>x<2.4?'A4':x<4.4?'TRANSITION':'A3';
+
+/* ---------- 9: room zoom + next/prev ---------- */
+const Room={cur:null,
+  enter(r){if(Replay.scrubbing)return;this.cur=r;const b=SPACE_BOUNDS[r];const c=new THREE.Vector3((b[0]+b[1])/2,.7,-1.78);
+    if(activeCameraMode!=='topOverview')setCamera('topOverview');
+    const dir=new THREE.Vector3(.12,1,.42).normalize();const asp=Math.max(.6,camera.aspect||1.4);const end=c.clone().add(dir.multiplyScalar((r==='TRANSITION'?6.4:7.4)*Math.max(1,1.25/asp)));
+    cameraTween={t0:performance.now(),duration:650,startPos:camera.position.clone(),endPos:end,startTarget:controls.target.clone(),endTarget:c};
+    $('#xs-roomnav').hidden=false;$('#xs-roomnav-name').textContent=roomName(r);
+    try{setScope(r)}catch(e){}
+    $$('.room-btn').forEach(x=>x.classList.toggle('active',x.dataset.space===r));
+    try{flashSpace(r)}catch(e){}
+    const d=$('#view-description');if(d)d.textContent=T(`${roomName(r)} · ‹ › next room · Esc whole building`,`${roomName(r)} · ‹ › ไปห้องข้าง ๆ · Esc ดูทั้งอาคาร`)},
+  step(d){const i=ROOMS.indexOf(this.cur);this.enter(ROOMS[(i+d+ROOMS.length)%ROOMS.length])},
+  exit(){if(!this.cur)return;this.cur=null;cameraTween=null;$('#xs-roomnav').hidden=true;const btn=$('.room-btn[data-space="ALL"]');try{focusView('topOverview',btn)}catch(e){setCamera('topOverview')}}
+};
+function setupFloorPick(){
+  const canvas=$('#scene');if(!canvas)return;
+  canvas.addEventListener('dblclick',e=>{
+    if(activeCameraMode!=='topOverview'||(typeof selected!=='undefined'&&selected))return;
+    const r=canvas.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+    const rc=new THREE.Raycaster();rc.setFromCamera(m,camera);
+    // intersect floor plane y=0 (fast, avoids raycasting 1,900 meshes)
+    const p=new THREE.Vector3();if(!rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p))return;
+    if(p.x<0||p.x>6.8||p.z>0||p.z<-3.56)return;
+    Room.enter(roomOfX(p.x));
+  });
+}
+
+/* ---------- 12: fullscreen + keyboard ---------- */
+function toggleFull(){const s=stage;if(!document.fullscreenElement){(s.requestFullscreen||s.webkitRequestFullscreen||function(){}).call(s)}else{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}}
+document.addEventListener('fullscreenchange',()=>{const b=$('#xs-full-btn');if(b)b.classList.toggle('active',!!document.fullscreenElement);setTimeout(()=>{try{resize()}catch(e){}},60)});
+const Keys={down:new Set(),
+  init(){
+    document.addEventListener('keydown',e=>{
+      const tg=e.target;if(tg&&tg.closest&&tg.closest('input,textarea,select,[contenteditable]'))return;
+      const k=e.key.length===1?e.key.toLowerCase():e.key;
+      if(k==='Escape'){if(!$('#xs-modal').hidden){Modal.close();return}if(!$('#xs-settings').hidden){Settings.close();return}if(Replay.on){Replay.exit();return}if(Room.cur){Room.exit();return}}
+      if(k==='/'){e.preventDefault();$('#device-search')?.focus();return}
+      if(k==='+'||k==='='){zoomScene(.85);return}
+      if(k==='-'||k==='_'){zoomScene(1.18);return}
+      if(Room.cur&&(k==='['||k===']')){Room.step(k===']'?1:-1);return}
+      if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','q','e','r','f'].includes(k)){if(!stage.matches(':hover')&&document.activeElement!==document.body&&!document.fullscreenElement)return;e.preventDefault();this.down.add(e.shiftKey&&k.startsWith('Arrow')?'S'+k:k)}
+    });
+    document.addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;this.down.delete(k);this.down.delete('S'+k)});
+    window.addEventListener('blur',()=>this.down.clear());
+  },
+  step(){
+    if(!this.down.size||typeof controls==='undefined')return;
+    const d=this.down,off=camera.position.clone().sub(controls.target),dist=off.length();
+    const fwd=new THREE.Vector3(-off.x,0,-off.z).normalize(),right=new THREE.Vector3().crossVectors(fwd,new THREE.Vector3(0,1,0));
+    const sp=dist*.012,mv=new THREE.Vector3();
+    if(d.has('ArrowUp')||d.has('w'))mv.add(fwd);if(d.has('ArrowDown')||d.has('s'))mv.sub(fwd);
+    if(d.has('ArrowRight')||d.has('d'))mv.add(right);if(d.has('ArrowLeft')||d.has('a'))mv.sub(right);
+    if(mv.lengthSq()){mv.normalize().multiplyScalar(sp);camera.position.add(mv);controls.target.add(mv)}
+    let rot=0;if(d.has('q')||d.has('SArrowLeft'))rot+=.025;if(d.has('e')||d.has('SArrowRight'))rot-=.025;
+    if(rot){off.applyAxisAngle(new THREE.Vector3(0,1,0),rot);camera.position.copy(controls.target).add(off)}
+    let tilt=0;if(d.has('r')||d.has('SArrowUp'))tilt-=.02;if(d.has('f')||d.has('SArrowDown'))tilt+=.02;
+    if(tilt){const sph=new THREE.Spherical().setFromVector3(off);sph.phi=Math.max(.08,Math.min(controls.maxPolarAngle||1.5,sph.phi+tilt));off.setFromSpherical(sph);camera.position.copy(controls.target).add(off)}
+    cameraTween=null;controls.update();
+  }
+};
+
+/* ---------- 2: quick action bar ---------- */
+function renderQuickbar(){
+  const q=$('#xs-quickbar');if(!q)return;
+  const on=onList(),lights=LIGHTS.filter(active).length,acs=ACS.filter(active).length;
+  q.innerHTML=`<div class="xs-q-count"><b>${on.length}</b><span>${T('devices on','อุปกรณ์เปิดอยู่')}</span><small>${T(`${lights} lights · ${acs} AC`,`ไฟ ${lights} · แอร์ ${acs}`)}</small></div>
+   <button type="button" data-q="leave">${I.door}<span>${T('Leaving check','ก่อนออกจากห้อง')}</span></button>
+   <button type="button" data-q="alloff">${I.power}<span>${T('All off','ปิดทั้งหมด')}</span></button>
+   <button type="button" data-q="lights">${I.bulb}<span>${lights===3?T('Lights off','ปิดไฟทั้งหมด'):T('Lights on','เปิดไฟทั้งหมด')}</span></button>
+   <button type="button" data-q="ac">${I.snow}<span>${acs===2?T('AC off','ปิดแอร์ทั้งหมด'):T('AC on · 25°','เปิดแอร์ · 25°')}</span></button>`;
+  $$('[data-q]',q).forEach(b=>b.addEventListener('click',()=>Quick[b.dataset.q]()));
+}
+function setDev(k,v){if(!(k in state.devices))return;if(v){const room=k.startsWith('acA3')||k==='lightA3'||k==='cctv'||k.startsWith('plugA3')?'A3':'A4';state.mains[room]=true;const br=k.startsWith('light')?(k==='lightA3'?'lightA3':'lightA4'):k.startsWith('ac')?k:(room==='A3'?'plugA3':'plugA4');if(br in state.breakers)state.breakers[br]=true;if(typeof pluggedInto!=='undefined'&&pluggedInto[k])state.devices[pluggedInto[k]]=true}state.devices[k]=v}
+const Quick={
+  alloff(){if(Replay.on)return Replay.blocked();const keep=['cctv','plugA3NE'];powerDeviceKeys.forEach(k=>{if(!keep.includes(k))state.devices[k]=false});refresh();toast(T('Everything off · CCTV kept on for security','ปิดทั้งหมดแล้ว · เหลือกล้อง CCTV เปิดไว้เพื่อความปลอดภัย'))},
+  lights(){if(Replay.on)return Replay.blocked();const allOn=LIGHTS.every(active);LIGHTS.forEach(k=>{setDev(k,!allOn);if(!allOn)state.dim[k]=100});refresh();toast(allOn?T('All lights off','ปิดไฟทั้งหมดแล้ว'):T('All lights on · 100%','เปิดไฟทั้งหมด · 100%'))},
+  ac(){if(Replay.on)return Replay.blocked();const allOn=ACS.every(active);ACS.forEach(k=>{setDev(k,!allOn);if(!allOn){state.ac[k].mode='cool';state.ac[k].set=25}});refresh();toast(allOn?T('Both AC off','ปิดแอร์ทั้ง 2 ห้องแล้ว'):T('Both AC on · cool 25°C','เปิดแอร์ทั้ง 2 ห้อง · cool 25°C'))},
+  leave(){Leave.open()}
+};
+const Leave={open(){
+  const items=onList().filter(k=>k!=='cctv');
+  const row=k=>`<label class="xs-check"><input type="checkbox" data-k="${k}" checked><span><b>${esc(keyLabel[k]||k)}</b><small>${esc(roomName(/Transition|Middle/.test(k)||k==='tv'?'TRANSITION':deviceRoom[k]==='A3'?'A3':'A4'))}</small></span></label>`;
+  Modal.open(`<div class="xs-mh"><div><small>${T('Before you leave','ก่อนออกจากห้อง')}</small><h3>${items.length?T(`${items.length} things are still on`,`ยังเปิดอยู่ ${items.length} อย่าง`):T('All clear','เรียบร้อย ไม่มีอะไรเปิดค้าง')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
+   ${items.length?`<p class="xs-muted">${T('Tick what to switch off. CCTV stays on.','เลือกสิ่งที่จะปิด กล้อง CCTV เปิดไว้ตลอด')}</p><div class="xs-checks">${items.map(row).join('')}</div>
+   <div class="xs-mf"><button class="xs-btn" data-close>${T('Cancel','ยกเลิก')}</button><button class="xs-btn primary" id="xs-leave-go">${I.power}${T('Switch off selected','ปิดที่เลือก')}</button></div>`:`<p class="xs-muted">${T('Lights, AC, TV and outlets are off. CCTV is recording.','ไฟ แอร์ ทีวี และปลั๊กปิดหมดแล้ว กล้อง CCTV ยังบันทึกอยู่')}</p><div class="xs-mf"><button class="xs-btn primary" data-close>OK</button></div>`}`,'xs-leave');
+  const go=$('#xs-leave-go');if(go)go.addEventListener('click',()=>{if(Replay.on){Modal.close();return Replay.blocked()}let n=0;$$('#xs-modal input[data-k]').forEach(c=>{if(c.checked){state.devices[c.dataset.k]=false;n++}});refresh();Modal.close();toast(T(`Switched off ${n} · ready to leave`,`ปิดแล้ว ${n} อย่าง · ออกจากห้องได้เลย`))});
+}};
+
+/* ---------- modal helper ---------- */
+const Modal={open(html,cls=''){const m=$('#xs-modal'),c=$('.xs-modal-card',m);c.className='xs-modal-card '+cls;c.innerHTML=html;m.hidden=false;$$('[data-close]',c).forEach(b=>b.addEventListener('click',()=>Modal.close()));i18n(c)},
+  close(){const m=$('#xs-modal');if(m.hidden)return;m.hidden=true;if(Welcome.isOpen){Welcome.isOpen=false;S.welcomed=true;save()}}};
+
+/* ---------- 10: display settings ---------- */
+const Settings={
+  toggle(){const p=$('#xs-settings');p.hidden?this.open():this.close()},
+  close(){const p=$('#xs-settings');if(p)p.hidden=true;$('#xs-settings-btn')?.classList.remove('active')},
+  open(){const p=$('#xs-settings');const seg=(v,l)=>`<button type="button" data-day="${v}" class="${S.dayMode===v||(v==='manual'&&false)?'active':''}">${l}</button>`;
+    const dm=S.dayMode==='auto'?'auto':(typeof isNight!=='undefined'&&isNight?'night':'day');
+    const chk=(id,on,l,sub='')=>`<label class="xs-sw"><input type="checkbox" id="${id}" ${on?'checked':''}><span><b>${l}</b>${sub?`<small>${sub}</small>`:''}</span></label>`;
+    p.innerHTML=`<div class="xs-sh"><b>${T('Display settings','ตั้งค่าการแสดงผล')}</b><button class="xs-x" type="button" id="xs-set-x">${I.x}</button></div>
+     <div class="xs-sl">${T('Day / night','กลางวัน / กลางคืน')}</div>
+     <div class="xs-seg">${['auto','day','night'].map(v=>`<button type="button" data-day="${v}" class="${dm===v?'active':''}">${v==='auto'?I.history+T('Auto','อัตโนมัติ'):v==='day'?I.sun+T('Day','กลางวัน'):I.moon+T('Night','กลางคืน')}</button>`).join('')}</div>
+     <small class="xs-note">${T('Auto follows the real clock: night 18:00–06:00','อัตโนมัติเปลี่ยนตามเวลาจริง: กลางคืน 18:00–06:00')}</small>
+     <div class="xs-sl">${T('Labels','ป้ายชื่อ')}</div>
+     ${chk('xs-o-labels',S.labels,T('Always show device names','แสดงชื่ออุปกรณ์ตลอด'),T('Otherwise on hover / tap','ถ้าปิด ชื่อขึ้นเมื่อชี้หรือแตะ'))}
+     ${chk('xs-o-rooms',S.roomTags,T('Room names + temperature','ชื่อห้อง + อุณหภูมิ/ความชื้น'))}
+     <div class="xs-sl">${T('Icon groups','กลุ่มไอคอน')}</div>
+     ${chk('xs-o-g-light',S.groups.light,T('Lights','ไฟ'))}${chk('xs-o-g-device',S.groups.device,T('AC · TV · breakers','แอร์ · ทีวี · เบรกเกอร์'))}${chk('xs-o-g-sensor',S.groups.sensor,T('Sensors · CCTV','เซนเซอร์ · กล้อง'))}
+     <div class="xs-sl">${T('Layout','หน้าจอ')}</div>
+     ${chk('xs-o-quick',S.quickbar,T('Quick action bar','แถบปุ่มลัดด้านล่าง'))}
+     <div class="xs-sf"><small>${T('Saved in this browser','จำไว้ในเบราว์เซอร์นี้')}</small><button type="button" class="xs-link" id="xs-reset">${T('Reset','คืนค่าเริ่มต้น')}</button></div>`;
+    p.hidden=false;$('#xs-settings-btn')?.classList.add('active');
+    $('#xs-set-x').onclick=()=>this.close();
+    $$('[data-day]',p).forEach(b=>b.onclick=()=>{Day.set(b.dataset.day);this.open()});
+    const bind=(id,fn)=>{$('#'+id).onchange=e=>{fn(e.target.checked);save();applyPinClasses();renderQuickbar()}};
+    bind('xs-o-labels',v=>S.labels=v);bind('xs-o-rooms',v=>S.roomTags=v);bind('xs-o-quick',v=>S.quickbar=v);
+    ['light','device','sensor'].forEach(g=>bind('xs-o-g-'+g,v=>S.groups[g]=v));
+    $('#xs-reset').onclick=()=>{const w=S.welcomed;S=JSON.parse(JSON.stringify(DEF));S.welcomed=w;save();Day.set('day');try{setHeatmap(false)}catch(e){}applyPinClasses();renderQuickbar();this.open();toast(T('Display settings reset','คืนค่าการแสดงผลแล้ว'))};
+    // place under the button / weather chip
+    const anchor=$('#xs-settings-btn');const r=anchor.getBoundingClientRect();const w=280;
+    if(window.innerWidth<=860){p.style.left='8px';p.style.right='8px';p.style.top='auto';p.style.bottom='8px';p.style.width='auto'}
+    else{p.style.width=w+'px';p.style.left=Math.max(8,r.left-w-10)+'px';p.style.top=Math.max(70,Math.min(window.innerHeight-p.offsetHeight-12,r.top-120))+'px';p.style.right='auto';p.style.bottom='auto'}
+  }
+};
+
+/* ---------- 7: weather + clock + auto day/night ---------- */
+const Day={
+  set(mode){S.dayMode=mode==='auto'?'auto':'manual';if(mode==='auto')this.auto(true);else{S.night=mode==='night';try{setNight(S.night)}catch(e){}}save();renderWx()},
+  nightNow(){const h=new Date().getHours();return h>=18||h<6},
+  auto(force){if(S.dayMode!=='auto'||Replay.on)return;const n=this.nightNow();if(force||n!==isNight){try{setNight(n)}catch(e){}}}
+};
+function weatherNow(){const m=nowMin(),t=outdoorTemp(m),h=m/60;const night=h>=18||h<6;const cond=night?'moon':(h>=13&&h<17?'cloudsun':'sun');
+  return{t,icon:I[cond],label:night?T('Clear night','ฟ้าโปร่ง'):cond==='cloudsun'?T('Partly cloudy','มีเมฆบางส่วน'):T('Sunny','แดดจัด'),hum:Math.round(70-(t-27)*3)}}
+function renderWx(){const b=$('#xs-wx');if(!b)return;const w=weatherNow(),n=new Date();
+  const d=n.toLocaleDateString(TH()?'th-TH':'en-GB',{weekday:'short',day:'numeric',month:'short'});
+  b.innerHTML=`${w.icon}<span class="xs-wx-t">${w.t.toFixed(0)}°C</span><span class="xs-wx-c"><b>${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}</b><small>${d}</small></span>${S.dayMode==='auto'?`<em>${T('AUTO','อัตโนมัติ')}</em>`:''}`;
+  b.title=`${w.label} · ${w.t}°C · ${T('humidity','ความชื้น')} ${w.hum}% (demo)`}
+
+/* ---------- 3: energy panel ---------- */
+const Energy={tab:'today',
+  open(tab){this.tab=tab||this.tab;Modal.open('<div id="xs-energy"></div>','xs-energy-card');this.render()},
+  render(){
+    const box=$('#xs-energy');if(!box)return;
+    const today=dayAt(0),nm=nowMin(),e=dayEnergy(today,nm),ref=dayAt(-7),y=dayEnergy(ref,nm),yFull=dayEnergy(ref);const wd=ref.toLocaleDateString(TH()?'th-TH':'en-GB',{weekday:'long'});
+    const live=liveWatts(),diff=y.total?((e.total-y.total)/y.total*100):0;
+    const cat=[['acA3',T('AC · A3','แอร์ A3'),'#3aa0ff'],['acA4',T('AC · A4','แอร์ A4'),'#22c6dd'],['lights',T('Lights','ไฟส่องสว่าง'),'#f5c542'],['plugs',T('Outlets','ปลั๊ก'),'#8b9cff'],['tv',T('TV','ทีวี'),'#f08a5d'],['cctv','CCTV','#7fd18b']];
+    const tabs=`<div class="xs-tabs">${[['today',T('Today','วันนี้')],['week',T('7 days','7 วัน')]].map(([k,l])=>`<button type="button" data-t="${k}" class="${this.tab===k?'active':''}">${l}</button>`).join('')}</div>`;
+    let body='';
+    if(this.tab==='today'){
+      const max=Math.max(...e.hourly,...yFull.hourly,.01);const hNow=Math.floor(nm/60);
+      const bars=e.hourly.map((v,i)=>`<i class="${i>hNow?'future':''}${i===hNow?' now':''}" style="height:${(v/max*100).toFixed(1)}%" title="${String(i).padStart(2,'0')}:00 · ${v.toFixed(2)} kWh"></i>`).join('');
+      const line=yFull.hourly.map((v,i)=>`${(i+.5)/24*100},${(100-v/max*100).toFixed(1)}`).join(' ');
+      body=`<div class="xs-kpis">
+        <div class="xs-kpi big"><small>${T('Used today (so far)','ใช้ไปวันนี้ (ถึงตอนนี้)')}</small><b>${e.total.toFixed(1)}<em>kWh</em></b><span class="${diff>0?'up':'down'}">${diff>0?'▲':'▼'} ${Math.abs(diff).toFixed(0)}% ${T(`vs last ${wd}, same time`,`เทียบ${wd}ที่แล้ว เวลาเดียวกัน`)}</span></div>
+        <div class="xs-kpi"><small>${T('Cost today','ค่าไฟวันนี้')}</small><b>฿${fmt(e.total*RATE)}</b><span>${T(`at ฿${RATE}/kWh`,`หน่วยละ ฿${RATE}`)}</span></div>
+        <div class="xs-kpi"><small>${T('Using now','ใช้อยู่ตอนนี้')}</small><b>${fmt(live.total/1000,2)}<em>kW</em></b><span>${T('live (demo)','สด (จำลอง)')}</span></div>
+        <div class="xs-kpi"><small>${T(`Last ${wd} total`,`ทั้ง${wd}ที่แล้ว`)}</small><b>${yFull.total.toFixed(1)}<em>kWh</em></b><span>฿${fmt(yFull.total*RATE)}</span></div></div>
+       <div class="xs-chart-h"><b>${T('By hour','รายชั่วโมง')}</b><span><i class="sw today"></i>${T('today','วันนี้')} <i class="sw yest"></i>${T(`last ${wd}`,`${wd}ที่แล้ว`)}</span></div>
+       <div class="xs-chart"><div class="xs-bars">${bars}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${line}"/></svg></div>
+       <div class="xs-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+       <div class="xs-split"><div><div class="xs-chart-h"><b>${T('By system','แยกตามระบบ')}</b></div>${cat.map(([k,l,c])=>{const v=e[k],p=e.total?v/e.total*100:0;return`<div class="xs-row"><span><i style="background:${c}"></i>${l}</span><div class="xs-bar"><i style="width:${p.toFixed(1)}%;background:${c}"></i></div><b>${v.toFixed(1)} kWh</b><em>${p.toFixed(0)}%</em></div>`}).join('')}</div>
+       <div><div class="xs-chart-h"><b>${T('By room','แยกตามห้อง')}</b></div>${[['A3',T('Room A3','ห้อง A3')],['A4',T('Room A4 + transition','ห้อง A4 + ทางเชื่อม')]].map(([k,l])=>{const v=e[k],p=e.total?v/e.total*100:0;return`<div class="xs-room-e"><span>${l}</span><b>${v.toFixed(1)} kWh</b><small>฿${fmt(v*RATE)} · ${p.toFixed(0)}%</small><div class="xs-bar"><i style="width:${p.toFixed(1)}%"></i></div></div>`}).join('')}
+       <p class="xs-tip">${tipFor(e)}</p></div></div>`;
+    }else{
+      const days=[...Array(7)].map((_,i)=>{const d=dayAt(i-6);const en=i===6?e:dayEnergy(d);return{d,en}});const max=Math.max(...days.map(x=>x.en.total),.01);const sum=days.reduce((a,x)=>a+x.en.total,0);
+      body=`<div class="xs-kpis three"><div class="xs-kpi big"><small>${T('Last 7 days','7 วันล่าสุด')}</small><b>${sum.toFixed(1)}<em>kWh</em></b><span>฿${fmt(sum*RATE)}</span></div><div class="xs-kpi"><small>${T('Daily average','เฉลี่ยต่อวัน')}</small><b>${(sum/7).toFixed(1)}<em>kWh</em></b><span>฿${fmt(sum/7*RATE)}</span></div><div class="xs-kpi"><small>${T('Month estimate','ประมาณทั้งเดือน')}</small><b>฿${fmt(sum/7*30*RATE)}</b><span>${T('30 days at this pace','30 วันถ้าใช้แบบนี้')}</span></div></div>
+       <div class="xs-week">${days.map(({d,en},i)=>`<div class="${isWeekend(d)?'we':''}${i===6?' today':''}"><b>${en.total.toFixed(1)}</b><i style="height:${(en.total/max*100).toFixed(1)}%"></i><span>${d.toLocaleDateString(TH()?'th-TH':'en-GB',{weekday:'short'})}<small>${d.getDate()}</small></span></div>`).join('')}</div>
+       <p class="xs-tip">${T('Weekends use almost nothing: only CCTV and outlet standby. Today counts up to now.','วันเสาร์-อาทิตย์แทบไม่ใช้ไฟ เหลือแค่กล้องและปลั๊ก standby · วันนี้นับถึงตอนนี้')}</p>`;
+    }
+    box.innerHTML=`<div class="xs-mh"><div><small>${T('Energy & cost','พลังงานและค่าไฟ')} · <span class="xs-demo">${T('demo data','ข้อมูลจำลอง')}</span></small><h3>${T('Room A3 / A4','ห้อง A3 / A4')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>${tabs}${body}`;
+    $$('[data-close]',box).forEach(b=>b.onclick=()=>Modal.close());
+    $$('[data-t]',box).forEach(b=>b.onclick=()=>{this.tab=b.dataset.t;this.render()});
+  }
+};
+function tipFor(e){const ac=e.acA3+e.acA4,p=e.total?ac/e.total*100:0;return T(`AC is ${p.toFixed(0)}% of today's use. Raising both setpoints by 1°C saves roughly 6–8% of AC energy.`,`แอร์คิดเป็น ${p.toFixed(0)}% ของไฟวันนี้ ตั้งแอร์สูงขึ้น 1°C ประหยัดไฟแอร์ได้ราว 6–8%`)}
+
+/* ---------- 1: replay the day ---------- */
+const Replay={on:false,day:0,min:0,playing:false,timer:0,snap:null,nightBefore:false,scrubbing:false,
+  toggle(){this.on?this.exit():this.enter()},
+  blocked(){toast(T('Replay is on · press "Back to now" to control devices','กำลังย้อนดู · กด "กลับมาตอนนี้" ก่อนสั่งงาน'))},
+  enter(){
+    if(Room.cur)Room.exit();
+    this.snap=JSON.parse(JSON.stringify({devices:state.devices,dim:state.dim,ac:state.ac,mains:state.mains,breakers:state.breakers}));
+    this.nightBefore=typeof isNight!=='undefined'&&isNight;this.on=true;this.day=0;this.min=Math.max(0,nowMin()-60);
+    $('#xs-replay').hidden=false;$('#xs-replay-btn')?.classList.add('active');stage.classList.add('xs-replaying');applyPinClasses();this.render();this.apply();
+  },
+  exit(){
+    if(!this.on)return;this.pause();this.on=false;const s=this.snap;
+    if(s){Object.assign(state.devices,s.devices);Object.assign(state.dim,s.dim);state.ac.acA3=s.ac.acA3;state.ac.acA4=s.ac.acA4;Object.assign(state.mains,s.mains);Object.assign(state.breakers,s.breakers)}
+    try{setNight(this.nightBefore)}catch(e){}Day.auto();
+    $('#xs-replay').hidden=true;$('#xs-replay-btn')?.classList.remove('active');stage.classList.remove('xs-replaying');applyPinClasses();refresh();toast(T('Back to now','กลับมาตอนนี้แล้ว'));
+  },
+  maxMin(){return this.day===0?nowMin():1439},
+  apply(){
+    const d=dayAt(this.day),sim=simAt(d,this.min);
+    Object.assign(state.devices,sim.dev);Object.assign(state.dim,sim.dim);state.mains.A3=state.mains.A4=true;Object.keys(state.breakers).forEach(k=>state.breakers[k]=true);
+    state.ac.acA3.room=sim.temp.acA3;state.ac.acA4.room=sim.temp.acA4;
+    const h=this.min/60;try{setNight(h>=18||h<6)}catch(e){}
+    refresh();this.renderNow(sim);
+  },
+  play(){if(this.playing)return this.pause();this.playing=true;if(this.min>=this.maxMin()-5)this.min=0;this.renderBtn();
+    this.timer=setInterval(()=>{this.min=Math.min(this.maxMin(),this.min+10);this.apply();this.renderHead();if(this.min>=this.maxMin())this.pause()},220)},
+  pause(){this.playing=false;clearInterval(this.timer);this.renderBtn()},
+  events(d){
+    const s=schedule(d),ev=[];if(s.weekend)return[{m:0,t:T('Weekend · building closed, CCTV recording','วันหยุด · ปิดอาคาร กล้องบันทึกตลอด'),c:'cctv'}];
+    const add=(m,en,th,c)=>ev.push({m,t:T(en,th),c});
+    add(s.lightA3[0],'Light A3 on','เปิดไฟ A3','light');add(s.lightMiddle[0],'Transition light on','เปิดไฟทางเชื่อม','light');add(s.lightA4[0],'Light A4 on','เปิดไฟ A4','light');
+    add(s.acA3[0],'AC A3 on · cool 24°C','เปิดแอร์ A3 · 24°C','ac');add(s.acA4[0],'AC A4 on · cool 24°C','เปิดแอร์ A4 · 24°C','ac');
+    s.tv.forEach(r=>{add(r[0],'TV on','เปิดทีวี','tv');add(r[1],'TV off','ปิดทีวี','tv')});
+    add(s.acA4[1],'AC A4 off','ปิดแอร์ A4','ac');add(s.acA3[1],'AC A3 off','ปิดแอร์ A3','ac');
+    add(s.lightA4[1],'Light A4 off','ปิดไฟ A4','light');add(s.lightA3[1],'Light A3 off','ปิดไฟ A3','light');add(s.lightMiddle[1],'Transition light off · building empty','ปิดไฟทางเชื่อม · ไม่มีคนแล้ว','light');
+    return ev.sort((a,b)=>a.m-b.m);
+  },
+  hhmm(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')},
+  render(){
+    const p=$('#xs-replay'),d=dayAt(this.day),s=schedule(d),ev=this.events(d),cap=this.maxMin();
+    const lane=(k,cls,label)=>{const rs=s.weekend?[]:(k==='tv'?s.tv:[s[k]]);return`<div class="xs-lane"><span>${label}</span><div>${rs.map(r=>`<i class="${cls}" style="left:${r[0]/14.4}%;width:${(r[1]-r[0])/14.4}%"></i>`).join('')}</div></div>`};
+    const dl=d.toLocaleDateString(TH()?'th-TH':'en-GB',{weekday:'long',day:'numeric',month:'short'});
+    p.innerHTML=`<div class="xs-rp-head">
+      <button type="button" class="xs-ib" data-day="-1" aria-label="Previous day">${I.left}</button>
+      <div class="xs-rp-day"><b>${this.day===0?T('Today','วันนี้'):this.day===-1?T('Yesterday','เมื่อวาน'):dl}</b><small>${dl}</small></div>
+      <button type="button" class="xs-ib" data-day="1" aria-label="Next day" ${this.day>=0?'disabled':''}>${I.right}</button>
+      <button type="button" class="xs-play" id="xs-rp-play" aria-label="Play">${I.play}</button>
+      <div class="xs-rp-now"><b id="xs-rp-time"></b><span id="xs-rp-sum"></span></div>
+      <button type="button" class="xs-btn danger" id="xs-rp-exit">${I.x}${T('Back to now','กลับมาตอนนี้')}</button></div>
+     <div class="xs-rp-track">
+      ${lane('lightA3','l',T('Light A3','ไฟ A3'))}${lane('lightA4','l',T('Light A4','ไฟ A4'))}${lane('acA3','a',T('AC A3','แอร์ A3'))}${lane('acA4','a',T('AC A4','แอร์ A4'))}${lane('tv','t',T('TV','ทีวี'))}
+      <div class="xs-rp-ev">${ev.map(x=>`<i class="${x.c}" style="left:${x.m/14.4}%" title="${this.hhmm(x.m)} · ${esc(x.t)}"></i>`).join('')}</div>
+      <div class="xs-rp-area">${this.day===0?`<div class="xs-rp-future" style="left:${cap/14.4}%"></div>`:''}<div class="xs-rp-cursor" id="xs-rp-cursor"></div><input type="range" min="0" max="1439" step="5" id="xs-rp-range" aria-label="Time of day"></div>
+     </div>
+     <div class="xs-rp-axis">${[0,3,6,9,12,15,18,21,24].map(h=>`<span style="left:${h/24*100}%">${String(h).padStart(2,'0')}</span>`).join('')}</div>
+     <details class="xs-rp-log"><summary>${T('Building log','บันทึกประจำวัน')} · ${ev.length} ${T('events','เหตุการณ์')}</summary><ul>${ev.map(x=>`<li data-m="${x.m}" class="${x.m>cap?'future':''}"><b>${this.hhmm(Math.max(0,x.m))}</b>${esc(x.t)}</li>`).join('')}</ul></details>`;
+    $$('[data-day]',p).forEach(b=>b.onclick=()=>{this.day=Math.min(0,Math.max(-6,this.day+ +b.dataset.day));this.min=Math.min(this.min,this.maxMin());this.render();this.apply()});
+    $('#xs-rp-play').onclick=()=>this.play();$('#xs-rp-exit').onclick=()=>this.exit();
+    const rg=$('#xs-rp-range');rg.value=this.min;
+    rg.oninput=()=>{this.pause();this.scrubbing=true;this.min=Math.min(+rg.value,cap);this.apply();this.renderHead()};rg.onchange=()=>{this.scrubbing=false;rg.value=this.min};
+    $$('.xs-rp-log li',p).forEach(li=>li.onclick=()=>{const m=+li.dataset.m;if(m>cap)return;this.pause();this.min=Math.max(0,m);this.apply();this.renderHead()});
+    this.renderHead();this.renderBtn();
+  },
+  renderHead(){const c=$('#xs-rp-cursor'),t=$('#xs-rp-time'),r=$('#xs-rp-range');if(!c)return;c.style.left=(this.min/14.4)+'%';t.textContent=this.hhmm(this.min);if(r&&!this.scrubbing)r.value=this.min},
+  renderNow(sim){const s=$('#xs-rp-sum');if(!s)return;const l=LIGHTS.filter(k=>sim.dev[k]).length,a=ACS.filter(k=>sim.dev[k]).length;s.textContent=T(`${l} lights · ${a} AC · ${(sim.w.total/1000).toFixed(2)} kW · A3 ${sim.temp.acA3}° · A4 ${sim.temp.acA4}°`,`ไฟ ${l} · แอร์ ${a} · ${(sim.w.total/1000).toFixed(2)} kW · A3 ${sim.temp.acA3}° · A4 ${sim.temp.acA4}°`)},
+  renderBtn(){const b=$('#xs-rp-play');if(b)b.innerHTML=this.playing?I.pause:I.play}
+};
+
+/* ---------- 8: ask the building ---------- */
+const Ask={
+  isQuestion(q){return /[?？]|กี่|ไหน|อะไร|เท่าไ|ไหม|มั้ย|หรือยัง|ยังไง|อย่างไร|^(how|which|what|is|are|any|show|where|why|when)\b/i.test(q.trim())},
+  answer(q){
+    const s=q.toLowerCase(),L=[];const was=currentLang;if(/[\u0E00-\u0E7F]/.test(q))currentLang='TH';else if(/[a-z]/i.test(q))currentLang='EN';try{
+    const on=k=>active(k),lab=k=>keyLabel[k]||k;
+    const lightsOn=LIGHTS.filter(on),acOn=ACS.filter(on),w=liveWatts(),e=dayEnergy(dayAt(0),nowMin());
+    const has=(...a)=>a.some(x=>s.includes(x));
+    if(has('ไฟฟ้า','พลังงาน','วัตต์','กิน','power','watt','kw','energy'))L.push(T(`Using <b>${fmt(w.total)} W</b> now · <b>${e.total.toFixed(1)} kWh</b> today so far (≈ ฿${fmt(e.total*RATE)}).`,`ตอนนี้ใช้ไฟ <b>${fmt(w.total)} W</b> · วันนี้ใช้ไปแล้ว <b>${e.total.toFixed(1)} หน่วย</b> (≈ ฿${fmt(e.total*RATE)})`));
+    else if(has('ค่าไฟ','บาท','cost','bill','price','เงิน'))L.push(T(`About <b>฿${fmt(e.total*RATE)}</b> today so far (${e.total.toFixed(1)} kWh at ฿${RATE}).`,`ค่าไฟวันนี้ถึงตอนนี้ประมาณ <b>฿${fmt(e.total*RATE)}</b> (${e.total.toFixed(1)} หน่วย × ฿${RATE})`));
+    else if(has('แอร์','ac','air','cool','เย็น'))L.push(acOn.length?T(`<b>${acOn.length} AC on</b>: `,`<b>แอร์เปิดอยู่ ${acOn.length} เครื่อง</b>: `)+acOn.map(k=>`${lab(k)} · ${state.ac[k].mode} ${state.ac[k].set}°C (${T('room','ห้อง')} ${(+state.ac[k].room).toFixed(1)}°C)`).join(' · '):T('No AC is on.','ไม่มีแอร์เปิดอยู่'));
+    else if(has('ร้อน','อุณหภูมิ','กี่องศา','temp','hot','warm','ชื้น','humid'))L.push(['A3','TRANSITION','A4'].map(r=>{const v=roomReading(r);return`${roomName(r)} <b>${v.t.toFixed(1)}°C</b> · ${v.hum}%`}).join('<br>'));
+    else if(has('ไฟ','light','lamp','สว่าง'))L.push(lightsOn.length?T(`<b>${lightsOn.length} of 3 lights on</b>: `,`<b>ไฟเปิดอยู่ ${lightsOn.length} จาก 3 ดวง</b>: `)+lightsOn.map(k=>`${lab(k)} ${state.dim[k]}%`).join(' · '):T('All lights are off.','ไฟปิดหมดแล้ว'));
+    else if(has('เบรกเกอร์','breaker','ตัด','trip','main'))L.push((()=>{const off=Object.keys(state.breakers).filter(k=>!state.breakers[k]),mo=Object.keys(state.mains).filter(k=>!state.mains[k]);return off.length||mo.length?T('Off: ','ปิดอยู่: ')+[...mo.map(r=>'MAIN '+r),...off].join(', '):T('All breakers and mains are on.','เบรกเกอร์และเมนเปิดครบทุกตัว')})());
+    else if(has('ปัญหา','แจ้งเตือน','offline','ออฟไลน์','alert','error','เสีย'))L.push((()=>{const n=$('#notif-badge')?.textContent||'0';return T(`<b>${n}</b> devices need attention · open the bell for the list.`,`มีอุปกรณ์ต้องดู <b>${n}</b> ชิ้น · กดกระดิ่งเพื่อดูรายการ`)})());
+    else if(has('ทีวี','tv'))L.push(T(`TV is <b>${on('tv')?'on':'off'}</b>.`,`ทีวี<b>${on('tv')?'เปิด':'ปิด'}</b>อยู่`));
+    else if(has('กล้อง','cctv','camera'))L.push(T(`CCTV A3 is <b>${on('cctv')?'recording':'off'}</b>.`,`กล้อง CCTV A3 <b>${on('cctv')?'กำลังบันทึก':'ปิดอยู่'}</b>`));
+    else if(has('นาฬิกา','clock'))L.push(T(`Clock is <b>${on('plugA4NW')?'on':'dark'}</b> (NW outlet).`,`นาฬิกา<b>${on('plugA4NW')?'ติดอยู่':'ดับ'}</b> (ปลั๊ก NW)`));
+    else if(has('เปิด','on','อะไร','what','ค้าง','leave','ออก'))L.push((()=>{const l=onList();return T(`<b>${l.length} things on</b>: `,`<b>เปิดอยู่ ${l.length} อย่าง</b>: `)+l.map(lab).join(', ')})());
+    return L.length?L.join('<br>'):null;
+    }finally{currentLang=was}
+  },
+  show(q){const box=$('#xs-ask');if(!box)return;const a=q?this.answer(q):null;
+    const sug=[T('Which AC is on?','แอร์ห้องไหนเปิดอยู่'),T('How many lights are on?','ไฟเปิดอยู่กี่ดวง'),T('How much power now?','ตอนนี้ใช้ไฟเท่าไร'),T('Electricity cost today?','ค่าไฟวันนี้เท่าไร'),T('Which room is hottest?','ห้องไหนร้อนสุด'),T('What is still on?','มีอะไรเปิดค้างอยู่ไหม')];
+    box.innerHTML=`${q?`<div class="xs-ask-q">${I.search}<span>${esc(q)}</span></div><div class="xs-ask-a">${a||T("I can answer about lights, AC, temperature, power, cost, breakers, alerts, TV, CCTV and the clock.","ตอบได้เรื่อง ไฟ แอร์ อุณหภูมิ ไฟฟ้า ค่าไฟ เบรกเกอร์ แจ้งเตือน ทีวี กล้อง และนาฬิกา")}</div>`:`<div class="xs-ask-a xs-muted">${T('Ask the building (demo data)','ถามอาคาร (ตอบจากข้อมูลจำลอง)')}</div>`}<div class="xs-ask-s">${sug.map(x=>`<button type="button">${esc(x)}</button>`).join('')}</div>`;
+    box.hidden=false;$$('.xs-ask-s button',box).forEach(b=>b.onmousedown=ev=>{ev.preventDefault();const i=$('#device-search');i.value=b.textContent;this.show(b.textContent)})},
+  hide(){const b=$('#xs-ask');if(b)b.hidden=true},
+  init(){const i=$('#device-search');if(!i)return;
+    i.addEventListener('keydown',e=>{if(e.key==='Enter'){const q=i.value.trim();if(this.isQuestion(q)){e.preventDefault();this.show(q)}}else if(e.key==='Escape'){this.hide();i.blur()}});
+    i.addEventListener('focus',()=>{if(!i.value.trim())this.show('')});
+    i.addEventListener('input',()=>{const q=i.value.trim();if(!q)this.show('');else if(!this.isQuestion(q))this.hide()});
+    i.addEventListener('blur',()=>setTimeout(()=>this.hide(),150));
+    const ph=()=>{i.placeholder=T('Search devices, or ask: "Which AC is on?"','ค้นหาอุปกรณ์ หรือถาม: "แอร์ห้องไหนเปิดอยู่"')};ph();Ask.ph=ph}
+};
+
+/* ---------- 6: welcome / help ---------- */
+const Welcome={isOpen:false,
+  tries(){return[
+    ['clock',I.power,T('Unplug the clock','ปิดปลั๊ก NW · นาฬิกาดับ'),()=>{Modal.close();setCamera('iso');setTimeout(()=>{cameraTween={t0:performance.now(),duration:900,startPos:camera.position.clone(),endPos:new THREE.Vector3(.75,.8,-2.62),startTarget:controls.target.clone(),endTarget:new THREE.Vector3(.05,.55,-3.05)};setTimeout(()=>{if(state.devices.plugA4NW)toggleDevice('plugA4NW');setTimeout(()=>{if(!state.devices.plugA4NW)toggleDevice('plugA4NW')},2600)},1100)},60)}],
+    ['ac',I.snow,T('Turn off AC A3','ปิดแอร์ห้อง A3'),()=>{Modal.close();selectEquipmentPin('acA3');setTimeout(()=>{if(state.devices.acA3)toggleDevice('acA3')},900)}],
+    ['cctv',I.cam,T('Look through CCTV','ดูมุมกล้อง CCTV'),()=>{Modal.close();focusView('iso')}],
+    ['room',I.full,T('Zoom into Room A4','ซูมเข้าห้อง A4'),()=>{Modal.close();Room.enter('A4')}],
+    ['heat',I.therm,T('Temperature heatmap','ดู heatmap อุณหภูมิ'),()=>{Modal.close();if(!heatOn)setHeatmap(true)}],
+    ['replay',I.history,T('Replay today','ย้อนดูทั้งวัน'),()=>{Modal.close();if(!Replay.on)Replay.enter();setTimeout(()=>Replay.play(),400)}],
+    ['energy',I.bolt,T('Energy & cost','ดูพลังงานและค่าไฟ'),()=>{Energy.open('today')}],
+    ['night',I.moon,T('Night mode','โหมดกลางคืน'),()=>{Modal.close();Day.set('night')}],
+    ['ask',I.search,T('Ask the building','ถามอาคาร'),()=>{Modal.close();const i=$('#device-search');i.focus();i.value=T('Which AC is on?','แอร์ห้องไหนเปิดอยู่');Ask.show(i.value)}],
+    ['leave',I.door,T('Leaving check','ตรวจก่อนออกจากห้อง'),()=>Leave.open()]]},
+  open(){
+    this.isOpen=true;const tr=this.tries();
+    const ctl=[[T('Rotate','หมุน'),T('Drag','ลาก'),T('One finger','ลากนิ้วเดียว'),'Q E'],[T('Pan','เลื่อน'),T('Right-drag / Shift-drag','คลิกขวาลาก / Shift+ลาก'),T('Two fingers','ลากสองนิ้ว'),'W A S D / ↑↓←→'],[T('Zoom','ซูม'),T('Scroll','หมุนลูกกลิ้ง'),T('Pinch','ถ่าง-บีบ'),'+ −'],[T('Tilt','เงย-ก้ม'),'',T(''),'R F'],[T('Enter a room','เข้าห้อง'),T('Double-click the floor','ดับเบิลคลิกที่พื้น'),T('Double-tap the floor','แตะสองครั้งที่พื้น'),'[ ]  Esc'],[T('Search / ask','ค้นหา / ถาม'),'','','/']];
+    Modal.open(`<div class="xs-w-hero"><div class="xs-w-mark">IV</div><div><h2>Village Twin</h2><p>${T('Innovative Village · Room A3 / A4 digital twin','Innovative Village · ดิจิทัลทวินห้อง A3 / A4')}</p></div><button class="xs-x" data-close>${I.x}</button></div>
+     <p class="xs-w-lead">${T('A 3D model of the real rooms, built from photos and a video tour. Click any device to control it where it sits.','โมเดล 3 มิติของห้องจริง สร้างจากรูปถ่ายและวิดีโอ คลิกอุปกรณ์ในโมเดลเพื่อสั่งงานตรงจุดที่มันอยู่')}</p>
+     <div class="xs-w-note">${T('Everything here is demo data, not connected to the real building. Press anything — nothing can break.','ทุกค่าในหน้านี้เป็นข้อมูลจำลอง ไม่ได้ต่อกับอาคารจริง กดได้ทุกอย่างไม่ต้องกลัวพัง')}</div>
+     <div class="xs-sl">${T('Try it','ลองกดดู')}</div>
+     <div class="xs-w-try">${tr.map(([k,ic,l])=>`<button type="button" data-try="${k}">${ic}<span>${l}</span></button>`).join('')}</div>
+     <div class="xs-sl">${T('Controls','วิธีควบคุม')}</div>
+     <table class="xs-w-ctl"><thead><tr><th></th><th>${T('Mouse','เมาส์')}</th><th>${T('Touch','มือถือ')}</th><th>${T('Keyboard','คีย์บอร์ด')}</th></tr></thead><tbody>${ctl.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td><kbd>${r[3]}</kbd></td></tr>`).join('')}</tbody></table>
+     <div class="xs-mf"><small class="xs-muted">${T('Open this again with the ? button at the top.','เปิดหน้านี้อีกครั้งได้ที่ปุ่ม ? ด้านบน')}</small><button class="xs-btn primary" data-close>${T('Start','เริ่มใช้งาน')}</button></div>`,'xs-welcome');
+    const map=Object.fromEntries(tr.map(x=>[x[0],x[3]]));
+    $$('[data-try]').forEach(b=>b.onclick=()=>{this.isOpen&&(S.welcomed=true,save());map[b.dataset.try]()});
+  }
+};
+
+/* ---------- wrap existing functions ---------- */
+function wrap(name,after){const f=window[name];if(typeof f!=='function')return;window[name]=function(){const r=f.apply(this,arguments);try{after.apply(this,arguments)}catch(e){console.warn('extras',name,e)}return r}}
+function hooks(){
+  wrap('renderControls',()=>{renderQuickbar();const k=$('#xs-sum-kwh');if(k)k.textContent=dayEnergy(dayAt(0),nowMin()).total.toFixed(1)+' kWh'});
+  wrap('renderEquipmentPins',applyPinClasses);
+  wrap('setHeatmap',on=>{S.heat=!!on;save()});
+  wrap('setNight',on=>{if(!Replay.on){S.night=!!on;save()}renderWx()});
+  wrap('applyLanguage',()=>{i18n();renderQuickbar();renderWx();renderRoomTags();Ask.ph&&Ask.ph();if(Replay.on)Replay.render()});
+  // the moon button: a manual choice switches auto off
+  const nb=$('#night-toggle');if(nb)nb.addEventListener('click',()=>{if(S.dayMode==='auto'){S.dayMode='manual';save();renderWx()}},true);
+}
+
+/* ---------- boot ---------- */
+function boot(){
+  if(!buildUI())return;
+  i18n();hooks();Keys.init();Ask.init();setupFloorPick();
+  applyPinClasses();renderQuickbar();renderWx();renderRoomTags();
+  setInterval(()=>{renderWx();Day.auto()},20000);
+  requestAnimationFrame(overlayLoop);
+  const ready=()=>{
+    if(S.dayMode==='auto')Day.auto(true);else if(S.night)try{setNight(true)}catch(e){}
+    if(S.heat)try{setHeatmap(true)}catch(e){}
+    renderQuickbar();applyPinClasses();
+    if(!S.welcomed&&!/[?&]nowelcome\b/.test(location.search))setTimeout(()=>Welcome.open(),350);
+  };
+  if(document.body.classList.contains('model-ready'))ready();
+  else{const mo=new MutationObserver(()=>{if(document.body.classList.contains('model-ready')){mo.disconnect();ready()}});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}
+  window.VillageExtras={S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt};
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();

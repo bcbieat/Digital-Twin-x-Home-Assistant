@@ -91,6 +91,7 @@
     .equipment-pin.selected i{color:#77edf3;filter:drop-shadow(0 0 5px rgba(119,237,243,.7))}
     .equipment-pin.selected{border-color:#77edf3}
 </style>
+  <link rel="stylesheet" href="room_3d_extras.css">
 </head>
 <body>
   <div class="app">
@@ -170,5 +171,6 @@ function renderControls(){renderMockStates();let watts=0;for(const k of ['acA3',
   (function(){if(!/[?&]perf=1/.test(location.search))return;const box=document.createElement('div');box.id='perf-hud';box.style.cssText='position:fixed;left:8px;top:8px;z-index:99999;background:rgba(6,14,22,.88);color:#cfe9ff;font:11px/1.45 ui-monospace,monospace;padding:8px 10px;border:1px solid #2b5470;border-radius:8px;white-space:pre;max-width:92vw;pointer-events:auto';document.body.appendChild(box);const btn=document.createElement('button');btn.textContent='Copy';btn.style.cssText='margin-top:6px;font:11px ui-monospace,monospace;padding:2px 8px';let frames=0,last=performance.now(),fps=0,worst=0,prev=performance.now(),text='';const gpu=(()=>{try{const gl=renderer.getContext();const e=gl.getExtension('WEBGL_debug_renderer_info');return e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):'n/a'}catch(e){return 'n/a'}})();function ms(v){return v==null?'…':Math.round(v-PERF.t0)+' ms'}function tick(){const now=performance.now();frames++;worst=Math.max(worst,now-prev);prev=now;if(now-last>=1000){fps=frames*1000/(now-last);frames=0;last=now;const i=renderer?renderer.info.render:{calls:0,triangles:0};const glb=performance.getEntriesByType('resource').find(e=>/visual_master_v\d+\.glb/.test(e.name));text=`FPS        ${fps.toFixed(1)}  (worst frame ${worst.toFixed(0)} ms)\nquality    ${QUALITY}  dpr ${devicePixelRatio} -> ${renderer?renderer.getPixelRatio():'-'}\ncanvas     ${renderer?renderer.domElement.width+'x'+renderer.domElement.height:'-'}\ndraw calls ${i.calls}  tris ${i.triangles}\nGLB        ${glb?Math.round(glb.transferSize/1024)+' KB, '+Math.round(glb.duration)+' ms':'…'}\nmodel in   ${ms(PERF.glbEnd)}\nready      ${ms(PERF.ready)}\nfirst frame ${ms(PERF.firstFrame)}\nGPU        ${gpu}\nUA         ${navigator.userAgent.slice(0,90)}`;box.textContent=text;box.appendChild(btn);worst=0}requestAnimationFrame(tick)}btn.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(text);btn.textContent='Copied'};requestAnimationFrame(tick)})();
   function setInspectorTab(t){document.querySelectorAll('.itabs button').forEach(b=>{const on=b.dataset.itab===t;b.classList.toggle('active',on);b.setAttribute('aria-selected',on)});document.querySelectorAll('.itab-pane').forEach(p=>p.hidden=p.dataset.pane!==t)}
 </script>
+  <script src="room_3d_extras.js"></script>
 </body>
 </html>
