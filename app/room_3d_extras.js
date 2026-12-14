@@ -260,7 +260,7 @@ const Keys={down:new Set(),
       if(k==='+'||k==='='){zoomScene(.85);return}
       if(k==='-'||k==='_'){zoomScene(1.18);return}
       if(Room.cur&&(k==='['||k===']')){Room.step(k===']'?1:-1);return}
-      if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','q','e','r','f'].includes(k)){if(!stage.matches(':hover')&&document.activeElement!==document.body&&!document.fullscreenElement)return;e.preventDefault();this.down.add(e.shiftKey&&k.startsWith('Arrow')?'S'+k:k)}
+      if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','q','e'].includes(k)){if(!stage.matches(':hover')&&document.activeElement!==document.body&&!document.fullscreenElement)return;e.preventDefault();this.down.add(e.shiftKey&&k.startsWith('Arrow')?'S'+k:k)}
     });
     document.addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;this.down.delete(k);this.down.delete('S'+k)});
     window.addEventListener('blur',()=>this.down.clear());
@@ -275,7 +275,7 @@ const Keys={down:new Set(),
     if(mv.lengthSq()){mv.normalize().multiplyScalar(sp);camera.position.add(mv);controls.target.add(mv)}
     let rot=0;if(d.has('q')||d.has('SArrowLeft'))rot+=.025;if(d.has('e')||d.has('SArrowRight'))rot-=.025;
     if(rot){off.applyAxisAngle(new THREE.Vector3(0,1,0),rot);camera.position.copy(controls.target).add(off)}
-    let tilt=0;if(d.has('r')||d.has('SArrowUp'))tilt-=.02;if(d.has('f')||d.has('SArrowDown'))tilt+=.02;
+    let tilt=0;if(d.has('SArrowUp'))tilt-=.02;if(d.has('SArrowDown'))tilt+=.02;
     if(tilt){const sph=new THREE.Spherical().setFromVector3(off);sph.phi=Math.max(.08,Math.min(controls.maxPolarAngle||1.5,sph.phi+tilt));off.setFromSpherical(sph);camera.position.copy(controls.target).add(off)}
     cameraTween=null;controls.update();
   }
@@ -526,7 +526,7 @@ const Welcome={isOpen:false,
     ['health',I.chip,T('System health','สถานะระบบ'),()=>Health.open()]]},
   open(){
     this.isOpen=true;const tr=this.tries();
-    const ctl=[[T('Rotate','หมุน'),T('Drag','ลาก'),T('One finger','ลากนิ้วเดียว'),'Q E'],[T('Pan','เลื่อน'),T('Right-drag / Shift-drag','คลิกขวาลาก / Shift+ลาก'),T('Two fingers','ลากสองนิ้ว'),'W A S D / ↑↓←→'],[T('Zoom','ซูม'),T('Scroll','หมุนลูกกลิ้ง'),T('Pinch','ถ่าง-บีบ'),'+ −'],[T('Tilt','เงย-ก้ม'),'',T(''),'R F'],[T('Enter a room','เข้าห้อง'),T('Double-click the floor','ดับเบิลคลิกที่พื้น'),T('Double-tap the floor','แตะสองครั้งที่พื้น'),'[ ]  Esc'],[T('Search / ask','ค้นหา / ถาม'),'','','/']];
+    const ctl=[[T('Rotate','หมุน'),T('Drag','ลาก'),T('One finger','ลากนิ้วเดียว'),'Q E'],[T('Pan','เลื่อน'),T('Right-drag / Shift-drag','คลิกขวาลาก / Shift+ลาก'),T('Two fingers','ลากสองนิ้ว'),'W A S D / ↑↓←→'],[T('Zoom','ซูม'),T('Scroll','หมุนลูกกลิ้ง'),T('Pinch','ถ่าง-บีบ'),'+ −'],[T('Tilt','เงย-ก้ม'),'',T(''),'Shift + ↑ ↓'],[T('Enter a room','เข้าห้อง'),T('Double-click the floor','ดับเบิลคลิกที่พื้น'),T('Double-tap the floor','แตะสองครั้งที่พื้น'),'[ ]  Esc'],[T('Search / ask','ค้นหา / ถาม'),'','','/']];
     Modal.open(`<div class="xs-w-hero"><div class="xs-w-mark">IV</div><div><h2>Village Twin</h2><p>${T('Innovative Village · Room A3 / A4 digital twin','Innovative Village · ดิจิทัลทวินห้อง A3 / A4')}</p></div><button class="xs-x" data-close>${I.x}</button></div>
      <p class="xs-w-lead">${T('A 3D model of the real rooms, built from photos and a video tour. Click any device to control it where it sits.','โมเดล 3 มิติของห้องจริง สร้างจากรูปถ่ายและวิดีโอ คลิกอุปกรณ์ในโมเดลเพื่อสั่งงานตรงจุดที่มันอยู่')}</p>
      <div class="xs-w-note">${T('Everything here is demo data, not connected to the real building. Press anything — nothing can break.','ทุกค่าในหน้านี้เป็นข้อมูลจำลอง ไม่ได้ต่อกับอาคารจริง กดได้ทุกอย่างไม่ต้องกลัวพัง')}</div>

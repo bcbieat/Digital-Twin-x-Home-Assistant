@@ -28,7 +28,7 @@ To switch everything off, remove the two lines that load these files from `room_
 | 9 | **Room zoom** | Double-click (double-tap) the floor, a room tag, or a count bubble | ‹ › moves to the next room (A4 → Transition → A3), and ✕ or Esc goes back to the whole building. The Spaces menu still does not zoom, as asked on 9 Dec. |
 | 10 | **Display settings** | Toolbar sliders button | Settings: Day/night mode, Always show device names, Room tags, Icon groups (lights, devices, sensors) and Quick action bar, plus Reset. |
 | 11 | **Remembered** | localStorage `iv-extras` | Filter, display settings, night/auto, heatmap and the "welcome seen" flag. |
-| 12 | **Full screen + keyboard** | Toolbar ⛶ | **Move:** W A S D or arrows to pan, Q E or Shift+←→ to rotate, R F or Shift+↑↓ to tilt, + − to zoom. **Other keys:** [ ] for the next room, / to search, Esc to close or leave. The keys work while the mouse is over the model, the page has focus, or it is full screen. |
+| 12 | **Full screen + keyboard** | Toolbar ⛶ | **Move:** W A S D or arrows to pan, Q E or Shift+←→ to rotate, Shift+↑↓ to tilt, + − to zoom. **Other keys:** [ ] for the next room, / to search, Esc to close or leave. The keys work while the mouse is over the model, the page has focus, or it is full screen. |
 | 13 | **Count bubbles** | Top view | Pins that overlap on screen (24 px, or 30 px on phones) merge into a bubble showing the count. Clicking it zooms into that room. |
 
 ## Demo data model
