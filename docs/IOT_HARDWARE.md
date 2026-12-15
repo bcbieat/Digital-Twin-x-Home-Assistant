@@ -80,6 +80,16 @@ The backend team plans to add an **NVR** (network video recorder) for the camera
 - **Ask the backend team:** the NVR brand and model; whether it counts people; whether it outputs RTSP per channel; whether the existing EZVIZ camera can join it (RTSP/ONVIF on the camera); and the retention period and who may view recordings (PDPA).
 - **Dashboard:** no change is needed. The count plugs into the data source like any other reading. The System health panel could later show camera, recording and disk status.
 
+**Status (meeting, 15 Dec):** the team will first look for a suitable NVR, probably a **64-channel** one. The brand and model are not decided yet.
+A 64-channel NVR is far more than 2 cameras need, so it is likely meant as a shared NVR for the building or organization, with our 2 cameras as 2 of its channels. That raises 3 questions: where it is installed, whether the Pi in the room can reach it on the network (VLAN/firewall), and who owns access and retention.
+
+**Checklist for choosing the NVR (for people counting):**
+- [ ] RTSP stream per channel that the Pi/Frigate can read (sub-stream too, to save bandwidth)
+- [ ] ONVIF support for third-party cameras, so the existing EZVIZ camera can be added
+- [ ] H.264/H.265 recording, enough disk bays for the planned retention period
+- [ ] User accounts with view-only rights, so the counting service gets read access only
+- [ ] Optional: built-in people counting, only if it works with our cameras and the count can be read by other systems (API/event)
+
 ### Risks
 
 - **EZVIZ RTSP:** RTSP must be enabled in the EZVIZ app (Local Server Settings). Users report that firmware updates have switched RTSP off on EZVIZ cameras. Turn off auto-update, and choose camera 2 with clear RTSP/ONVIF support.
