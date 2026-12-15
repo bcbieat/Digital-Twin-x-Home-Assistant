@@ -44,3 +44,52 @@ Since 14 Dec the dashboard already behaves this way on demo data (meter cards, o
 - One Zigbee temperature/humidity sensor per room, so the room tags and heatmap use real readings.
 - A second IR remote for the other AC, since there are 2 ACs and 1 remote.
 - An occupancy/motion sensor per room, so "still on after hours" can become "still on with nobody in the room".
+
+## People counting (next backend work, noted 15 Dec 2026)
+
+**Goal:** count people in A3 / A4 and match the count with the co-working booking portal, where customers book the rooms. The device list above has **no people-counting sensor yet**. The backend team plans to use **2 cameras**, one of them the existing CCTV in A3.
+
+### Existing camera
+
+- An EZVIZ cube camera with a fixed lens (no pan/tilt), in the A3 NE corner at about (6.66, 3.3, 1.99 m), plugged into the A3 NE outlet. Photo: `assets/pictures/Camera(อยู่มุมห้อง A3 ทิศ NE).jpg`.
+- **Coverage, simulated with the 3D model:** sight lines from the camera to a 20 × 25 cm grid, with a 105° horizontal field of view assumed and walls and furniture from the model. People blocking each other are not modelled.
+
+| Head height | A3 | Transition | A4 |
+|---|---|---|---|
+| Seated, 1.1 m | 92 % | 88 % | 84 % |
+| Standing, 1.6 m | 92 % | 88 % | 54 % |
+
+The three areas are one open space, so one corner camera sees most of the building. The A4 end is 6–7 m away, and people sitting in line with the camera hide each other.
+
+### Recommended 2-camera setup
+
+1. **Camera 2 in the opposite corner (A4 SW).** Give each camera one counting zone so nobody is counted twice: camera 1 counts A3 + transition, camera 2 counts A4.
+2. **Frigate on the Raspberry Pi 5.** Its person detection per zone exposes a count sensor in Home Assistant.
+3. **Add a Raspberry Pi AI HAT (Hailo-8L, about US$70).** Frigate on the Pi 5 CPU alone gives only about 2–5 FPS. Frigate supports Hailo-8/8L through the Home Assistant add-on (HA 2025.5.3 or later).
+4. **RAM:** a guide for 2–4 cameras says 4 GB works but recommends 8 GB. If the Pi is not bought yet, choose 8 GB.
+
+### Risks
+
+- **EZVIZ RTSP:** RTSP must be enabled in the EZVIZ app (Local Server Settings). Users report that firmware updates have switched RTSP off on EZVIZ cameras. Turn off auto-update, and choose camera 2 with clear RTSP/ONVIF support.
+- **Privacy (PDPA):** outside customers use the rooms. Process video on the Pi only, send nothing to the cloud, record nothing unless needed, and put up a sign saying people are counted by camera.
+- **Flicker:** per-frame counts jump. Report a 30–60 s median or average to the portal, not the raw value.
+
+### Using the count with the booking portal
+
+- **Automatic check-in:** people present during a booking = the booking was used.
+- **No-show:** nobody 15 min after the start → release the room.
+- **Over capacity:** more people than booked → alert staff.
+- **Energy:** AC on 15 min before a booking, off when the booking ends and the room is empty (IR + AC clamp).
+- **Reports:** real use versus bookings, per day and month.
+
+### Camera-free alternatives (if cameras are not allowed)
+
+- **Door counter:** a VL53L1X time-of-flight sensor + ESP32 on each door frame, with ESPHome/Home Assistant (e.g. the Roode project). It is cheap, but sunlight on glass doors causes false counts, and the A3/A4 doors are south-facing glass.
+- **mmWave presence:** Aqara FP2 works best with up to 3 people. Aqara claims the FP400 counts up to 10 people, but that is not verified.
+
+### Questions for the backend team
+
+1. How many doors does each room have, including the transition?
+2. What is the maximum number of people per room?
+3. Does the portal have an API for bookings (room, time, number of people)?
+4. Which model will camera 2 be?
