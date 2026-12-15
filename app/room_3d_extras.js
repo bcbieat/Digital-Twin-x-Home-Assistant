@@ -66,7 +66,7 @@ function schedule(d){
     tv:[[hm(10,0)+sh,hm(12,0)+sh],[hm(13,30)+sh,hm(16,0)+sh]],
     occ:[hm(8,0)+sh,hm(18,0)+sh]};
 }
-function simAt(d,min){
+function demo_simAt(d,min){
   const s=schedule(d),dev={},dim={};
   const on=k=>!s.weekend&&inR(min,s[k][0],s[k][1]);
   ['lightA3','lightA4','lightMiddle','acA3','acA4'].forEach(k=>dev[k]=on(k));
@@ -99,7 +99,7 @@ function wattsOf(dev,dim,occ,acW){
 function acDuty(minSinceOn,phase=0){if(minSinceOn<15)return 1200;return ((minSinceOn+phase)%15)<11?1180:85}
 function outdoorTemp(min){const h=min/60;return +(27.5+5*Math.sin((h-8.5)/24*2*Math.PI)).toFixed(1)}
 /* integrate a day; upTo minutes (default whole day). step 5 min */
-function dayEnergy(d,upTo=1440){
+function demo_dayEnergy(d,upTo=1440){
   const r={total:0,acA3:0,acA4:0,lights:0,plugs:0,tv:0,cctv:0,A3:0,A4:0,otherA3:0,otherA4:0,acRun:{acA3:0,acA4:0},hourly:new Array(24).fill(0)};
   const f=1+(hashDay(d)-.5)*.12;
   for(let m=0;m<upTo;m+=5){const sm=simAt(d,m),w=sm.w,k=5/60/1000*f;['total','acA3','acA4','lights','plugs','tv','cctv','A3','A4','otherA3','otherA4'].forEach(x=>r[x]+=w[x]*k);ACS.forEach(a=>{if(sm.acW[a]>500)r.acRun[a]+=5/60});r.hourly[Math.floor(m/60)]+=w.total*k}
@@ -176,7 +176,7 @@ function applyPinClasses(){
 
 /* ---------- 4: room tags · 13: pin clusters · overlay loop ---------- */
 const roomCenter=r=>{const b=SPACE_BOUNDS[r];return new THREE.Vector3((b[0]+b[1])/2+(r==='A3'?.35:0),.05,-.55)};
-function roomReading(r){
+function demo_roomReading(r){
   const t3=state.ac.acA3.room,t4=state.ac.acA4.room;
   const t=r==='A3'?t3:r==='A4'?t4:+((t3+t4)/2+.4).toFixed(1);
   const hum=Math.round(r==='A3'?58+(28-t)*-1.5:r==='A4'?61+(28-t)*-1.5:63);
@@ -295,9 +295,10 @@ function renderQuickbar(){
 }
 function setDev(k,v){if(!(k in state.devices))return;if(v){const room=k.startsWith('acA3')||k==='lightA3'||k==='cctv'||k.startsWith('plugA3')?'A3':'A4';state.mains[room]=true;const br=k.startsWith('light')?(k==='lightA3'?'lightA3':'lightA4'):k.startsWith('ac')?k:(room==='A3'?'plugA3':'plugA4');if(br in state.breakers)state.breakers[br]=true;if(typeof pluggedInto!=='undefined'&&pluggedInto[k])state.devices[pluggedInto[k]]=true}state.devices[k]=v}
 const Quick={
-  alloff(){if(Replay.on)return Replay.blocked();[...LIGHTS,...ACS,'tv'].forEach(k=>state.devices[k]=false);refresh();toast(T('All off: 3 lights (Zigbee) + both AC and TV (IR). Outlets and CCTV have no smart control.','ปิดทั้งหมดแล้ว: ไฟ 3 จุด (Zigbee) + แอร์ 2 เครื่องและทีวี (IR) · ปลั๊กและกล้องไม่มีตัวสั่งงาน'))},
-  lights(){if(Replay.on)return Replay.blocked();const allOn=LIGHTS.every(active);LIGHTS.forEach(k=>{setDev(k,!allOn);if(!allOn)state.dim[k]=100});refresh();toast(allOn?T('All lights off','ปิดไฟทั้งหมดแล้ว'):T('All lights on · 100%','เปิดไฟทั้งหมด · 100%'))},
-  ac(){if(Replay.on)return Replay.blocked();const allOn=ACS.every(active);ACS.forEach(k=>{setDev(k,!allOn);if(!allOn){state.ac[k].mode='cool';state.ac[k].set=25}});refresh();toast(allOn?T('Both AC off','ปิดแอร์ทั้ง 2 ห้องแล้ว'):T('Both AC on · cool 25°C','เปิดแอร์ทั้ง 2 ห้อง · cool 25°C'))},
+  alloff(){return act('quick',()=>this._alloff())},lights(){return act('quick',()=>this._lights())},ac(){return act('quick',()=>this._ac())},
+  _alloff(){if(Replay.on)return Replay.blocked();[...LIGHTS,...ACS,'tv'].forEach(k=>state.devices[k]=false);refresh();toast(T('All off: 3 lights (Zigbee) + both AC and TV (IR). Outlets and CCTV have no smart control.','ปิดทั้งหมดแล้ว: ไฟ 3 จุด (Zigbee) + แอร์ 2 เครื่องและทีวี (IR) · ปลั๊กและกล้องไม่มีตัวสั่งงาน'))},
+  _lights(){if(Replay.on)return Replay.blocked();const allOn=LIGHTS.every(active);LIGHTS.forEach(k=>{setDev(k,!allOn);if(!allOn)state.dim[k]=100});refresh();toast(allOn?T('All lights off','ปิดไฟทั้งหมดแล้ว'):T('All lights on · 100%','เปิดไฟทั้งหมด · 100%'))},
+  _ac(){if(Replay.on)return Replay.blocked();const allOn=ACS.every(active);ACS.forEach(k=>{setDev(k,!allOn);if(!allOn){state.ac[k].mode='cool';state.ac[k].set=25}});refresh();toast(allOn?T('Both AC off','ปิดแอร์ทั้ง 2 ห้องแล้ว'):T('Both AC on · cool 25°C','เปิดแอร์ทั้ง 2 ห้อง · cool 25°C'))},
   leave(){Leave.open()}
 };
 const Leave={open(){
@@ -306,7 +307,7 @@ const Leave={open(){
   Modal.open(`<div class="xs-mh"><div><small>${T('Before you leave','ก่อนออกจากห้อง')}</small><h3>${items.length?T(`${items.length} things are still on`,`ยังเปิดอยู่ ${items.length} อย่าง`):T('All clear','เรียบร้อย ไม่มีอะไรเปิดค้าง')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
    ${items.length?`<p class="xs-muted">${T('Tick what to switch off. CCTV stays on.','เลือกสิ่งที่จะปิด กล้อง CCTV เปิดไว้ตลอด')}</p><div class="xs-checks">${items.map(row).join('')}</div>
    <div class="xs-mf"><button class="xs-btn" data-close>${T('Cancel','ยกเลิก')}</button><button class="xs-btn primary" id="xs-leave-go">${I.power}${T('Switch off selected','ปิดที่เลือก')}</button></div>`:`<p class="xs-muted">${T('Lights, AC, TV and outlets are off. CCTV is recording.','ไฟ แอร์ ทีวี และปลั๊กปิดหมดแล้ว กล้อง CCTV ยังบันทึกอยู่')}</p><div class="xs-mf"><button class="xs-btn primary" data-close>OK</button></div>`}`,'xs-leave');
-  const go=$('#xs-leave-go');if(go)go.addEventListener('click',()=>{if(Replay.on){Modal.close();return Replay.blocked()}let n=0;$$('#xs-modal input[data-k]').forEach(c=>{if(c.checked){state.devices[c.dataset.k]=false;n++}});refresh();Modal.close();toast(T(`Switched off ${n} · ready to leave`,`ปิดแล้ว ${n} อย่าง · ออกจากห้องได้เลย`))});
+  const go=$('#xs-leave-go');if(go)go.addEventListener('click',()=>{if(Replay.on){Modal.close();return Replay.blocked()}let n=0;act('leave',()=>{$$('#xs-modal input[data-k]').forEach(c=>{if(c.checked){state.devices[c.dataset.k]=false;n++}});refresh()});Modal.close();toast(T(`Switched off ${n} · ready to leave`,`ปิดแล้ว ${n} อย่าง · ออกจากห้องได้เลย`))});
 }};
 
 /* ---------- modal helper ---------- */
@@ -360,7 +361,7 @@ const Day={
   nightNow(){const h=new Date().getHours();return h>=18||h<6},
   auto(force){if(S.dayMode!=='auto'||Replay.on)return;const n=this.nightNow();if(force||n!==isNight){try{setNight(n)}catch(e){}}}
 };
-function weatherNow(){const m=nowMin(),t=outdoorTemp(m),h=m/60;const night=h>=18||h<6;const cond=night?'moon':(h>=13&&h<17?'cloudsun':'sun');
+function demo_weatherNow(){const m=nowMin(),t=outdoorTemp(m),h=m/60;const night=h>=18||h<6;const cond=night?'moon':(h>=13&&h<17?'cloudsun':'sun');
   return{t,icon:I[cond],label:night?T('Clear night','ฟ้าโปร่ง'):cond==='cloudsun'?T('Partly cloudy','มีเมฆบางส่วน'):T('Sunny','แดดจัด'),hum:Math.round(70-(t-27)*3)}}
 function renderWx(){const b=$('#xs-wx');if(!b)return;const w=weatherNow(),n=new Date();
   const d=n.toLocaleDateString(TH()?'th-TH':'en-GB',{weekday:'short',day:'numeric',month:'short'});
@@ -558,7 +559,7 @@ const Sim={acFail:{acA3:false,acA4:false},meterOff:{A3:false,A4:false},highLoad:
 const AC_CONFIRM_MS=6000;
 const acOnAt={},lastAct={};
 function trackAc(){ACS.forEach(k=>{const a=active(k);if(a&&!lastAct[k])acOnAt[k]=lastAct[k]===undefined?Date.now()-Math.max(20,nowMin()-540)*60000:Date.now();if(!a)delete acOnAt[k];lastAct[k]=a})}
-function acStatus(k){
+function demo_acStatus(k){
   if(!active(k))return{st:'off',w:0};
   const ms=Date.now()-(acOnAt[k]||Date.now());
   if(Sim.acFail[k])return ms<AC_CONFIRM_MS?{st:'wait',w:0}:{st:'fail',w:3};
@@ -566,7 +567,7 @@ function acStatus(k){
   const w=acDuty(ms/60000,k==='acA3'?0:6);return{st:w>500?'comp':'fan',w};
 }
 const occNow=()=>{const d=new Date(),m=nowMin();return !isWeekend(d)&&m>=480&&m<1080};
-function meter(room){
+function demo_meter(room){
   if(Sim.meterOff[room])return{offline:true};
   if(!state.mains[room])return{V:0,A:0,W:0,PF:0,acW:0,other:0,pct:0,outage:true};
   const dev={};powerDeviceKeys.forEach(k=>dev[k]=active(k));
@@ -645,7 +646,7 @@ function renderAlerts(){
   alertsNow=computeAlerts();
   const panel=$('#incident-strip');if(panel){let box=$('#xs-alerts');if(!box){box=el('<div id="xs-alerts" class="xs-alerts"></div>');panel.insertBefore(box,panel.firstChild)}
     box.innerHTML=`<div class="xs-al-h"><b>${T('From the meters (live)','จากมิเตอร์ (สด)')}</b><span>${alertsNow.length||T('all normal','ปกติทั้งหมด')}</span></div>`+alertsNow.map(a=>`<div class="xs-al ${a.lvl}"><i></i><div><b>${esc(a.t)}</b><small>${esc(a.d)}</small></div>${a.act?`<button type="button" data-act="${a.act}" data-k="${a.k||''}">${a.act==='retry'?T('Send again','สั่งอีกครั้ง'):T('Switch off','ปิดเลย')}</button>`:''}</div>`).join('');
-    $$('[data-act]',box).forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.act==='retry'){const k=b.dataset.k;acOnAt[k]=Date.now();toast(T('IR command sent again','ส่งคำสั่ง IR อีกครั้งแล้ว'))}else{[...LIGHTS,...ACS].forEach(k=>state.devices[k]=false);refresh();toast(T('Lights and AC switched off','ปิดไฟและแอร์แล้ว'))}renderAlerts()})}
+    $$('[data-act]',box).forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.act==='retry'){const k=b.dataset.k;acOnAt[k]=Date.now();emitCommand(k,true,'alert',{retry:true,setpoint:state.ac[k].set,mode:state.ac[k].mode});toast(T('IR command sent again','ส่งคำสั่ง IR อีกครั้งแล้ว'))}else{act('alert',()=>{[...LIGHTS,...ACS].forEach(k=>state.devices[k]=false);refresh()});toast(T('Lights and AC switched off','ปิดไฟและแอร์แล้ว'))}renderAlerts()})}
   const badge=$('#notif-badge');if(badge){if(badge.dataset.base===undefined)badge.dataset.base=parseInt(badge.textContent)||0;const n=(+badge.dataset.base)+alertsNow.length;badge.textContent=n||'';badge.style.display=n?'':'none'}
   alertsNow.forEach(a=>{if(!alertSeen.has(a.id)){alertSeen.add(a.id);if(a.lvl==='bad'||a.id==='after')toast(`⚠ ${a.t}`)}});
   alertSeen.forEach(id=>{if(!alertsNow.some(a=>a.id===id))alertSeen.delete(id)});
@@ -668,7 +669,7 @@ function meterTick(){if(typeof camera==='undefined')return;try{renderSysChip()}c
 /* ====================== GROUP 3: system health · schedules ====================== */
 /* --- system health (Raspberry Pi 5 + SONOFF Dongle-E + Zigbee devices) — demo readings --- */
 const BOOT=(()=>{const d=new Date();d.setDate(d.getDate()-6);d.setHours(2,10,0,0);return d})();
-function zigbeeDevices(){
+function demo_zigbeeDevices(){
   const ago=s=>s<60?T(`${s}s ago`,`${s} วินาทีที่แล้ว`):T(`${Math.round(s/60)} min ago`,`${Math.round(s/60)} นาทีที่แล้ว`);
   const t=Math.floor(Date.now()/1000);
   return[
@@ -679,7 +680,7 @@ function zigbeeDevices(){
     {n:T('Clamp meter · board A4','มิเตอร์แค้มป์ · ตู้ A4'),r:'A4',type:'Router',lqi:Sim.meterOff.A4?0:171+(t%6),seen:Sim.meterOff.A4?ago(720):ago(3+(t%6)),ok:!Sim.meterOff.A4},
     {n:T('IR remote (Zemismart)','IR remote (Zemismart)'),r:'A3',type:'Router',lqi:184+(t%4),seen:ago(20+(t%50)),ok:true}];
 }
-function health(){
+function demo_health(){
   const m=nowMin(),cpu=Math.round(6+((m*37)%9)+(ACS.filter(active).length*2)),tmp=+(46.5+Math.sin(Date.now()/6e5)*2.4+cpu*.12).toFixed(1);
   const up=Date.now()-BOOT,dd=Math.floor(up/864e5),hh=Math.floor(up%864e5/36e5);
   return{cpu,tmp,ram:1.42,sd:9.8,up:T(`${dd} d ${hh} h`,`${dd} วัน ${hh} ชม.`),z:zigbeeDevices()};
@@ -721,7 +722,7 @@ const DEF_RULES=[{id:'r1',on:true,t:'09:00',d:'wk',a:'acA3_on'},{id:'r2',on:true
 if(!Array.isArray(S.rules))S.rules=JSON.parse(JSON.stringify(DEF_RULES));if(!S.ran)S.ran={};
 const toMin=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
 function nextRule(){const now=nowMin(),d=new Date();let best=null;for(let add=0;add<8&&!best;add++){const day=dayAt(add);S.rules.filter(r=>r.on&&DAYS_()[r.d][1](day)).map(r=>({r,m:toMin(r.t)})).filter(x=>add>0||x.m>now).sort((a,b)=>a.m-b.m).slice(0,1).forEach(x=>best={...x,add})}return best}
-function runRule(r,manual){if(Replay.on&&!manual)return;const a=ACTIONS_()[r.a];if(!a)return;a[1]();refresh();toast(`${I.clock?'⏰ ':''}${manual?T('Ran now','สั่งทันที'):T('Schedule','ตั้งเวลา')} ${r.t} · ${a[0]}`)}
+function runRule(r,manual){if(Replay.on&&!manual)return;const a=ACTIONS_()[r.a];if(!a)return;act('schedule',()=>{a[1]();refresh()});toast(`${I.clock?'⏰ ':''}${manual?T('Ran now','สั่งทันที'):T('Schedule','ตั้งเวลา')} ${r.t} · ${a[0]}`)}
 function schedTick(){const now=nowMin(),day=dayAt(0),key=ymd(day);S.rules.forEach(r=>{if(!r.on||!DAYS_()[r.d][1](day))return;const m=toMin(r.t);const id=r.id+'@'+key;if(now>=m&&now<m+3&&!S.ran[id]){S.ran[id]=1;save();runRule(r)}});
   Object.keys(S.ran).forEach(k=>{if(!k.endsWith(key))delete S.ran[k]});renderSchedChip()}
 function renderSchedChip(){const q=$('#xs-quickbar');if(!q)return;let c=$('#xs-next',q);const n=nextRule();if(!c){c=el('<button type="button" id="xs-next" class="xs-next"></button>');c.addEventListener('click',()=>Sched.open());q.appendChild(c)}
@@ -743,9 +744,53 @@ const Sched={open(){Modal.open('<div id="xs-sched"></div>','xs-sched-card');this
     $('#xs-r-add').onclick=()=>{const h=new Date();h.setMinutes(h.getMinutes()+2);S.rules.push({id:'r'+Date.now(),on:true,t:`${String(h.getHours()).padStart(2,'0')}:${String(h.getMinutes()).padStart(2,'0')}`,d:'all',a:'lights_off'});save();this.render();renderSchedChip()};
     $('#xs-r-reset').onclick=()=>{S.rules=JSON.parse(JSON.stringify(DEF_RULES));save();this.render();renderSchedChip()}}};
 
+
+/* ====================== DATA SOURCE (one place to plug in real data) ======================
+   Every reading the extras UI shows goes through DataSource. By default it is the demo model above.
+   To use real data, define window.VillageDataSource BEFORE this file loads (see
+   app/village_data_source.example.js) and override only the functions you have real data for.
+   Shapes are documented in docs/DASHBOARD_EXTRAS.md → "Data source". */
+const DEMO_SOURCE={meter:demo_meter,acStatus:demo_acStatus,roomReading:demo_roomReading,weatherNow:demo_weatherNow,
+  dayEnergy:demo_dayEnergy,simAt:demo_simAt,health:demo_health,zigbeeDevices:demo_zigbeeDevices};
+const DataSource=Object.assign({},DEMO_SOURCE,(typeof window!=='undefined'&&window.VillageDataSource)||{});
+const LIVE_KEYS=Object.keys(window.VillageDataSource||{}).filter(k=>k in DEMO_SOURCE);
+function meter(r){return DataSource.meter(r)}
+function acStatus(k){return DataSource.acStatus(k)}
+function roomReading(r){return DataSource.roomReading(r)}
+function weatherNow(){return DataSource.weatherNow()}
+function dayEnergy(d,u){return DataSource.dayEnergy(d,u)}
+function simAt(d,m){return DataSource.simAt(d,m)}
+function health(){return DataSource.health()}
+function zigbeeDevices(){return DataSource.zigbeeDevices()}
+
+/* --- commands out: every device change made from the dashboard is announced as an event ---
+   window.addEventListener('village:command', e => { const {key, on, source} = e.detail; ...call HA... })
+   key: lightA3 | lightMiddle | lightA4 | acA3 | acA4 | tv | cctv | plug… | mainA3 | lightA3 (breaker) …
+   source: 'device' | 'breaker' | 'quick' | 'schedule' | 'alert' | 'leave' */
+function emitCommand(key,on,source,extra){try{window.dispatchEvent(new CustomEvent('village:command',{detail:Object.assign({key,on,source,at:new Date().toISOString()},extra||{})}))}catch(e){}}
+const snapAll=()=>JSON.parse(JSON.stringify({d:state.devices,b:state.breakers,m:state.mains,ac:state.ac}));
+function diffEmit(b,source){
+  powerDeviceKeys.forEach(k=>{const acChg=ACS.includes(k)&&state.devices[k]&&(b.ac[k].set!==state.ac[k].set||b.ac[k].mode!==state.ac[k].mode||b.ac[k].fan!==state.ac[k].fan);
+    if(b.d[k]!==state.devices[k]||acChg)emitCommand(k,state.devices[k],source,ACS.includes(k)?{setpoint:state.ac[k].set,mode:state.ac[k].mode,fan:state.ac[k].fan}:null)});
+  Object.keys(state.breakers).forEach(k=>{if(b.b[k]!==state.breakers[k])emitCommand(k,state.breakers[k],source,{kind:'breaker',simulated:true})});
+  Object.keys(state.mains).forEach(r=>{if(b.m[r]!==state.mains[r])emitCommand('main'+r,state.mains[r],source,{kind:'main',simulated:true})});
+}
+let cmdDepth=0;
+function act(source,fn){if(Replay.on||cmdDepth)return fn();cmdDepth++;const b=snapAll();let r;try{r=fn()}finally{cmdDepth--}diffEmit(b,source);return r}
+function wrapCmd(name,source){const f=window[name];if(typeof f!=='function')return;window[name]=function(){if(Replay.on||cmdDepth)return f.apply(this,arguments);cmdDepth++;const b=snapAll();let r;try{r=f.apply(this,arguments)}finally{cmdDepth--}diffEmit(b,source);return r}}
+
+/* --- state in: push real states into the dashboard ---
+   VillageExtras.pushState({devices:{lightA3:true,acA4:false}, ac:{acA3:{set:25,mode:'cool',room:26.8}}, mains:{A3:true}})
+   Only the keys you pass change. The UI refreshes once. */
+function pushState(p){if(!p)return;if(p.devices)Object.keys(p.devices).forEach(k=>{if(k in state.devices)state.devices[k]=!!p.devices[k]});
+  if(p.ac)Object.keys(p.ac).forEach(k=>{if(state.ac[k])Object.assign(state.ac[k],p.ac[k])});
+  if(p.mains)Object.assign(state.mains,p.mains);if(p.breakers)Object.assign(state.breakers,p.breakers);
+  trackAc();refresh();}
+
 /* ---------- wrap existing functions ---------- */
 function wrap(name,after){const f=window[name];if(typeof f!=='function')return;window[name]=function(){const r=f.apply(this,arguments);try{after.apply(this,arguments)}catch(e){console.warn('extras',name,e)}return r}}
 function hooks(){
+  ['toggleDevice','toggleBreaker','setAC','applyPreset','commitDim','stepTemp','adjustSelectedAC','setSelectedAC'].forEach(n=>wrapCmd(n,'device'));
   wrap('renderControls',()=>{renderQuickbar();const k=$('#xs-sum-kwh');if(k)k.textContent=dayEnergy(dayAt(0),nowMin()).total.toFixed(1)+' kWh';trackAc();applyMeterToRail();renderMeters();decorateRows();renderAlerts()});
   wrap('renderSelectedDashboard',k=>decorateSelected(k));
   wrap('applyPreset',()=>{LIGHTS.forEach(k=>state.dim[k]=100);refresh()});
@@ -764,7 +809,8 @@ function boot(){
   i18n();hooks();Keys.init();Ask.init();setupFloorPick();
   applyPinClasses();renderQuickbar();renderWx();renderRoomTags();
   setInterval(()=>{renderWx();Day.auto()},20000);
-  LIGHTS.forEach(k=>state.dim[k]=100);setInterval(meterTick,2000);setInterval(schedTick,20000);setTimeout(schedTick,1500);
+  LIGHTS.forEach(k=>state.dim[k]=100);setInterval(meterTick,2000);
+  if(LIVE_KEYS.length){const d=$('.topbar-demo');if(d){d.classList.add('xs-live');d.innerHTML=`<i></i> LIVE · ${LIVE_KEYS.join(', ')}`;d.title=T('Real data for: ','ใช้ข้อมูลจริง: ')+LIVE_KEYS.join(', ')+T(' · everything else is demo',' · ส่วนอื่นยังเป็นข้อมูลจำลอง')}}setInterval(schedTick,20000);setTimeout(schedTick,1500);
   $$('small').filter(n=>/dimmed lights/.test(n.textContent)).forEach(n=>n.textContent=n.textContent.replace('dimmed lights','lights unchanged (on/off only)'));
   requestAnimationFrame(overlayLoop);
   const ready=()=>{
@@ -775,7 +821,7 @@ function boot(){
   };
   if(document.body.classList.contains('model-ready'))ready();
   else{const mo=new MutationObserver(()=>{if(document.body.classList.contains('model-ready')){mo.disconnect();ready()}});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}
-  window.VillageExtras={Health,Sched,schedTick,nextRule,downloadCSV,meter,acStatus,Sim,computeAlerts,S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt};
+  window.VillageExtras={pushState,emitCommand,DataSource,DEMO_SOURCE,liveKeys:LIVE_KEYS,Health,Sched,schedTick,nextRule,downloadCSV,meter,acStatus,Sim,computeAlerts,S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

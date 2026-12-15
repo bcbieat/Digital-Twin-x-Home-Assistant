@@ -105,3 +105,50 @@ The backend team's device list is in [`IOT_HARDWARE.md`](IOT_HARDWARE.md). The d
 | Compressor hours | A `history_stats` sensor on "AC clamp > 500 W". |
 | System health | The System Monitor integration (CPU temperature, load, memory, disk), Zigbee2MQTT device `linkquality` and `last_seen`, and the backup sensor. |
 | Schedules | HA automations or the Schedule helper, so they keep running when no browser is open. The dashboard would then only edit them. |
+
+## Data source: plugging in real data (15 Dec)
+
+All readings and commands in the extras pass through one place in `app/room_3d_extras.js`. The UI does not change when real data arrives.
+
+### 1 · Readings in: `window.VillageDataSource`
+
+Define it **before** `room_3d_extras.js` loads, and override only the functions you have real data for. Anything left out keeps using the demo model. As soon as one function is overridden, the top-bar badge changes from "DEMO DATA" to "LIVE · …" and lists which parts are live.
+A full example with entity placeholders, polling through a backend proxy and command handling is in `app/village_data_source.example.js` (not loaded by default and not tested against a real HA).
+
+| Function | Returns | Used by | Suggested source (from the IoT list) |
+|---|---|---|---|
+| `meter(room)` with room `'A3'` or `'A4'` | `{V, A, W, PF, acW, other, pct}`, or `{offline:true}`, or `{…, outage:true}` | Meter cards, Building health, alerts, energy "now" | The clamp meter on that board: voltage, current, power, PF, and clamp 2 power. `pct = A / 63 × 100` |
+| `acStatus(k)` with k `'acA3'` or `'acA4'` | `{st, w}`, where `st` is `off`, `wait`, `comp`, `fan` or `fail` | Device rows, selected AC card, AC pin, "not responding" alert | AC entity state plus the clamp-2 power: above 500 W = `comp`, above 40 W = `fan`, near 0 W = `fail` |
+| `roomReading(room)` with room `'A3'`, `'A4'` or `'TRANSITION'` | `{t, hum}` | Room tags, "ask" answers | Room temperature/humidity sensor (not in the list yet: keep demo) |
+| `weatherNow()` | `{t, hum, icon, label}` | Top-bar weather chip | `weather.*` |
+| `dayEnergy(date, upToMinute)` | `{total, A3, A4, acA3, acA4, otherA3, otherA4, lights, plugs, tv, cctv, acRun:{acA3,acA4}, hourly[24]}` in kWh (`acRun` in hours) | Energy panel, CSV, meter-card kWh | `recorder/statistics_during_period` on the meter energy sensors. The `lights`, `plugs`, `tv` and `cctv` fields can stay 0 with real meters. |
+| `simAt(date, minute)` | `{dev:{key:on}, dim, occ, acW, temp:{acA3,acA4}, w}` | Day replay | `history/period` for the switch and AC entities, plus meter power |
+| `health()` | `{cpu, tmp, ram, sd, up, z}` | System health | System Monitor integration |
+| `zigbeeDevices()` | `[{n, r, type, lqi, seen, ok}]` | System health, top-bar chip | Zigbee2MQTT `bridge/devices` (`linkquality`, `last_seen`) |
+
+### 2 · Commands out: the `village:command` event
+
+Every change made from the dashboard (device rows, the selected-device card, quick bar, leaving check, schedules, alert buttons, presets) fires one event:
+
+```js
+window.addEventListener('village:command', e => {
+  const { key, on, source, setpoint, mode, fan, kind, retry, at } = e.detail;
+  // key: lightA3 | lightMiddle | lightA4 | acA3 | acA4 | tv | cctv | plugA3SE … | (breakers) lightA3 … | mainA3 | mainA4
+  // source: device | quick | leave | schedule | alert
+  // kind: 'breaker' | 'main' → simulated events only, real breakers are manual
+});
+```
+
+Nested calls are reported once. Replay and `pushState` never fire it.
+
+### 3 · State in: `VillageExtras.pushState(patch)`
+
+```js
+VillageExtras.pushState({ devices:{ lightA3:true, acA4:false }, ac:{ acA3:{ set:25, mode:'cool', room:26.8 } }, mains:{ A3:true } });
+```
+
+Only the keys you pass change, and the model, controls, meters and alerts refresh once. Use it from your polling or websocket handler, so the dashboard follows real switches and IR states.
+
+### Security
+
+Do not put a Home Assistant token or URL in the repo or the browser. Read and write through your own backend proxy; the example uses `GET /api/ha/states` and `POST /api/ha/service`.

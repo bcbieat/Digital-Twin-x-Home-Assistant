@@ -1,0 +1,95 @@
+/* Village Twin · example data source (NOT loaded by default, NOT tested against a real Home Assistant)
+
+   How to use
+   1. Copy this file to app/village_data_source.js and fill in ENTITY with your real entity ids.
+   2. In app/room_3d_preview_v2.html, load it right BEFORE room_3d_extras.js:
+        <script src="village_data_source.js"></script>
+        <script src="room_3d_extras.js"></script>
+   3. Override only what you have real data for. Anything you leave out keeps using the demo model.
+
+   Security: never put a Home Assistant token or URL in this repo or in the browser.
+   Read states through your own backend (here: GET /api/ha/states, a proxy that adds the token
+   server-side) and send commands through it too (POST /api/ha/service).
+
+   Shapes (what each function must return) are listed in docs/DASHBOARD_EXTRAS.md → "Data source". */
+(function(){
+  'use strict';
+
+  /* ---- 1. map dashboard fields → your entity ids (placeholders) ---- */
+  const ENTITY={
+    meter:{
+      A3:{voltage:'sensor.meter_a3_voltage',current:'sensor.meter_a3_current',power:'sensor.meter_a3_power',
+          pf:'sensor.meter_a3_power_factor',acPower:'sensor.meter_a3_clamp2_power',energy:'sensor.meter_a3_energy',
+          acEnergy:'sensor.meter_a3_clamp2_energy'},
+      A4:{voltage:'sensor.meter_a4_voltage',current:'sensor.meter_a4_current',power:'sensor.meter_a4_power',
+          pf:'sensor.meter_a4_power_factor',acPower:'sensor.meter_a4_clamp2_power',energy:'sensor.meter_a4_energy',
+          acEnergy:'sensor.meter_a4_clamp2_energy'}},
+    lights:{lightA3:'switch.light_a3',lightMiddle:'switch.light_transition',lightA4:'switch.light_a4'},
+    ac:{acA3:'climate.ac_a3',acA4:'climate.ac_a4'},          // e.g. SmartIR climate entities on the IR remote
+    roomTemp:{A3:null,A4:null,TRANSITION:null},              // no room sensors in the list yet → keep demo
+    weather:'weather.home',
+    piCpuTemp:'sensor.processor_temperature',piCpuLoad:'sensor.processor_use',
+    piMemory:'sensor.memory_use',piDisk:'sensor.disk_use'
+  };
+
+  /* ---- 2. poll states through the backend proxy ---- */
+  const S={};            // entity_id -> {state, attributes, last_updated}
+  let lastOk=0;
+  async function poll(){
+    try{
+      const r=await fetch('/api/ha/states',{cache:'no-store'});
+      if(!r.ok)throw new Error(r.status);
+      (await r.json()).forEach(e=>S[e.entity_id]=e);
+      lastOk=Date.now();
+      // push on/off and AC states into the dashboard so the model and controls follow reality
+      const devices={},ac={};
+      Object.entries(ENTITY.lights).forEach(([k,id])=>{if(S[id])devices[k]=S[id].state==='on'});
+      Object.entries(ENTITY.ac).forEach(([k,id])=>{const e=S[id];if(!e)return;devices[k]=e.state!=='off';
+        ac[k]={set:+e.attributes.temperature||25,mode:e.state==='off'?'cool':e.state,room:+e.attributes.current_temperature||undefined}});
+      window.VillageExtras&&window.VillageExtras.pushState({devices,ac});
+    }catch(e){console.warn('village data source: poll failed',e)}
+  }
+  setInterval(poll,5000);poll();
+  const num=id=>id&&S[id]&&!isNaN(+S[id].state)?+S[id].state:null;
+  const demo=()=>window.VillageExtras&&window.VillageExtras.DEMO_SOURCE;
+
+  /* ---- 3. send dashboard commands to Home Assistant ---- */
+  window.addEventListener('village:command',async e=>{
+    const {key,on,setpoint,mode,kind}=e.detail;
+    if(kind)return;                                        // breaker/main switches are simulated events only
+    let body=null;
+    if(ENTITY.lights[key])body={domain:'switch',service:on?'turn_on':'turn_off',data:{entity_id:ENTITY.lights[key]}};
+    else if(ENTITY.ac[key])body=on?{domain:'climate',service:'set_hvac_mode',data:{entity_id:ENTITY.ac[key],hvac_mode:mode||'cool'}}
+                                  :{domain:'climate',service:'turn_off',data:{entity_id:ENTITY.ac[key]}};
+    if(!body)return;
+    try{await fetch('/api/ha/service',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(ENTITY.ac[key]&&on&&setpoint)await fetch('/api/ha/service',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({domain:'climate',service:'set_temperature',data:{entity_id:ENTITY.ac[key],temperature:setpoint}})});
+    }catch(err){console.warn('village data source: command failed',err)}
+  });
+
+  /* ---- 4. readings the dashboard asks for ---- */
+  window.VillageDataSource={
+    meter(room){
+      const m=ENTITY.meter[room];if(Date.now()-lastOk>60000)return{offline:true};
+      const V=num(m.voltage),A=num(m.current),W=num(m.power),PF=num(m.pf)??.95,acW=num(m.acPower)??0;
+      if(V==null||W==null)return demo().meter(room);
+      if(V<20)return{V:0,A:0,W:0,PF:0,acW:0,other:0,pct:0,outage:true};
+      return{V,A:A??W/(V*PF),W,PF,acW,other:W-acW,pct:(A??W/(V*PF))/63*100};
+    },
+    acStatus(k){
+      // IR has no feedback: trust the AC clamp. 'wait' for the first 3 min after a command is up to you.
+      const room=k==='acA3'?'A3':'A4',w=num(ENTITY.meter[room].acPower);
+      const on=S[ENTITY.ac[k]]&&S[ENTITY.ac[k]].state!=='off';
+      if(!on)return{st:'off',w:0};if(w==null)return demo().acStatus(k);
+      return w>500?{st:'comp',w}:w>40?{st:'fan',w}:{st:'fail',w};
+    },
+    weatherNow(){const e=S[ENTITY.weather];if(!e)return demo().weatherNow();
+      const d=demo().weatherNow();return Object.assign(d,{t:+e.attributes.temperature,hum:+e.attributes.humidity})},
+    health(){const d=demo().health();return Object.assign(d,{
+      tmp:num(ENTITY.piCpuTemp)??d.tmp,cpu:num(ENTITY.piCpuLoad)??d.cpu})}
+    // dayEnergy(date,upToMin) and simAt(date,minute): replace with HA history/statistics when ready.
+    // roomReading(room): keep demo until room temperature/humidity sensors exist.
+    // zigbeeDevices(): read Zigbee2MQTT bridge/devices (linkquality, last_seen) through the backend.
+  };
+})();

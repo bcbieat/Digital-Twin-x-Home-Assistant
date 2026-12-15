@@ -1064,8 +1064,10 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       </ul>
       <h4>2. เตรียมส่งต่อทีมหลังบ้าน</h4>
       <ul>
-        <li>รวมค่าจำลองทั้งหมดใน dashboard (มิเตอร์, สถานะแอร์, อุณหภูมิห้อง, ประวัติ, สถานะ Pi/Zigbee) ไว้จุดเดียว เป็นจุดต่อข้อมูลที่ทีมหลังบ้านแทนด้วยค่าจริงได้ โดยไม่ต้องแก้ UI</li>
-        <li>เขียนตาราง "ช่องข้อมูล → entity ที่ต้องใช้" ใน <code>docs/DASHBOARD_EXTRAS.md</code> ให้ตรงกับอุปกรณ์ใน <code>docs/IOT_HARDWARE.md</code></li>
+        <li>✓ รวมค่าจำลองไว้จุดเดียว (<code>window.VillageDataSource</code>): มิเตอร์, สถานะแอร์, อุณหภูมิห้อง, อากาศ, พลังงานรายวัน, ย้อนดู, สถานะ Pi/Zigbee — แทนเฉพาะส่วนที่มีค่าจริงได้ ส่วนที่เหลือยังเป็นเดโม · ป้ายแถบบนเปลี่ยนเป็น "LIVE · …" อัตโนมัติ</li>
+        <li>✓ คำสั่งออก: ทุกการสั่งจาก dashboard ส่ง event <code>village:command</code> (ครั้งเดียวต่อการกด ไม่ส่งตอนย้อนดู) · สถานะเข้า: <code>VillageExtras.pushState()</code></li>
+        <li>✓ ไฟล์ตัวอย่าง <code>app/village_data_source.example.js</code> (ยังไม่โหลด): map entity, ดึงค่าผ่าน backend proxy ไม่มี token ในเบราว์เซอร์, ส่งคำสั่งไป HA</li>
+        <li>✓ ตาราง "ฟังก์ชัน → ค่าที่ต้องคืน → ใช้ที่ไหน → แหล่งข้อมูลจาก IoT list" ใน <code>docs/DASHBOARD_EXTRAS.md</code> หัวข้อ Data source</li>
         <li>ทำ zip ใหม่ถ้าจะส่งเวอร์ชันล่าสุด (zip 14 ธ.ค. ยังไม่มีงานช่วงท้ายของวัน)</li>
       </ul>
       <h4>3. รอคำตอบทีมหลังบ้าน</h4>

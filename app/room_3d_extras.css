@@ -283,6 +283,9 @@ body.xs-hw-only .equipment-pin.pin-cctv{visibility:hidden!important;pointer-even
 .xs-tog span{position:absolute;inset:0;border-radius:10px;background:#2a3d46;transition:.2s}.xs-tog span:before{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
 .xs-tog input:checked+span{background:#2bb7c4}.xs-tog input:checked+span:before{transform:translateX(16px)}
 
+.topbar-demo.xs-live{color:#7fe0a8!important;border-color:rgba(71,209,140,.45)!important;background:rgba(71,209,140,.1)!important}
+.topbar-demo.xs-live i{background:#47d18c!important;box-shadow:0 0 6px #47d18c}
+
 /* mobile */
 @media(max-width:860px){
   .xs-filters{padding:3px}
