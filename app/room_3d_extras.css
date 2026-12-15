@@ -287,13 +287,14 @@ body.xs-hw-only .equipment-pin.pin-cctv{visibility:hidden!important;pointer-even
 .topbar-demo.xs-live{color:#7fe0a8!important;border-color:rgba(71,209,140,.45)!important;background:rgba(71,209,140,.1)!important}
 .topbar-demo.xs-live i{background:#47d18c!important;box-shadow:0 0 6px #47d18c}
 
+html.xs-modal-open,html.xs-modal-open body{overflow:hidden;overscroll-behavior:none}
 /* mobile modals: full-screen sheet that fits the visible viewport (iOS 100vh includes the URL bar) */
 @media(max-width:860px){
-  .xs-modal{padding:0;place-items:stretch;height:100dvh;bottom:auto}
-  .xs-modal-card,.xs-modal-card.xs-energy-card,.xs-modal-card.xs-welcome,.xs-modal-card.xs-health-card,.xs-modal-card.xs-sched-card{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border:0;padding:0 14px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .xs-modal{padding:0;place-items:stretch;height:100dvh;height:var(--xs-vvh,100dvh);bottom:auto}
+  .xs-modal-card,.xs-modal-card.xs-energy-card,.xs-modal-card.xs-welcome,.xs-modal-card.xs-health-card,.xs-modal-card.xs-sched-card{width:100%;height:100dvh;max-height:100dvh;height:var(--xs-vvh,100dvh);max-height:var(--xs-vvh,100dvh);border-radius:0;border:0;padding:0 14px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .xs-modal-card .xs-mh,.xs-modal-card .xs-w-hero{position:sticky;top:0;z-index:3;margin:0 -14px 10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#0a1a22;border-bottom:1px solid rgba(255,255,255,.08)}
   .xs-modal-card .xs-x{width:38px;height:38px;background:rgba(255,255,255,.1)}
-  .xs-modal-card .xs-mf{position:sticky;bottom:0;z-index:3;margin:14px -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0a1a22;border-top:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
+  .xs-modal-card .xs-mf{position:sticky;bottom:0;z-index:3;margin:14px -14px 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:#0a1a22;border-top:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
   .xs-modal-card .xs-mf small{flex-basis:100%;margin:0 0 4px}
   .xs-modal-card .xs-mf .xs-btn.primary{flex:1;justify-content:center;height:44px;font-size:14px}
   .xs-w-hero h2{font-size:19px}.xs-w-mark{width:38px;height:38px}

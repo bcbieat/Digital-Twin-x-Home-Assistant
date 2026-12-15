@@ -311,8 +311,8 @@ const Leave={open(){
 }};
 
 /* ---------- modal helper ---------- */
-const Modal={open(html,cls=''){const m=$('#xs-modal'),c=$('.xs-modal-card',m);c.className='xs-modal-card '+cls;c.innerHTML=html;m.hidden=false;$$('[data-close]',c).forEach(b=>b.addEventListener('click',()=>Modal.close()));i18n(c)},
-  close(){const m=$('#xs-modal');if(m.hidden)return;m.hidden=true;if(Welcome.isOpen){Welcome.isOpen=false;S.welcomed=true;save()}}};
+const Modal={open(html,cls=''){setVVH();document.documentElement.classList.add('xs-modal-open');const m=$('#xs-modal'),c=$('.xs-modal-card',m);c.scrollTop=0;c.className='xs-modal-card '+cls;c.innerHTML=html;m.hidden=false;$$('[data-close]',c).forEach(b=>b.addEventListener('click',()=>Modal.close()));i18n(c)},
+  close(){const m=$('#xs-modal');if(m.hidden)return;m.hidden=true;document.documentElement.classList.remove('xs-modal-open');if(Welcome.isOpen){Welcome.isOpen=false;S.welcomed=true;save()}}};
 
 /* ---------- 10: display settings ---------- */
 const Settings={
@@ -803,9 +803,15 @@ function hooks(){
   const nb=$('#night-toggle');if(nb)nb.addEventListener('click',()=>{if(S.dayMode==='auto'){S.dayMode='manual';save();renderWx()}},true);
 }
 
+/* ---------- visible viewport height (iOS Safari toolbars change it; 100vh/100dvh can include them) ---------- */
+function setVVH(){const vv=window.visualViewport;const h=Math.round(vv?vv.height:window.innerHeight);document.documentElement.style.setProperty('--xs-vvh',h+'px');
+  const m=$('#xs-modal');if(m&&vv){m.style.top=Math.round(vv.offsetTop)+'px'}}
+if(window.visualViewport){visualViewport.addEventListener('resize',setVVH);visualViewport.addEventListener('scroll',setVVH)}
+window.addEventListener('resize',setVVH);window.addEventListener('orientationchange',()=>setTimeout(setVVH,300));
+
 /* ---------- boot ---------- */
 function boot(){
-  if(!buildUI())return;
+  if(!buildUI())return;setVVH();
   i18n();hooks();Keys.init();Ask.init();setupFloorPick();
   applyPinClasses();renderQuickbar();renderWx();renderRoomTags();
   setInterval(()=>{renderWx();Day.auto()},20000);
