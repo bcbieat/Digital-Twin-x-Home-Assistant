@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 15 ธันวาคม 2569 · แผนงาน ทดสอบจริง + เตรียมส่งต่อทีมหลังบ้าน (โมเดล v85)</div>
+    <div class="date">อัปเดตล่าสุด: 15 ธันวาคม 2569 · สรุปผล ทดสอบจริง + เตรียมส่งต่อ + แผนนับคน (โมเดล v85)</div>
   </header>
 
   <div class="stats">
@@ -1082,6 +1082,56 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>ไฟล์เก่า 5 ไฟล์ที่แก้ค้างยังเก็บไว้ตามที่ผู้ใช้เลือก</li>
       </ul>
       <div class="next-box"><b>หมายเหตุ:</b> ยังไม่ต่อ Home Assistant เอง (ทีมอื่นดูแล) · งานวันนี้เน้นทำให้ทีมหลังบ้านรับไปต่อได้ง่าย</div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">15 ธันวาคม 2569 · ทดสอบจริง + เตรียมส่งต่อ + แผนนับคน (โมเดล v85)</span></div>
+    <article class="daily">
+      <h3>dashboard พร้อมให้ทีมหลังบ้านเสียบข้อมูลจริงจากจุดเดียว · แก้หน้าต่างบนมือถือจริง · วางแผนนับคนในห้องด้วยกล้อง 2 ตัว + NVR</h3>
+      <div class="readiness-grid" aria-label="ผลงานวันที่ 15 ธันวาคม">
+        <div class="readiness ready"><small>Handoff</small><strong>จุดต่อข้อมูลจุดเดียว</strong><p><code>VillageDataSource</code> ค่าเข้า · <code>village:command</code> คำสั่งออก · <code>pushState()</code> สถานะเข้า · ป้าย DEMO → LIVE อัตโนมัติ</p></div>
+        <div class="readiness ready"><small>มือถือจริง</small><strong>หน้าต่างพอดีจอ Safari</strong><p>ปุ่ม ✕ และปุ่มหลักไม่โดนแถบ Safari บัง · หน้าตั้งเวลาเหลือ 2 บรรทัดต่อรายการ</p></div>
+        <div class="readiness ready"><small>นับคน</small><strong>กล้อง 2 ตัว + NVR</strong><p>จำลองจากโมเดล 3D: กล้อง A3 เดิมเห็นคนนั่ง 84–92% · กล้องตัวที่ 2 มุม A4 SW · Frigate ดึงภาพจาก NVR มานับ</p></div>
+        <div class="readiness ready"><small>นำเสนอ</small><strong>สคริปต์ 9 หัวข้อ</strong><p>สคริปต์พูดสั้น ๆ 7–8 นาที พร้อมจังหวะกดบนจอ (Claude Doc)</p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>Commits วันนี้</small><strong>9</strong></div>
+        <div class="week-meta-card"><small>ไฟล์ใหม่</small><strong>app/village_data_source.example.js</strong></div>
+        <div class="week-meta-card"><small>เอกสาร</small><strong>DASHBOARD_EXTRAS.md · IOT_HARDWARE.md</strong></div>
+      </div>
+      <h4>1. ตรวจเว็บจริงและมือถือจริง</h4>
+      <ul>
+        <li>✓ เว็บจริงโหลด v85 + ฟีเจอร์ 14 ธ.ค. ครบ</li>
+        <li>✓ iPhone: หน้าต้อนรับเดิมยาวเกินแท็บ Safari ปุ่ม ✕ ถูกบัง → แก้ให้หน้าต่างวัดความสูงที่มองเห็นจริง ส่วนหัว/ปุ่มหลักติดอยู่ตลอด และตารางวิธีใช้บนมือถือเหลือคอลัมน์มือถือ</li>
+        <li>✓ ผู้ใช้ทดสอบบนมือถือจริง: ตั้งเวลา, ดาวน์โหลด CSV, ย้อนดูทั้งวัน, Building health ใช้ได้ · ปรับหน้าตั้งเวลาบนมือถือเพิ่ม</li>
+      </ul>
+      <h4>2. เตรียมส่งต่อทีมหลังบ้าน</h4>
+      <ul>
+        <li>✓ รวมค่าจำลองทุกส่วนไว้ที่ <code>window.VillageDataSource</code> แทนเฉพาะส่วนที่มีค่าจริงได้ ส่วนที่เหลือยังเป็นเดโม</li>
+        <li>✓ ทุกการสั่งจาก dashboard ส่ง event <code>village:command</code> ครั้งเดียวต่อการกด · รับสถานะจริงด้วย <code>VillageExtras.pushState()</code></li>
+        <li>✓ ไฟล์ตัวอย่าง <code>app/village_data_source.example.js</code> (ดึงค่าผ่าน backend proxy ไม่มี token ในเบราว์เซอร์) + ตารางฟังก์ชัน/ค่าที่ต้องคืน/แหล่งข้อมูลใน <code>docs/DASHBOARD_EXTRAS.md</code></li>
+      </ul>
+      <h4>3. งานถัดไปของทีมหลังบ้าน: นับคนในห้อง</h4>
+      <ul>
+        <li>เชื่อมกับระบบ portal ที่ลูกค้าจองห้อง co-working: check-in อัตโนมัติ, ปล่อยห้องที่จองแล้วไม่มา, แจ้งคนเกิน, เปิด/ปิดแอร์ตามการใช้จริง</li>
+        <li>IoT list เดิมยังไม่มีเซนเซอร์นับคน · ทีมจะใช้กล้อง 2 ตัว (ตัวแรก = กล้อง EZVIZ มุม NE ของ A3 ที่มีอยู่)</li>
+        <li>จำลองจากโมเดล 3D: กล้อง A3 มองเห็นคนนั่ง A3 92% · ทางเชื่อม 88% · A4 84% · แนะนำกล้องตัวที่ 2 มุม A4 SW แบ่งโซนกันนับ</li>
+        <li>ซอฟต์แวร์: Frigate + AI HAT (Hailo-8L) บน Raspberry Pi · ข้อควรระวัง: RTSP ของ EZVIZ อาจถูกปิดหลังอัปเดต, PDPA, ตัวเลขกระพริบ</li>
+        <li>NVR: ที่ประชุมจะหารุ่นที่เหมาะก่อน น่าจะเป็นแบบ 64 ช่อง ยังไม่ได้ยี่ห้อ/รุ่น · ทำเช็กลิสต์เลือก NVR ไว้ใน <code>docs/IOT_HARDWARE.md</code></li>
+      </ul>
+      <h4>4. เตรียมนำเสนอ</h4>
+      <ul>
+        <li>✓ สคริปต์พูด 9 หัวข้อ (Claude Doc): เปิดเรื่อง · โมเดล 3D · Dashboard · ไอเดีย Homely Nest · IoT list จริง · ระบบ+ตั้งเวลา · ส่งต่อทีม · นับคน + NVR · สิ่งที่ต้องการจากทีม</li>
+      </ul>
+      <h4>รอคำตอบ / งานถัดไป</h4>
+      <ul>
+        <li>ยี่ห้อ/รุ่น NVR และกล้องตัวที่ 2 → เช็กกับเช็กลิสต์ (RTSP ต่อช่อง, ONVIF, HDD, บัญชีดูอย่างเดียว)</li>
+        <li>จำนวนประตูต่อห้อง, จำนวนคนสูงสุด, API ของระบบจองห้อง</li>
+        <li>IR remote ตัวที่ 2 · การเดินสายสวิตช์ 3 ช่อง · มิเตอร์รุ่น Zigbee หรือ Wi-Fi</li>
+        <li>.blend หลักถูก Blender บันทึกอีกรอบ ยังไม่ commit — ตรวจว่าวัตถุ/วัสดุเหมือนเดิมก่อน</li>
+      </ul>
+      <div class="next-box"><b>สถานะท้ายวัน 15 ธ.ค.:</b> push ครบทุก commit ของวัน · เว็บจริงอัปเดตแล้ว · งานนับคนรอข้อมูล NVR/กล้องจากทีมหลังบ้าน</div>
     </article>
   </section>
 
