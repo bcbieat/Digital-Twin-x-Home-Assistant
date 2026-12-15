@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 14 ธันวาคม 2569 · Dashboard UX + ปรับตาม IoT list จริง (โมเดล v85)</div>
+    <div class="date">อัปเดตล่าสุด: 15 ธันวาคม 2569 · แผนงาน ทดสอบจริง + เตรียมส่งต่อทีมหลังบ้าน (โมเดล v85)</div>
   </header>
 
   <div class="stats">
@@ -1044,6 +1044,42 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>✓ CSV 30 วัน วันที่ตรงตามเวลาไทย · ตั้งเวลาทำงานเมื่อถึงเวลาและครั้งเดียวต่อวัน</li>
       </ul>
       <div class="next-box"><b>สถานะท้ายวัน 14 ธ.ค.:</b> commit ครบ รอ <code>git push</code> + <code>npx vercel --prod</code></div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">15 ธันวาคม 2569 · ทดสอบจริง + เตรียมส่งต่อทีมหลังบ้าน</span></div>
+    <article class="daily">
+      <h3>เช็กของที่ deploy เมื่อวานบนมือถือจริง · เตรียมจุดต่อข้อมูลให้ทีมหลังบ้านเสียบค่า Home Assistant ได้ง่าย · เก็บ repo ให้พร้อมส่ง</h3>
+      <div class="week-meta">
+        <div class="week-meta-card"><small>จุดเริ่มต้น</small><strong>v85 · push + deploy แล้ว</strong></div>
+        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>Real-device QA + Handoff</strong></div>
+        <div class="week-meta-card"><small>เป้าหมายท้ายวัน</small><strong>ทีมหลังบ้านรู้ว่าต้องเสียบข้อมูลตรงไหน</strong></div>
+      </div>
+      <h4>1. ตรวจเว็บจริง</h4>
+      <ul>
+        <li>✓ (09:15) เว็บจริงโหลด v85 + ฟีเจอร์ 14 ธ.ค. ครบ: การ์ดมิเตอร์, ชิป "ระบบปกติ", ชิป "ถัดไป" ตั้งเวลา, แถบกรองใต้หัวข้อ</li>
+        <li>มือถือจริง (ผู้ใช้): หน้าต้อนรับ, แถบกรอง, แถบปุ่มลัด/แถบเครื่องมือเลื่อนได้, การ์ดมิเตอร์, หน้าตั้งเวลา, ดาวน์โหลด CSV, ดับเบิลแตะพื้นเพื่อซูมห้อง</li>
+        <li>วัดความเร็วอีกรอบด้วย <code>?perf=1</code> หลังเพิ่ม <code>room_3d_extras.js</code> เทียบกับ 11 ธ.ค. (พร้อมใช้ 2.5 วิบน 4G, 44 FPS)</li>
+      </ul>
+      <h4>2. เตรียมส่งต่อทีมหลังบ้าน</h4>
+      <ul>
+        <li>รวมค่าจำลองทั้งหมดใน dashboard (มิเตอร์, สถานะแอร์, อุณหภูมิห้อง, ประวัติ, สถานะ Pi/Zigbee) ไว้จุดเดียว เป็นจุดต่อข้อมูลที่ทีมหลังบ้านแทนด้วยค่าจริงได้ โดยไม่ต้องแก้ UI</li>
+        <li>เขียนตาราง "ช่องข้อมูล → entity ที่ต้องใช้" ใน <code>docs/DASHBOARD_EXTRAS.md</code> ให้ตรงกับอุปกรณ์ใน <code>docs/IOT_HARDWARE.md</code></li>
+        <li>ทำ zip ใหม่ถ้าจะส่งเวอร์ชันล่าสุด (zip 14 ธ.ค. ยังไม่มีงานช่วงท้ายของวัน)</li>
+      </ul>
+      <h4>3. รอคำตอบทีมหลังบ้าน</h4>
+      <ul>
+        <li>IR remote ตัวที่ 2 · การเดินสายสวิตช์ 3 ช่อง · มิเตอร์รุ่น Zigbee หรือ Wi-Fi · เซนเซอร์อุณหภูมิ/ตรวจจับคน</li>
+        <li>ได้คำตอบแล้วปรับป้าย ของจริง/บางส่วน/จำลอง และ <code>docs/IOT_HARDWARE.md</code> ให้ตรง</li>
+      </ul>
+      <h4>4. Repo housekeeping</h4>
+      <ul>
+        <li>.blend หลักถูกบันทึกอีกครั้งหลัง commit — ตรวจว่าวัตถุ/วัสดุเหมือนเดิมก่อน commit</li>
+        <li>ไฟล์ <code>.git/stale-*</code> สะสม 28 ไฟล์ (สิทธิ์ลบหมดอายุ) — ลบได้เมื่อผู้ใช้อนุญาต</li>
+        <li>ไฟล์เก่า 5 ไฟล์ที่แก้ค้างยังเก็บไว้ตามที่ผู้ใช้เลือก</li>
+      </ul>
+      <div class="next-box"><b>หมายเหตุ:</b> ยังไม่ต่อ Home Assistant เอง (ทีมอื่นดูแล) · งานวันนี้เน้นทำให้ทีมหลังบ้านรับไปต่อได้ง่าย</div>
     </article>
   </section>
 
