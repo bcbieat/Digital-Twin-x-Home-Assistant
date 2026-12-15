@@ -68,6 +68,18 @@ The three areas are one open space, so one corner camera sees most of the buildi
 3. **Add a Raspberry Pi AI HAT (Hailo-8L, about US$70).** Frigate on the Pi 5 CPU alone gives only about 2–5 FPS. Frigate supports Hailo-8/8L through the Home Assistant add-on (HA 2025.5.3 or later).
 4. **RAM:** a guide for 2–4 cameras says 4 GB works but recommends 8 GB. If the Pi is not bought yet, choose 8 GB.
 
+### Recording with an NVR (backend team's plan, 15 Dec)
+
+The backend team plans to add an **NVR** (network video recorder) for the cameras:
+
+- **What the NVR does:** it records both cameras to its own hard disk, with playback, export of clips as evidence, and live view of all cameras in one place. The video stays safe even if a camera breaks.
+- **What counts the people:** one of two options.
+  1. **The NVR's built-in people counting.** Only some brands and models have it, it usually needs AI cameras of the same brand, and the count must be readable by other systems.
+  2. **Frigate on the Pi reads the NVR's per-channel RTSP stream.** This works with any brand, and the Pi only counts while the NVR records. This is the recommended option.
+- **Benefit:** recordings go to the NVR's disk instead of the Pi's microSD, which wears out under constant writes.
+- **Ask the backend team:** the NVR brand and model; whether it counts people; whether it outputs RTSP per channel; whether the existing EZVIZ camera can join it (RTSP/ONVIF on the camera); and the retention period and who may view recordings (PDPA).
+- **Dashboard:** no change is needed. The count plugs into the data source like any other reading. The System health panel could later show camera, recording and disk status.
+
 ### Risks
 
 - **EZVIZ RTSP:** RTSP must be enabled in the EZVIZ app (Local Server Settings). Users report that firmware updates have switched RTSP off on EZVIZ cameras. Turn off auto-update, and choose camera 2 with clear RTSP/ONVIF support.
