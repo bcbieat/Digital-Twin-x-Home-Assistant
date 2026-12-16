@@ -529,3 +529,11 @@ a.xs-btn{text-decoration:none}
 .xs-mi .vl .xs-btn{height:26px;padding:0 9px;font-size:10.5px}
 @media(max-width:860px){.xs-modal-card.xs-log-card{width:100%;height:var(--xs-vvh,100dvh);max-height:var(--xs-vvh,100dvh);border-radius:0}.xs-mi{grid-template-columns:28px 1fr}.xs-mi .vl{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}.xs-log-row{grid-template-columns:40px 24px 1fr}.xs-log-row em{grid-column:3}}
 .xs-mf .xs-btn{white-space:nowrap}
+
+/* inspector: long Thai status lines must not widen the panel (device rows wrap to 2 lines instead) */
+.inspector{overflow-x:hidden}
+.inspector .device-list{grid-template-columns:minmax(0,1fr)}
+.inspector .device-row{min-width:0}
+.inspector .device-info{flex:1 1 auto;min-width:0}
+.inspector .device-info small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.inspector .device-row>button,.inspector .device-row .toggle{flex:none}
