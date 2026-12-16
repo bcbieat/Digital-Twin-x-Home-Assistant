@@ -126,3 +126,9 @@ Compared with `สวิตช์ไฟ(A3).jpg` / `สวิตช์ไฟ(A4)
 - Removed at the user's request: `DECOR_A4_STRING_LIGHTS_SWAG_WIRE` together with `_SWAG_BULBS` and `_SWAG_FILAMENTS`. The bulbs hung on that wire (about 4 cm away), so they would have floated without it.
 - The main A4 string light (`DECOR_A4_STRING_LIGHTS_WIRE/BULBS/FILAMENTS`) stays.
 - Backup: `blender/source/__pre_remove_swag_backup.blend`.
+
+## v86 — People-counting camera 2 in A4 (16 Dec)
+- `DEV_A4_CAMERA_01` (+ bracket, mount, pivot, face, lens, bezel, status LED, service slot, cable collars, clamp): a copy of the A3 camera (`DEV_A3_CAMERA_01`, same make and model), turned 180° and placed in the A4 SW corner, diagonal to the A3 camera in the NE corner. It sits on the corner post above the A4 breaker, looking into the room.
+- `DEV_A4_CAMERA_01_CABLE_02`: new white 6.4 mm cable (`CCTV_Mount_White`). It leaves the short drop cable, runs down the south wall just past the breaker, wraps the SW steel post at outlet height, passes in front of the wall conduit and runs along the west wall into the plug.
+- `DEV_A4_CAMERA_01_POWER_PLUG`: in the left socket of the SW outlet `DEV_A4_OUTLET_WALL_01` (the right socket stays free). No clashes with the post, breaker, conduit, shelf or ivy (checked with BVH overlap).
+- Backup: `blender/source/__pre_a4_camera_backup.blend`.

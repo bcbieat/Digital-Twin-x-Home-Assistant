@@ -854,7 +854,8 @@ const Climate={tab:'t',
    Both are counting cameras (backend team, 16 Dec): camera 1 in the A3 NE corner counts A3, camera 2 in the
    A4 SW corner (diagonal to camera 1) counts A4. One zone per camera.
    occupancyHistory(room) → [{h, avg, max}] for each hour of today so far. */
-const CAM_DEF=[{id:1,room:'A3',pos:[6.65,2.07,-3.28],dir:[-1.05,1.5],x:[4.46,6.74],c:'#4fb3ff'},{id:2,room:'A4',pos:[0.15,2.07,-0.28],dir:[1.05,-1.5],x:[0.06,2.34],c:'#ff9f5a'}];
+/* positions match the model (v86): DEV_A3_CAMERA_01 and DEV_A4_CAMERA_01, Blender (x, y, z) → web (x, z, -y) */
+const CAM_DEF=[{id:1,room:'A3',pos:[6.655,1.99,-3.3],dir:[-1.05,1.5],x:[4.46,6.74],c:'#4fb3ff'},{id:2,room:'A4',pos:[0.145,1.99,-0.2],dir:[1.05,-1.5],x:[0.06,2.34],c:'#ff9f5a'}];
 const camName=c=>c.id===1?T('Counting camera 1 · A3 (NE corner)','กล้องนับคน 1 · A3 (มุม NE)'):T('Counting camera 2 · A4 (SW corner)','กล้องนับคน 2 · A4 (มุม SW)');
 if(S.occZones===undefined)S.occZones=true;
 const Zones={g:null,fan:{},

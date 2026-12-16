@@ -1,7 +1,7 @@
 {
-  "description": "v85: removed the A4 string-light swag line (DECOR_A4_STRING_LIGHTS_SWAG_WIRE with its bulbs and filaments); the main A4 string light stays.",
+  "description": "v86: people-counting camera 2 for A4 - same model as the A3 camera (DEV_A3_CAMERA_01), in the A4 SW corner diagonal to it; white cable down the south wall beside the breaker, around the corner post and along the west wall into the left socket of the SW outlet (DEV_A4_OUTLET_WALL_01).",
   "source_blend": "blender/source/iv_a3_a4_uv_texture_workflow_v16_breakerA3_highend_SINGLE_FILE_v22.blend",
-  "count": 1960,
+  "count": 1975,
   "objects": [
     "ARCH_A3_DOOR_FRAME_5.00",
     "ARCH_A3_DOOR_FRAME_6.20",
@@ -2058,6 +2058,21 @@
     "WIP_HERO_A4__UV__label_c20",
     "WIP_HERO_A4__UV__label_c32",
     "WIP_HERO_A4__UV__label_c50",
-    "WIP_HERO_A4__UV__schedule"
+    "WIP_HERO_A4__UV__schedule",
+    "DEV_A4_CAMERA_01",
+    "DEV_A4_CAMERA_01_BRACKET",
+    "DEV_A4_CAMERA_01_CABLE_01",
+    "DEV_A4_CAMERA_01_CABLE_02",
+    "DEV_A4_CAMERA_01_CABLE_CLAMP",
+    "DEV_A4_CAMERA_01_FACE",
+    "DEV_A4_CAMERA_01_LENS",
+    "DEV_A4_CAMERA_01_LENS_BEZEL",
+    "DEV_A4_CAMERA_01_MOUNT",
+    "DEV_A4_CAMERA_01_PIVOT",
+    "DEV_A4_CAMERA_01_POLISH_CABLE_COLLAR_1",
+    "DEV_A4_CAMERA_01_POLISH_CABLE_COLLAR_2",
+    "DEV_A4_CAMERA_01_POLISH_STATUS_LED",
+    "DEV_A4_CAMERA_01_POWER_PLUG",
+    "DEV_A4_CAMERA_01_SERVICE_SLOT"
   ]
 }
