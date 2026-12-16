@@ -300,9 +300,14 @@ function renderQuickbar(){
    <button type="button" data-q="alloff">${I.power}<span>${T('All off','ปิดทั้งหมด')}</span></button>
    <button type="button" data-q="lights">${I.bulb}<span>${lights===3?T('Lights off','ปิดไฟทั้งหมด'):T('Lights on','เปิดไฟทั้งหมด')}</span></button>
    <button type="button" data-q="ac">${I.snow}<span>${acs===2?T('AC off','ปิดแอร์ทั้งหมด'):T('AC on · 25°','เปิดแอร์ · 25°')}</span></button>`;
-  $$('[data-q]',q).forEach(b=>b.addEventListener('click',()=>Quick[b.dataset.q]()));
+  $$('[data-q]',q).forEach(b=>{b.title=b.textContent.trim();b.addEventListener('click',()=>Quick[b.dataset.q]())});
   try{renderSchedChip()}catch(e){}
+  fitQuickbar();
 }
+/* quick bar: drop labels step by step when it is wider than the 3D view (laptops, tablets) */
+function fitQuickbar(){const q=$('#xs-quickbar');if(!q||q.hidden)return;q.classList.remove('c1','c2');const st=stage?stage.clientWidth-24:1e4;const over=()=>q.scrollWidth>Math.min(st,q.clientWidth+1)||q.scrollWidth>st;
+  if(over())q.classList.add('c1');if(over())q.classList.add('c2')}
+window.addEventListener('resize',()=>{clearTimeout(fitQuickbar.t);fitQuickbar.t=setTimeout(fitQuickbar,150)});
 function setDev(k,v){if(!(k in state.devices))return;if(v){const room=k.startsWith('acA3')||k==='lightA3'||k==='cctv'||k.startsWith('plugA3')?'A3':'A4';state.mains[room]=true;const br=k.startsWith('light')?(k==='lightA3'?'lightA3':'lightA4'):k.startsWith('ac')?k:(room==='A3'?'plugA3':'plugA4');if(br in state.breakers)state.breakers[br]=true;if(typeof pluggedInto!=='undefined'&&pluggedInto[k])state.devices[pluggedInto[k]]=true}state.devices[k]=v}
 const Quick={
   alloff(){return act('quick',()=>this._alloff())},lights(){return act('quick',()=>this._lights())},ac(){return act('quick',()=>this._ac())},
@@ -643,7 +648,9 @@ function decorateSelected(key){
 }
 
 /* --- alerts from the meters (group 2) --- */
-let alertSeen=new Set(),alertsNow=[];
+let alertSeen=new Set(),alertsNow=[],alertsLive=[];
+const isAcked=id=>!!(S.ack&&S.ack[id]&&S.ack[id]>Date.now());
+function alertCat(a){const id=a.id;return /^(camoff|camall|overcap|noshow|walkin)/.test(id)?T('People','คน · กล้อง'):/^(hot|humid|sensoroff)/.test(id)?T('Climate','อุณหภูมิ'):id==='edge'?T('System','ระบบ'):id==='after'?T('Usage','การใช้งาน'):T('Power','ไฟฟ้า')}
 function computeAlerts(){
   const A=[],t=meterTotals();
   ACS.forEach(k=>{if(acStatus(k).st==='fail')A.push({id:'acfail-'+k,lvl:'bad',k,t:T(`${k==='acA3'?'AC A3':'AC A4'} is not responding`,`แอร์ ${k==='acA3'?'A3':'A4'} ไม่ตอบสนอง`),d:T('IR command sent, but the AC clamp sees no load.','ส่งคำสั่ง IR แล้ว แต่แค้มป์แอร์ไม่พบการใช้ไฟ'),act:'retry'})});
@@ -669,13 +676,21 @@ function computeAlerts(){
 }
 function renderAlerts(){
   alertsNow=computeAlerts();
+  if(!S.ack||typeof S.ack!=='object')S.ack={};let ch=0;Object.keys(S.ack).forEach(id=>{if(S.ack[id]<Date.now()||!alertsNow.some(a=>a.id===id)){delete S.ack[id];ch=1}});if(ch)save();
+  alertsLive=alertsNow.filter(a=>!isAcked(a.id));
   const panel=$('#incident-strip');if(panel){let box=$('#xs-alerts');if(!box){box=el('<div id="xs-alerts" class="xs-alerts"></div>');panel.insertBefore(box,panel.firstChild)}
-    box.innerHTML=`<div class="xs-al-h"><b>${T('From the meters (live)','จากมิเตอร์ (สด)')}</b><span>${alertsNow.length||T('all normal','ปกติทั้งหมด')}</span></div>`+alertsNow.map(a=>`<div class="xs-al ${a.lvl}"><i></i><div><b>${esc(a.t)}</b><small>${esc(a.d)}</small></div>${a.act?`<button type="button" data-act="${a.act}" data-k="${a.k||''}">${a.act==='retry'?T('Send again','สั่งอีกครั้ง'):a.act==='cool'?T('AC on · 25°','เปิดแอร์ 25°'):T('Switch off','ปิดเลย')}</button>`:''}</div>`).join('');
+    const row=(a,ack)=>`<div class="xs-al ${a.lvl}${ack?' ack':''}"><i></i><div><b>${esc(a.t)}</b><small><em class="xs-al-cat">${alertCat(a)}</em>${esc(a.d)}</small></div><div class="xs-al-b">${!ack&&a.act?`<button type="button" data-act="${a.act}" data-k="${a.k||''}">${a.act==='retry'?T('Send again','สั่งอีกครั้ง'):a.act==='cool'?T('AC on · 25°','เปิดแอร์ 25°'):T('Switch off','ปิดเลย')}</button>`:''}<button type="button" class="xs-al-ack" data-ack="${a.id}" title="${ack?T('Show again','แสดงอีกครั้ง'):T('Hide for 1 hour (comes back if it clears and happens again)','ซ่อน 1 ชม. (ถ้าหายแล้วเกิดใหม่จะเด้งอีก)')}">${ack?T('Unmute','เปิดอีก'):T('Got it','รับทราบ')}</button></div></div>`;
+    const bad=alertsLive.filter(a=>a.lvl==='bad'),warn=alertsLive.filter(a=>a.lvl!=='bad'),acked=alertsNow.filter(a=>isAcked(a.id));
+    box.innerHTML=`<div class="xs-al-h"><b>${T('Live alerts','แจ้งเตือนสด')}</b><span>${alertsLive.length?T(`${alertsLive.length} open`,`ค้าง ${alertsLive.length}`):T('all normal','ปกติทั้งหมด')}</span></div>`+
+      (bad.length?`<div class="xs-al-g bad">${T('Urgent','ด่วน')} · ${bad.length}</div>`+bad.map(a=>row(a)).join(''):'')+
+      (warn.length?`<div class="xs-al-g">${T('Warnings','เตือน')} · ${warn.length}</div>`+warn.map(a=>row(a)).join(''):'')+
+      (acked.length?`<details class="xs-al-acked"><summary>${T(`Acknowledged · ${acked.length}`,`รับทราบแล้ว · ${acked.length}`)}</summary>${acked.map(a=>row(a,true)).join('')}</details>`:'');
+    $$('[data-ack]',box).forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.ack;if(isAcked(id))delete S.ack[id];else S.ack[id]=Date.now()+3600e3;save();renderAlerts()});
     $$('[data-act]',box).forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.act==='retry'){const k=b.dataset.k;acOnAt[k]=Date.now();emitCommand(k,true,'alert',{retry:true,setpoint:state.ac[k].set,mode:state.ac[k].mode});toast(T('IR command sent again','ส่งคำสั่ง IR อีกครั้งแล้ว'))}else if(b.dataset.act==='cool'){const k=b.dataset.k;act('alert',()=>{setDev(k,true);state.ac[k].set=25;state.ac[k].mode='cool';refresh()});toast(T('AC on · cool 25°C','เปิดแอร์ · cool 25°C'))}else{act('alert',()=>{[...LIGHTS,...ACS].forEach(k=>state.devices[k]=false);refresh()});toast(T('Lights and AC switched off','ปิดไฟและแอร์แล้ว'))}renderAlerts()})}
-  const badge=$('#notif-badge');if(badge){if(badge.dataset.base===undefined)badge.dataset.base=parseInt(badge.textContent)||0;const n=(+badge.dataset.base)+alertsNow.length;badge.textContent=n||'';badge.style.display=n?'':'none'}
-  alertsNow.forEach(a=>{if(!alertSeen.has(a.id)){alertSeen.add(a.id);if(a.lvl==='bad'||a.id==='after')toast(`⚠ ${a.t}`)}});
+  const badge=$('#notif-badge');if(badge){if(badge.dataset.base===undefined)badge.dataset.base=parseInt(badge.textContent)||0;const n=(+badge.dataset.base)+alertsLive.length;badge.textContent=n||'';badge.style.display=n?'':'none'}
+  alertsNow.forEach(a=>{if(!alertSeen.has(a.id)){alertSeen.add(a.id);if((a.lvl==='bad'||a.id==='after')&&!isAcked(a.id))toast(`⚠ ${a.t}`)}});
   alertSeen.forEach(id=>{if(!alertsNow.some(a=>a.id===id))alertSeen.delete(id)});
-  $$('#equipment-pins .equipment-pin').forEach(p=>{const w=p.dataset.world;p.classList.toggle('xs-alert',alertsNow.some(a=>a.k===w||(a.id==='meteroff-A3'&&w==='a3breaker')||(a.id==='meteroff-A4'&&w==='a4breaker')||(a.id==='outage-A3'&&w==='a3breaker')||(a.id==='outage-A4'&&w==='a4breaker')))});
+  $$('#equipment-pins .equipment-pin').forEach(p=>{const w=p.dataset.world;p.classList.toggle('xs-alert',alertsLive.some(a=>a.k===w||(a.id==='meteroff-A3'&&w==='a3breaker')||(a.id==='meteroff-A4'&&w==='a4breaker')||(a.id==='outage-A3'&&w==='a3breaker')||(a.id==='outage-A4'&&w==='a4breaker')))});
 }
 
 /* --- CSV report (group 2) --- */
@@ -788,7 +803,7 @@ function runRule(r,manual){if(Replay.on&&!manual)return;const a=ACTIONS_()[r.a];
 function schedTick(){const now=nowMin(),day=dayAt(0),key=ymd(day);S.rules.forEach(r=>{if(!r.on||!DAYS_()[r.d][1](day))return;const m=toMin(r.t);const id=r.id+'@'+key;if(now>=m&&now<m+3&&!S.ran[id]){S.ran[id]=1;save();runRule(r)}});
   Object.keys(S.ran).forEach(k=>{if(!k.endsWith(key))delete S.ran[k]});renderSchedChip()}
 function renderSchedChip(){const q=$('#xs-quickbar');if(!q)return;let c=$('#xs-next',q);const n=nextRule();if(!c){c=el('<button type="button" id="xs-next" class="xs-next"></button>');c.addEventListener('click',()=>Sched.open());q.appendChild(c)}
-  c.innerHTML=`${I.clock}<span><small>${T('Next','ถัดไป')}${n&&n.add?` · ${n.add===1?T('tomorrow','พรุ่งนี้'):dayAt(n.add).toLocaleDateString(TH()?'th-TH':'en-GB',{weekday:'short'})}`:''}</small><b>${n?`${n.r.t} ${ACTIONS_()[n.r.a][0]}`:T('No schedules','ไม่มีการตั้งเวลา')}</b></span>`;try{renderAutoChip()}catch(e){}}
+  c.innerHTML=`${I.clock}<span><small>${T('Next','ถัดไป')}${n&&n.add?` · ${n.add===1?T('tomorrow','พรุ่งนี้'):dayAt(n.add).toLocaleDateString(TH()?'th-TH':'en-GB',{weekday:'short'})}`:''}</small><b>${n?`${n.r.t} ${ACTIONS_()[n.r.a][0]}`:T('No schedules','ไม่มีการตั้งเวลา')}</b></span>`;c.title=c.textContent.trim();try{renderAutoChip()}catch(e){}}
 const Sched={open(){Modal.open('<div id="xs-sched"></div>','xs-sched-card');this.render()},
   render(){const box=$('#xs-sched');if(!box)return;const n=nextRule();
     const opt=(o,v)=>Object.entries(o).map(([k,x])=>`<option value="${k}" ${k===v?'selected':''}>${x[0]}</option>`).join('');
@@ -1041,12 +1056,13 @@ function autoState(r){
 function nextAuto(){if(!S.auto.on)return null;let best=null;['A3','A4'].forEach(r=>{const s=autoState(r);if(s.n||s.byp||s.cam)return;
   [['l',T('lights','ไฟ')],['a',T('AC','แอร์')]].forEach(([k,lbl])=>{const x=s[k];if(x.on&&!x.done&&(!best||x.left<best.left))best={r,lbl,left:x.left}})});return best}
 function renderAutoChip(){const q=$('#xs-quickbar');if(!q)return;let c=$('#xs-autochip',q);
-  if(!c){c=el('<button type="button" id="xs-autochip" class="xs-next xs-autochip"></button>');c.addEventListener('click',()=>Auto.open());const nx=$('#xs-next',q);q.insertBefore(c,nx||null)}
+  if(!c){c=el('<button type="button" id="xs-autochip" class="xs-next xs-autochip"></button>');c.addEventListener('click',()=>Auto.open(cams().some(x=>!x.online)?'cam':undefined));const nx=$('#xs-next',q);q.insertBefore(c,nx||null)}
   const nx=nextAuto(),sum=`A3 ${occN('A3')} · A4 ${occN('A4')}`;
-  c.classList.toggle('off',!S.auto.on);c.classList.toggle('pending',!!nx);
+  c.classList.toggle('off',!S.auto.on);c.classList.toggle('pending',!!nx);c.title=(!S.auto.on?T('Auto-off paused','ปิดโหมดอัตโนมัติ'):nx?T(`${nx.lbl} ${nx.r} off in ${mmss(nx.left)}`,`ปิด${nx.lbl} ${nx.r} ใน ${mmss(nx.left)}`):T('Auto-off by people count','ปิดเองตามจำนวนคน'))+' · '+sum;
   c.innerHTML=`${I.person}<span><small>${!S.auto.on?T('Auto-off paused','ปิดโหมดอัตโนมัติ'):nx?T(`${nx.lbl} ${nx.r} off in ${mmss(nx.left)}`,`ปิด${nx.lbl} ${nx.r} ใน ${mmss(nx.left)}`):T('Auto-off · people count','ปิดเองตามจำนวนคน')}</small><b>${sum}</b></span>`}
-const Auto={
-  open(){Modal.open('<div id="xs-auto-m"></div>','xs-auto-card');this.render()},
+const Auto={tab:'room',
+  open(tab){if(tab)this.tab=tab;Modal.open('<div id="xs-auto-m"></div>','xs-auto-card');this.render()},
+  showTab(t){const box=$('#xs-auto-m');if(!box)return;this.tab=t;$$('[data-ot]',box).forEach(b=>b.classList.toggle('active',b.dataset.ot===t));$$('.xs-pane',box).forEach(p=>p.hidden=p.dataset.pane!==t);if(t==='chart'){const pb=$('#xs-pph-box',box);if(pb)pb.innerHTML=peopleChart()}const c=box.closest('.xs-modal-card');if(c)c.scrollTop=0},
   render(){const box=$('#xs-auto-m');if(!box)return;const live='occupancy' in (window.VillageDataSource||{});
     const card=r=>`<div class="xs-occ" data-r="${r}">
       <div class="xs-occ-h"><b>${roomName(r)}</b><label class="xs-occ-byp" title="${T('Use the room by hand: the automation leaves it alone','ใช้งานเอง: ระบบอัตโนมัติไม่สั่งห้องนี้')}"><span>Bypass</span><span class="xs-tog"><input type="checkbox" data-byp ${S.auto.bypass[r]?'checked':''}><span></span></span></label></div>
@@ -1055,22 +1071,32 @@ const Auto={
       <div class="xs-occ-row"><span>${I.bulb}${T('Lights','ไฟ')}</span><div class="xs-bar"><i data-bl></i></div><em data-tl></em></div>
       <div class="xs-occ-row"><span>${I.snow}${T('AC','แอร์')}</span><div class="xs-bar"><i data-ba></i></div><em data-ta></em></div></div>`;
     box.innerHTML=`<div class="xs-mh"><div><small>Smart Cowork · ${live?T('people count from the camera','จำนวนคนจากกล้อง'):T('demo people count · tap − / +','จำนวนคนจำลอง · กด − / + ได้')}</small><h3>${T('People in the rooms · auto-off','คนในห้อง · ปิดเองตามจำนวนคน')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
+      <div class="xs-tabs xs-occ-tabs" id="xs-occ-tabs">${[['room',T('Rooms','คนในห้อง')],['cam',T('Cameras','กล้อง')],['book',T('Booking','การจอง')],['chart',T('Per hour','รายชั่วโมง')]].map(([k,l])=>`<button type="button" data-ot="${k}">${l}<i></i></button>`).join('')}</div>
+      <div class="xs-pane" data-pane="room">
       <div class="xs-occ-top"><label class="xs-sw"><input type="checkbox" id="xs-auto-on" ${S.auto.on?'checked':''}><span><b>${T('Automation on','เปิดโหมดอัตโนมัติ')}</b><small>${T('Off = nothing is switched automatically','ปิด = ระบบไม่สั่งอะไรเอง')}</small></span></label>
         <label class="xs-sw"><input type="checkbox" id="xs-auto-fast" ${S.auto.fast?'checked':''}><span><b>${T('Fast demo time','เร่งเวลาเดโม')}</b><small>${T('1 min = 1 s, for showing the flow','1 นาที = 1 วินาที ไว้สาธิต')}</small></span></label></div>
       <div class="xs-occ-grid">${card('A3')}${card('A4')}</div>
-      <div class="xs-occ-sec"><div class="xs-occ-sh"><b>${T('Counting cameras','กล้องนับคน')}</b><span class="xs-occ-togs"><label class="xs-sw"><input type="checkbox" id="xs-occ-zones" ${S.occZones?'checked':''}><span><b>${T('Camera views','มุมกล้องบนพื้น')}</b></span></label><label class="xs-sw"><input type="checkbox" id="xs-occ-dots" ${S.occDots?'checked':''}><span><b>${T('People dots (demo)','จุดตำแหน่งคน (ตัวอย่าง)')}</b></span></label></span></div><div class="xs-camst" id="xs-camst"></div></div>
-      <div class="xs-occ-sec"><div class="xs-occ-sh"><b>${T('Merging the two cameras','รวมผลจากกล้อง 2 ตัว')}</b><small>${T('same place + same movement = one person','ตำแหน่งเดียวกัน + เคลื่อนไหวพร้อมกัน = คนเดียว')}</small></div>
-        <div class="xs-fuse" id="xs-fuse"></div>
-        <div class="xs-occ-trow"><span class="xs-muted" style="font-size:11px">${T('People in the transition (demo)','คนในทางเชื่อม (จำลอง)')}</span><div class="xs-occ-n sm">${live?'':`<button type="button" class="xs-ib" data-td="-1">−</button>`}<strong data-tn></strong><span>${T('people','คน')}</span>${live?'':`<button type="button" class="xs-ib" data-td="1">+</button>`}</div></div></div>
-      <div class="xs-occ-sec" id="xs-book"></div>
-      <div id="xs-pph-box">${peopleChart()}</div>
       <div class="xs-occ-rules"><b>${T('Rules (backend plan)','กฎจากแผนทีมหลังบ้าน')}</b><ul>
         <li>${T(`No one for ${AUTO_LIGHT_MIN} min → lights off`,`ไม่มีคน ${AUTO_LIGHT_MIN} นาที → ปิดไฟ`)}</li><li>${T(`No one for ${AUTO_AC_MIN} min → AC off`,`ไม่มีคน ${AUTO_AC_MIN} นาที → ปิดแอร์`)}</li>
         <li>${T('17:00 → AC off · 17:15 → lights off','17:00 → ปิดแอร์ · 17:15 → ปิดไฟ')}</li><li>${T('Bypass = the room is used by hand; nothing is switched','Bypass = ใช้ห้องเอง ระบบไม่สั่งปิด')}</li></ul></div>
       <div class="xs-occ-log"><b>${T('Recent automatic actions','สั่งอัตโนมัติล่าสุด')}</b><div data-log></div></div>
+      </div>
+      <div class="xs-pane" data-pane="cam">
+      <div class="xs-occ-sec"><div class="xs-occ-sh"><b>${T('Counting cameras','กล้องนับคน')}</b><span class="xs-occ-togs"><label class="xs-sw"><input type="checkbox" id="xs-occ-zones" ${S.occZones?'checked':''}><span><b>${T('Camera views','มุมกล้องบนพื้น')}</b></span></label><label class="xs-sw"><input type="checkbox" id="xs-occ-dots" ${S.occDots?'checked':''}><span><b>${T('People dots (demo)','จุดตำแหน่งคน (ตัวอย่าง)')}</b></span></label></span></div><div class="xs-camst" id="xs-camst"></div></div>
+      <div class="xs-occ-sec"><div class="xs-occ-sh"><b>${T('Merging the two cameras','รวมผลจากกล้อง 2 ตัว')}</b><small>${T('same place + same movement = one person','ตำแหน่งเดียวกัน + เคลื่อนไหวพร้อมกัน = คนเดียว')}</small></div>
+        <div class="xs-fuse" id="xs-fuse"></div>
+        <div class="xs-occ-trow"><span class="xs-muted" style="font-size:11px">${T('People in the transition (demo)','คนในทางเชื่อม (จำลอง)')}</span><div class="xs-occ-n sm">${live?'':`<button type="button" class="xs-ib" data-td="-1">−</button>`}<strong data-tn></strong><span>${T('people','คน')}</span>${live?'':`<button type="button" class="xs-ib" data-td="1">+</button>`}</div></div></div>
+      </div>
+      <div class="xs-pane" data-pane="book">
+      <div class="xs-occ-sec" id="xs-book"></div>
+      </div>
+      <div class="xs-pane" data-pane="chart">
+      <div id="xs-pph-box">${peopleChart()}</div>
+      </div>
       <div class="xs-mf"><small class="xs-muted">${T('Real system: Cogniser cameras count people, the Edge runs these rules. Plug the count in with VillageDataSource.occupancy(room) → {n}.','ระบบจริง: กล้อง Cogniser นับคน และ Edge รันกฎเหล่านี้ · เสียบค่าจริงที่ VillageDataSource.occupancy(room) → {n}')}</small><a class="xs-btn" href="signage.html" target="_blank" rel="noopener">${T('Open signage','เปิดหน้าป้าย Signage')}</a><button class="xs-btn primary" data-close>${T('Done','เสร็จ')}</button></div>`;
     $$('[data-close]',box).forEach(b=>b.onclick=()=>Modal.close());
     $('#xs-occ-zones').onchange=e=>{S.occZones=e.target.checked;save()};
+    $$('[data-ot]',box).forEach(b=>b.onclick=()=>this.showTab(b.dataset.ot));this.showTab(this.tab);
     $('#xs-occ-dots').onchange=e=>{S.occDots=e.target.checked;save();autoTick()};
     $$('[data-td]',box).forEach(b=>b.onclick=()=>{Occ.n.TRANSITION=Math.max(0,Math.min(30,(Occ.n.TRANSITION||0)+(+b.dataset.td)));autoTick()});
     $('#xs-auto-on').onchange=e=>{S.auto.on=e.target.checked;save();this.update();renderAutoChip()};
@@ -1083,6 +1109,8 @@ const Auto={
     if(!this.pt||Date.now()-this.pt>30000){this.pt=Date.now();const pb=$('#xs-pph-box',box);if(pb)pb.innerHTML=peopleChart()}
     const live='occupancy' in (window.VillageDataSource||{}),agoS2=x=>x<60?T(`${x}s ago`,`${x} วินาทีที่แล้ว`):T(`${Math.floor(x/60)} min ago`,`${Math.floor(x/60)} นาทีที่แล้ว`);
     const cs=$('#xs-camst',box);if(cs)cs.innerHTML=cams().map(c=>{const d=CAM_DEF.find(x=>x.id===c.id)||{};return`<div class="xs-cam ${c.online?'ok':'off'}"><i style="background:${d.c||'#888'}"></i><div><b>${esc(d.id?camName(d):'#'+c.id)}</b><small>${c.online?T(`online · ${c.fps} fps · confidence ${Math.round(c.conf*100)}% · ${agoS2(c.seen)}`,`ออนไลน์ · ${c.fps} fps · ความมั่นใจ ${Math.round(c.conf*100)}% · ${agoS2(c.seen)}`):(camsOnline()?T(`offline · last seen ${agoS2(c.seen)} · the other camera keeps counting`,`ขาดการติดต่อ · เห็นล่าสุด ${agoS2(c.seen)} · อีกตัวนับแทน`):T(`offline · last seen ${agoS2(c.seen)}`,`ขาดการติดต่อ · เห็นล่าสุด ${agoS2(c.seen)}`))}</small></div><span class="xs-pill ${c.online?'ok':'bad'}">${c.online?T('Online','ออนไลน์'):T('Offline','หลุด')}</span></div>`}).join('');
+    {const off=cams().some(c=>!c.online),bt=occTotal()>OCC_CAP||(bookingNow()&&occTotal()===0)||(!bookingNow()&&occTotal()>0&&MM.wi!=null);
+      const tc=$('[data-ot="cam"]',box),tb=$('[data-ot="book"]',box);if(tc)tc.classList.toggle('dot',off);if(tb)tb.classList.toggle('dot',!!bt)}
     const fz=$('#xs-fuse',box),dt=detCache;if(fz){const c1=dt?dt.cams[1].length:0,c2=dt?dt.cams[2].length:0,both=dt?dt.people.filter(p=>p.cams.length===2).length:0,n=dt?dt.people.length:occTotal(),on=camsOnline();
       fz.innerHTML=`<div><small>${T('Camera 1 sees','กล้อง 1 เห็น')}</small><b>${c1}</b></div><div><small>${T('Camera 2 sees','กล้อง 2 เห็น')}</small><b>${c2}</b></div><div><small>${T('Raw total','รวมดิบ')}</small><b>${c1+c2}</b></div><div><small>${T('Seen by both → merged','เห็นทั้งคู่ → ตัดซ้ำ')}</small><b>${both?'−'+both:0}</b></div><div class="res"><small>${T('People (merged)','คนจริง (หลังรวม)')}</small><b>${n}</b></div>
         <p class="xs-note">${on===2?T('Each camera covers about 80–90% of the house; together about 99%. People dots (switch on above, top view): green = seen by both, blue = camera 1 only, orange = camera 2 only.','กล้องแต่ละตัวเห็นราว 80–90% ของอาคาร รวมกันราว 99% · จุดตำแหน่งคน (เปิดได้ด้านบน, มุมบน): เขียว = เห็นทั้งคู่, ฟ้า = กล้อง 1, ส้ม = กล้อง 2'):on===1?T('One camera offline: the other keeps counting, coverage drops to about 85% (its blind spots are missed).','กล้องหลุด 1 ตัว: อีกตัวนับต่อ ความครอบคลุมลดเหลือราว 85% (คนในมุมอับของตัวที่เหลือจะไม่ถูกนับ)'):T('Both cameras offline: counts are frozen and auto-off is paused.','กล้องหลุดทั้ง 2 ตัว: ค่าคนค้างไว้ และหยุดปิดเองทั้งหมด')}</p>`}

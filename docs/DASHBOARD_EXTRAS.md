@@ -187,6 +187,11 @@ The people panel (person chip) has a people-per-hour chart (A3 + A4 stacked, cap
 - `detections()` → `{at, cams:{1:[{x,z}],2:[{x,z}]}, people:[{x,z,room,cams:[1,2]}]}` in metres (web x, z = −Blender y). Optional: with only `occupancy(room)` the counts still work, without dots.
 - **Booking vs people (capacity 8):** over capacity · booked but nobody inside for 15 min (release the room?) · more people than booked · people inside with no booking for 10 min (walk-in).
 
+### UI clean-up (16 Dec, afternoon)
+- People panel in 4 tabs: rooms (auto-off, rules, log) · cameras (status, merging) · booking · per hour. A yellow dot on a tab = something needs a look; the person chip opens the cameras tab when a camera is offline.
+- Quick bar fits itself: when it is wider than the 3D view it drops button labels (icons + tooltips), then the device-count text.
+- Bell: alerts grouped as urgent / warnings, each with a category tag (people · climate · power · system · usage). "Got it" hides an alert for 1 hour; it comes back if it clears and happens again. Acknowledged alerts stay listed (collapsed) and do not count on the badge or pulse the pins.
+
 ### Edge A3-4 in System health
 The "System OK" chip opens: devices → Edge A3-4 (Raspberry Pi 5) → central server → dashboard, with the link state; the Edge card (CPU, RAM, disk, last sent, queue, round trip); what the Edge sends to the server, with the values right now; Wi-Fi/LAN devices (cameras, AC: Wi-Fi or IR still to confirm); Zigbee devices. Simulate event: "Edge A3-4 loses the server" (red link, growing queue, bell alert).
 
