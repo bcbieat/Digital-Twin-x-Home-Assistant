@@ -1,6 +1,6 @@
 /* Village Twin · dashboard extras (UI only, demo data) */
 :root{--xs-bg:rgba(8,22,30,.92);--xs-line:rgba(119,237,243,.22);--xs-acc:#77edf3;--xs-mut:#8aa3ad;--xs-txt:#e6f6f8;--xs-warn:#f5c542;--xs-bad:#ef5b5b}
-.xs-modal svg,.xs-settings svg,.xs-quickbar svg,.xs-filters svg,.xs-roomnav svg,.xs-replay svg,.xs-wx svg,.xs-help-btn svg,.xs-ask svg,.xs-room svg,.map-toolbar #xs-replay-btn svg,.map-toolbar #xs-energy-btn svg,.map-toolbar #xs-climate-btn svg,.map-toolbar #xs-settings-btn svg,.map-toolbar #xs-full-btn svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.xs-modal svg,.xs-settings svg,.xs-quickbar svg,.xs-filters svg,.xs-roomnav svg,.xs-replay svg,.xs-wx svg,.xs-help-btn svg,.xs-ask svg,.xs-room svg,.xs-campin svg,.map-toolbar #xs-replay-btn svg,.map-toolbar #xs-energy-btn svg,.map-toolbar #xs-climate-btn svg,.map-toolbar #xs-settings-btn svg,.map-toolbar #xs-full-btn svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 /* 5 · filter chips — sit right under the stage title */
 .stage-title .xs-filters{position:relative;left:auto;top:auto;display:inline-flex;margin-top:10px;pointer-events:auto}
@@ -381,3 +381,21 @@ a.xs-btn{text-decoration:none}
 .xs-cl-y{position:absolute;left:-34px;top:0;bottom:0;width:28px}.xs-cl-y span{position:absolute;right:0;transform:translateY(-50%);font:9.5px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--xs-mut)}
 .xs-cl-axis{margin-left:34px}
 @media(max-width:860px){.xs-modal-card.xs-climate-card{width:100%;height:var(--xs-vvh,100dvh);max-height:var(--xs-vvh,100dvh);border-radius:0}.xs-cl-grid{grid-template-columns:1fr}.xs-chart-h{flex-wrap:wrap;gap:6px}}
+
+/* --- people-counting cameras + people per hour --- */
+.xs-campins{position:absolute;inset:0;pointer-events:none;z-index:4}
+.xs-campin{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;border:1.5px dashed #ff9f5a;background:rgba(8,24,32,.85);color:#ffc597;display:grid;place-items:center;pointer-events:auto;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.xs-campin svg{width:18px;height:18px}
+.xs-campin>span{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);padding:5px 9px;border:1px solid rgba(255,159,90,.55);border-radius:8px;background:rgba(7,22,30,.95);font:600 10px/1.35 'Inter',sans-serif;color:#cfe5ea;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;text-align:left}
+.xs-campin>span b{display:block;color:#fff}.xs-campin:hover>span,.xs-campin:focus-visible>span{opacity:1}
+.xs-occ-cams{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:10px 0 0;font-size:11px;color:var(--xs-mut)}
+.xs-occ-cams>span{display:flex;align-items:center;gap:6px}.xs-occ-cams i{width:10px;height:10px;border-radius:3px}.xs-occ-cams .xs-sw{margin-left:auto;padding:0}
+.xs-pph{position:relative;display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:4px;border-bottom:1px solid rgba(255,255,255,.12)}
+.xs-pph .c{flex:1;height:100%;display:flex;flex-direction:column-reverse;gap:1px}
+.xs-pph .c i{display:block;border-radius:2px;min-height:0}.xs-pph .c.f{background:rgba(255,255,255,.03);border-radius:3px}
+.xs-pph .c.now{box-shadow:0 0 0 1px rgba(255,255,255,.25);border-radius:3px}
+.xs-pph-cap{position:absolute;left:0;right:0;border-top:1px dashed rgba(239,91,91,.75);pointer-events:none}
+.xs-pph-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.xs-pph-k div{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}.xs-pph-k small{display:block;color:var(--xs-mut);font-size:10.5px}
+.xs-pph-k b{font:700 13px 'JetBrains Mono',ui-monospace,monospace}.xs-pph-k .warn b{color:#f5d57a}
+@media(max-width:860px){.xs-pph-k{grid-template-columns:1fr 1fr}.xs-occ-cams .xs-sw{margin-left:0}}

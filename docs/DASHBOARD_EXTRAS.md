@@ -126,7 +126,8 @@ A full example with entity placeholders, polling through a backend proxy and com
 | `simAt(date, minute)` | `{dev:{key:on}, dim, occ, acW, temp:{acA3,acA4}, w}` | Day replay | `history/period` for the switch and AC entities, plus meter power |
 | `health()` | `{cpu, tmp, ram, sd, up, z}` | System health | System Monitor integration |
 | `zigbeeDevices()` | `[{n, r, type, lqi, seen, ok}]` | System health, top-bar chip | Zigbee2MQTT `bridge/devices` (`linkquality`, `last_seen`) |
-| `occupancy(room)` | `{n}` people in `A3` / `A4` | Auto-off, room tags, signage | People count from the camera system (Cogniser) — via the Edge / server |
+| `occupancy(room)` | `{n}` people in `A3` / `A4` | Auto-off, room tags, camera zones, signage | People count from the camera system (Cogniser) — via the Edge / server |
+| `occupancyHistory(room)` | `[{h, avg, max}]` one row per hour of today | People-per-hour chart | Hourly mean/max of the camera count (HA statistics) |
 
 ### 2 · Commands out: the `village:command` event
 
@@ -168,6 +169,10 @@ Commands go out as `village:command` with `source:'auto'`. People counts come fr
 ### Room sensors: temperature + humidity
 Thermometer button in the map toolbar → panel: both rooms now (temperature, humidity, comfort, AC, people, today min/max/avg), sensor battery / LQI / last seen, 24 h chart (temperature or humidity) with the comfort band 24–27 °C and the alert line.
 Alerts in the bell: ≥ 28.5 °C while people are inside (button "AC on · 25°" if the AC is off) · humidity ≥ 70 % · sensor silent > 15 min. The two sensors also appear in System health. Simulate events: "Room A4 sensor goes offline", "Room A4 too hot".
+
+### People-counting cameras + people per hour
+One zone per camera: camera 1 = the existing EZVIZ in A3 (NE corner) counts A3; camera 2 = the new camera for A4, drawn at the suggested SW corner (dashed orange pin — confirm the real position with the backend team). In the top view each camera's field of view is drawn on the floor (stronger when people are inside); toggle "Show camera zones on the model" in the people panel.
+The people panel (person chip) has a people-per-hour chart (A3 + A4 stacked, capacity line 8) with: busiest hour, hours in use, people-hours, and hours the AC ran with nobody inside.
 
 ### Signage page: `app/signage.html`
 For the waterproof screen in front of the house: current booking (title, host, time, progress, generated artwork), free seats out of 8, people + temperature + humidity per room, later bookings, clock.

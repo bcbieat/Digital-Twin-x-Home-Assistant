@@ -136,6 +136,7 @@ function buildUI(){
   // room tags layer (4) + cluster layer (13) + room nav (9)
   stage.appendChild(el('<div id="xs-rooms" class="xs-rooms" aria-label="Room readings"></div>'));
   stage.appendChild(el('<div id="xs-clusters" class="xs-clusters"></div>'));
+  stage.appendChild(el('<div id="xs-campins" class="xs-campins"></div>'));
   stage.appendChild(el(`<div id="xs-roomnav" class="xs-roomnav" hidden><button type="button" data-d="-1" aria-label="Previous room">${I.left}</button><b id="xs-roomnav-name"></b><button type="button" data-d="1" aria-label="Next room">${I.right}</button><button type="button" class="xs-roomnav-x" aria-label="Back to whole building">${I.x}</button></div>`));
   $$('#xs-roomnav [data-d]').forEach(b=>b.addEventListener('click',()=>Room.step(+b.dataset.d)));
   $('#xs-roomnav .xs-roomnav-x').addEventListener('click',()=>Room.exit());
@@ -210,6 +211,8 @@ function overlayLoop(){
         n.style.display=vis?'':'none';n.style.left=(cr.left-sr.left+(p.x*.5+.5)*cr.width)+'px';n.style.top=(cr.top-sr.top+(-p.y*.5+.5)*cr.height)+'px'});
       if(!Room.cur){const a=$('.xs-room[data-room="A4"]',rooms),b=$('.xs-room[data-room="A3"]',rooms);const gap=Math.hypot(parseFloat(a.style.left)-parseFloat(b.style.left),parseFloat(a.style.top)-parseFloat(b.style.top));rooms.classList.toggle('xs-tight',gap<230)}else rooms.classList.remove('xs-tight')}}
   if(frame%6===0)clusterPins(top);
+  if(frame%2===0)try{renderCamPins(top&&activeCameraMode==='topOverview')}catch(e){}
+  if(frame%10===0)try{Zones.update(activeCameraMode==='topOverview')}catch(e){}
   if(frame%30===0)renderRoomTags();
 }
 function clusterPins(top){
@@ -808,6 +811,63 @@ const Climate={tab:'t',
     $$('[data-t]',box).forEach(b=>b.onclick=()=>{this.tab=b.dataset.t;this.render()})}
 };
 
+/* ====================== PEOPLE-COUNTING CAMERAS + PEOPLE PER HOUR (16 Dec) ======================
+   Camera 1 = the existing EZVIZ in A3 (NE corner) counts A3. Camera 2 = the new camera for A4
+   (suggested SW corner; position to confirm with the backend team). One zone per camera.
+   occupancyHistory(room) → [{h, avg, max}] for each hour of today so far. */
+const CAM_DEF=[{id:1,room:'A3',pos:[6.65,2.07,-3.28],dir:[-1.05,1.5],x:[4.46,6.74],c:'#4fb3ff'},{id:2,room:'A4',pos:[0.15,2.07,-3.28],dir:[1.05,1.5],x:[0.06,2.34],c:'#ff9f5a'}];
+const camName=c=>c.id===1?T('Counting camera 1 · A3 (existing EZVIZ)','กล้องนับคน 1 · A3 (EZVIZ ตัวเดิม)'):T('Counting camera 2 · A4 (new · position to confirm)','กล้องนับคน 2 · A4 (ตัวใหม่ · รอยืนยันตำแหน่ง)');
+if(S.occZones===undefined)S.occZones=true;
+const Zones={g:null,fan:{},
+  build(){if(this.g||typeof scene==='undefined'||!scene||typeof THREE==='undefined')return;const g=this.g=new THREE.Group();g.name='WEB_PEOPLE_ZONES';
+    CAM_DEF.forEach(c=>{const ox=c.pos[0],oz=c.pos[2],a0=Math.atan2(c.dir[1],c.dir[0]),half=55*Math.PI/180,N=40,z0=-3.5,z1=-.06,[x0,x1]=c.x,Y=.05;const pts=[];
+      for(let i=0;i<=N;i++){const a=a0-half+2*half*i/N,dx=Math.cos(a),dz=Math.sin(a);let t=6;if(dx>0)t=Math.min(t,(x1-ox)/dx);if(dx<0)t=Math.min(t,(x0-ox)/dx);if(dz>0)t=Math.min(t,(z1-oz)/dz);if(dz<0)t=Math.min(t,(z0-oz)/dz);pts.push([ox+dx*t,oz+dz*t])}
+      const pos=[];for(let i=0;i<N;i++)pos.push(ox,Y,oz,pts[i][0],Y,pts[i][1],pts[i+1][0],Y,pts[i+1][1]);
+      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+      const fill=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c.c,transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));fill.renderOrder=4;
+      const lp=[[ox,oz],...pts,[ox,oz]].map(p=>new THREE.Vector3(p[0],Y+.005,p[1]));
+      const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(lp),new THREE.LineBasicMaterial({color:c.c,transparent:true,opacity:.7,depthWrite:false,toneMapped:false}));line.renderOrder=5;
+      g.add(fill,line);this.fan[c.room]={fill,line}});
+    g.visible=false;scene.add(g)},
+  update(top){if(!this.g)return;const heat=typeof heatOn!=='undefined'&&heatOn;
+    const show=top&&S.occZones&&!heat&&(S.filter==='all'||S.filter==='sensor')&&S.groups.sensor&&!Replay.on;if(this.g.visible!==show)this.g.visible=show;if(!show)return;
+    CAM_DEF.forEach(c=>{const f=this.fan[c.room];const n=occN(c.room),vis=!Room.cur||Room.cur===c.room;f.fill.visible=f.line.visible=vis;f.fill.material.opacity=n?.34:.14;f.line.material.opacity=n?1:.55})}};
+/* camera 2 marker (camera 1 already has the CCTV pin) */
+function renderCamPins(top){const layer=$('#xs-campins');if(!layer)return;
+  if(!layer.children.length){layer.innerHTML=`<button type="button" class="xs-campin" data-cam="2" aria-label="${esc(camName(CAM_DEF[1]))}">${I.cam}<span></span></button>`;$('.xs-campin',layer).addEventListener('click',()=>Auto.open())}
+  const b=$('.xs-campin',layer),show=top&&(S.filter==='all'||S.filter==='sensor')&&S.groups.sensor&&!S.hwOnly&&(!Room.cur||Room.cur==='A4');b.style.display=show?'':'none';if(!show)return;
+  const canvas=$('#scene'),cr=canvas.getBoundingClientRect(),sr=stage.getBoundingClientRect(),p=new THREE.Vector3(...CAM_DEF[1].pos).project(camera);
+  b.style.left=(cr.left-sr.left+(p.x*.5+.5)*cr.width)+'px';b.style.top=(cr.top-sr.top+(-p.y*.5+.5)*cr.height)+'px';
+  $('span',b).innerHTML=`<b>${esc(camName(CAM_DEF[1]))}</b>${T('Counts room A4 · now','นับห้อง A4 · ตอนนี้')} ${occN('A4')} ${T('people','คน')}`}
+/* live samples per hour (what the dashboard saw while open) + demo for the rest of the day */
+const occSamp={k:'',A3:{},A4:{}};
+function sampleOcc(){const d=new Date(),k=ymd(d),h=d.getHours();if(occSamp.k!==k){occSamp.k=k;occSamp.A3={};occSamp.A4={}}
+  ['A3','A4'].forEach(r=>{const n=occN(r),o=occSamp[r][h]||(occSamp[r][h]={s:0,c:0,mx:0});o.s+=n;o.c++;o.mx=Math.max(o.mx,n)})}
+const OCC_BASE={A3:[0,0,0,0,0,0,0,0,2,3,4,4,2,1,3,4,3,2,1,0,0,0,0,0],A4:[0,0,0,0,0,0,0,0,1,2,2,3,1,1,2,3,2,1,0,0,0,0,0,0]};
+function demoOccAt(d,r,h){const s=schedule(d);if(s.weekend||!inR(h*60+30,s.occ[0],s.occ[1]))return 0;const j=hashDay(d);return Math.max(0,OCC_BASE[r][h]+Math.round(Math.sin(h*1.7+j*9+(r==='A3'?0:3))))}
+function demo_occupancyHistory(r){const d=dayAt(0),H=new Date().getHours(),out=[];
+  for(let h=0;h<=H;h++){const lv=occSamp.k===ymd(d)&&occSamp[r][h];
+    if(lv)out.push({h,avg:+(lv.s/lv.c).toFixed(1),max:lv.mx});else if(h===H){const n=occN(r);out.push({h,avg:n,max:n})}else{const v=demoOccAt(d,r,h);out.push({h,avg:v,max:v?v+1:0})}}
+  return out}
+function occupancyHistory(r){try{return DataSource.occupancyHistory(r)||[]}catch(e){return[]}}
+function peopleDay(){const a=occupancyHistory('A3'),b=occupancyHistory('A4'),d=dayAt(0),H=new Date().getHours();
+  const sum=h=>((a[h]||{}).avg||0)+((b[h]||{}).avg||0);let peak=null,ph=0,used=0,waste=0;
+  for(let h=0;h<=H;h++){const v=sum(h);ph+=v;if(v>0)used++;if(v>0&&(!peak||v>peak.v))peak={h,v};
+    ['A3','A4'].forEach(r=>{const o=(r==='A3'?a:b)[h];if(o&&o.avg===0){if(h===H)waste+=active('ac'+r)?new Date().getMinutes()/60:0;else if(simAt(d,h*60+30).dev['ac'+r])waste+=1}})}
+  return{a,b,H,peak,ph,used,waste}}
+function peopleChart(){const p=peopleDay(),cap=8,mx=Math.max(cap,...p.a.map((o,h)=>o.avg+((p.b[h]||{}).avg||0)));
+  const cols=[...Array(24)].map((_,h)=>{const a=(p.a[h]||{}).avg||0,b=(p.b[h]||{}).avg||0,f=h>p.H;
+    return`<div class="c${f?' f':''}${h===p.H?' now':''}" title="${String(h).padStart(2,'0')}:00 · A3 ${a} · A4 ${b}"><i style="height:${(a/mx*100).toFixed(1)}%;background:${CAM_DEF[0].c}"></i><i style="height:${(b/mx*100).toFixed(1)}%;background:${CAM_DEF[1].c}"></i></div>`}).join('');
+  const hh=h=>`${String(h).padStart(2,'0')}:00`;
+  return`<div class="xs-chart-h"><b>${T('People per hour · today','คนต่อชั่วโมง · วันนี้')}</b><span><i class="sw" style="background:${CAM_DEF[0].c}"></i>A3 <i class="sw" style="background:${CAM_DEF[1].c}"></i>A4 <i class="sw lim"></i>${T(`capacity ${cap}`,`ความจุ ${cap}`)}</span></div>
+    <div class="xs-pph"><div class="xs-pph-cap" style="bottom:${(cap/mx*100).toFixed(1)}%"></div>${cols}</div>
+    <div class="xs-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    <div class="xs-pph-k"><div><small>${T('Busiest hour','ชั่วโมงที่คนเยอะสุด')}</small><b>${p.peak?`${hh(p.peak.h)} · ${+p.peak.v.toFixed(1)} ${T('people','คน')}`:'—'}</b></div>
+      <div><small>${T('Rooms in use','มีคนใช้ห้อง')}</small><b>${p.used} ${T('h','ชม.')}</b></div>
+      <div><small>${T('People-hours','คน-ชั่วโมง')}</small><b>${+p.ph.toFixed(1)}</b></div>
+      <div class="${p.waste>=1?'warn':''}"><small>${T('AC on with nobody inside','แอร์เปิดตอนไม่มีคน')}</small><b>≈ ${p.waste.toFixed(1)} ${T('h','ชม.')}</b></div></div>
+    <p class="xs-note">${T('Average count per hour. Hours before this page was opened are demo values; with the cameras connected they come from occupancyHistory(room).','ค่าเฉลี่ยจำนวนคนต่อชั่วโมง · ชั่วโมงก่อนเปิดหน้านี้เป็นค่าจำลอง · ตอนต่อกล้องจริงมาจาก occupancyHistory(room)')}</p>`}
+
 /* ====================== SMART COWORK: auto-off by people count (backend plan · Miro IV2026, 16 Dec) ======================
    The camera system (Cogniser) counts people per room → DataSource.occupancy(room) returns {n}.
    Rules from the plan: no one for 5 min → lights off · no one for 30 min → AC off · 17:00 AC off · 17:15 lights off.
@@ -846,7 +906,7 @@ function autoTick(){
     const rs=['A3','A4'].filter(r=>!S.auto.bypass[r]);
     const ks=w==='ac'?rs.map(r=>AUTO_ROOMS[r].ac):[...rs.flatMap(r=>AUTO_ROOMS[r].lights),...(rs.length===2?['lightMiddle']:[])];
     const on=ks.filter(active);if(on.length)autoDo(()=>on.forEach(k=>state.devices[k]=false),w==='ac'?T('17:00 → AC off','17:00 → ปิดแอร์'):T('17:15 → lights off','17:15 → ปิดไฟ'))});
-  renderAutoChip();if($('#xs-auto-m'))Auto.update();
+  sampleOcc();try{Zones.update(typeof activeCameraMode!=='undefined'&&activeCameraMode==='topOverview')}catch(e){}renderAutoChip();if($('#xs-auto-m'))Auto.update();
   /* share people + room readings with the signage page open in this browser (signage.html) */
   try{if(!autoTick.bc&&'BroadcastChannel' in window)autoTick.bc=new BroadcastChannel('iv-twin');if(autoTick.bc)autoTick.bc.postMessage({type:'state',occ:{A3:occN('A3'),A4:occN('A4')},rd:{A3:roomReading('A3'),A4:roomReading('A4')}})}catch(e){}
 }
@@ -872,16 +932,19 @@ const Auto={
       <div class="xs-occ-st" data-st></div>
       <div class="xs-occ-row"><span>${I.bulb}${T('Lights','ไฟ')}</span><div class="xs-bar"><i data-bl></i></div><em data-tl></em></div>
       <div class="xs-occ-row"><span>${I.snow}${T('AC','แอร์')}</span><div class="xs-bar"><i data-ba></i></div><em data-ta></em></div></div>`;
-    box.innerHTML=`<div class="xs-mh"><div><small>Smart Cowork · ${live?T('people count from the camera','จำนวนคนจากกล้อง'):T('demo people count · tap − / +','จำนวนคนจำลอง · กด − / + ได้')}</small><h3>${T('Auto-off by people count','ปิดเองตามจำนวนคน')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
+    box.innerHTML=`<div class="xs-mh"><div><small>Smart Cowork · ${live?T('people count from the camera','จำนวนคนจากกล้อง'):T('demo people count · tap − / +','จำนวนคนจำลอง · กด − / + ได้')}</small><h3>${T('People in the rooms · auto-off','คนในห้อง · ปิดเองตามจำนวนคน')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
       <div class="xs-occ-top"><label class="xs-sw"><input type="checkbox" id="xs-auto-on" ${S.auto.on?'checked':''}><span><b>${T('Automation on','เปิดโหมดอัตโนมัติ')}</b><small>${T('Off = nothing is switched automatically','ปิด = ระบบไม่สั่งอะไรเอง')}</small></span></label>
         <label class="xs-sw"><input type="checkbox" id="xs-auto-fast" ${S.auto.fast?'checked':''}><span><b>${T('Fast demo time','เร่งเวลาเดโม')}</b><small>${T('1 min = 1 s, for showing the flow','1 นาที = 1 วินาที ไว้สาธิต')}</small></span></label></div>
       <div class="xs-occ-grid">${card('A3')}${card('A4')}</div>
+      <div class="xs-occ-cams">${CAM_DEF.map(c=>`<span><i style="background:${c.c}"></i>${esc(camName(c))}</span>`).join('')}<label class="xs-sw"><input type="checkbox" id="xs-occ-zones" ${S.occZones?'checked':''}><span><b>${T('Show camera zones on the model','แสดงโซนกล้องบนโมเดล')}</b></span></label></div>
+      <div id="xs-pph-box">${peopleChart()}</div>
       <div class="xs-occ-rules"><b>${T('Rules (backend plan)','กฎจากแผนทีมหลังบ้าน')}</b><ul>
         <li>${T(`No one for ${AUTO_LIGHT_MIN} min → lights off`,`ไม่มีคน ${AUTO_LIGHT_MIN} นาที → ปิดไฟ`)}</li><li>${T(`No one for ${AUTO_AC_MIN} min → AC off`,`ไม่มีคน ${AUTO_AC_MIN} นาที → ปิดแอร์`)}</li>
         <li>${T('17:00 → AC off · 17:15 → lights off','17:00 → ปิดแอร์ · 17:15 → ปิดไฟ')}</li><li>${T('Bypass = the room is used by hand; nothing is switched','Bypass = ใช้ห้องเอง ระบบไม่สั่งปิด')}</li></ul></div>
       <div class="xs-occ-log"><b>${T('Recent automatic actions','สั่งอัตโนมัติล่าสุด')}</b><div data-log></div></div>
       <div class="xs-mf"><small class="xs-muted">${T('Real system: Cogniser cameras count people, the Edge runs these rules. Plug the count in with VillageDataSource.occupancy(room) → {n}.','ระบบจริง: กล้อง Cogniser นับคน และ Edge รันกฎเหล่านี้ · เสียบค่าจริงที่ VillageDataSource.occupancy(room) → {n}')}</small><a class="xs-btn" href="signage.html" target="_blank" rel="noopener">${T('Open signage','เปิดหน้าป้าย Signage')}</a><button class="xs-btn primary" data-close>${T('Done','เสร็จ')}</button></div>`;
     $$('[data-close]',box).forEach(b=>b.onclick=()=>Modal.close());
+    $('#xs-occ-zones').onchange=e=>{S.occZones=e.target.checked;save()};
     $('#xs-auto-on').onchange=e=>{S.auto.on=e.target.checked;save();this.update();renderAutoChip()};
     $('#xs-auto-fast').onchange=e=>{const t=Date.now(),m={};['A3','A4'].forEach(r=>m[r]=emptyMin(r));S.auto.fast=e.target.checked;['A3','A4'].forEach(r=>{if(Occ.empty[r]!=null)Occ.empty[r]=t-m[r]*60000/autoK()});save();this.update();renderAutoChip()};
     $$('.xs-occ',box).forEach(cd=>{const r=cd.dataset.r;
@@ -889,6 +952,7 @@ const Auto={
       $$('[data-d]',cd).forEach(b=>b.onclick=()=>{Occ.n[r]=Math.max(0,Math.min(30,(Occ.n[r]||0)+(+b.dataset.d)));autoTick()})});
     this.update()},
   update(){const box=$('#xs-auto-m');if(!box)return;
+    if(!this.pt||Date.now()-this.pt>30000){this.pt=Date.now();const pb=$('#xs-pph-box',box);if(pb)pb.innerHTML=peopleChart()}
     $$('.xs-occ',box).forEach(cd=>{const r=cd.dataset.r,s=autoState(r);cd.classList.toggle('is-empty',!s.n);cd.classList.toggle('byp',s.byp);
       $('[data-n]',cd).textContent=s.n;
       $('[data-st]',cd).innerHTML=s.off?T('Automation is off','ปิดโหมดอัตโนมัติอยู่'):s.byp?T('Bypass · used by hand, nothing is switched','Bypass · ใช้งานเอง ระบบไม่สั่งอะไร'):s.n?T('People in the room · lights and AC stay as they are','มีคนในห้อง · ไฟและแอร์ทำงานตามปกติ'):T(`No one for ${mmss(s.m)}`,`ไม่มีคนมาแล้ว ${mmss(s.m)}`);
@@ -905,7 +969,7 @@ const Auto={
    app/village_data_source.example.js) and override only the functions you have real data for.
    Shapes are documented in docs/DASHBOARD_EXTRAS.md → "Data source". */
 const DEMO_SOURCE={meter:demo_meter,acStatus:demo_acStatus,roomReading:demo_roomReading,weatherNow:demo_weatherNow,
-  dayEnergy:demo_dayEnergy,simAt:demo_simAt,health:demo_health,zigbeeDevices:demo_zigbeeDevices,occupancy:demo_occupancy,roomHistory:demo_roomHistory};
+  dayEnergy:demo_dayEnergy,simAt:demo_simAt,health:demo_health,zigbeeDevices:demo_zigbeeDevices,occupancy:demo_occupancy,roomHistory:demo_roomHistory,occupancyHistory:demo_occupancyHistory};
 const DataSource=Object.assign({},DEMO_SOURCE,(typeof window!=='undefined'&&window.VillageDataSource)||{});
 const LIVE_KEYS=Object.keys(window.VillageDataSource||{}).filter(k=>k in DEMO_SOURCE);
 function meter(r){return DataSource.meter(r)}
@@ -980,12 +1044,12 @@ function boot(){
     if(!('roomReading' in (window.VillageDataSource||{})))try{const sm=simAt(dayAt(0),nowMin());ACS.forEach(k=>{if(sm.temp[k]!=null)state.ac[k].room=Math.max(state.ac[k].set,Math.min(29,sm.temp[k]))});refresh()}catch(e){}
     if(S.dayMode==='auto')Day.auto(true);else if(S.night)try{setNight(true)}catch(e){}
     if(S.heat)try{setHeatmap(true)}catch(e){}
-    renderQuickbar();applyPinClasses();
+    renderQuickbar();applyPinClasses();try{Zones.build()}catch(e){console.warn('zones',e)}
     if(!S.welcomed&&!/[?&]nowelcome\b/.test(location.search))setTimeout(()=>Welcome.open(),350);
   };
   if(document.body.classList.contains('model-ready'))ready();
   else{const mo=new MutationObserver(()=>{if(document.body.classList.contains('model-ready')){mo.disconnect();ready()}});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}
-  window.VillageExtras={pushState,emitCommand,DataSource,DEMO_SOURCE,liveKeys:LIVE_KEYS,Health,Sched,schedTick,nextRule,downloadCSV,meter,acStatus,Sim,computeAlerts,S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt,Auto,Occ,autoTick,autoState,Climate,roomHistory};
+  window.VillageExtras={pushState,emitCommand,DataSource,DEMO_SOURCE,liveKeys:LIVE_KEYS,Health,Sched,schedTick,nextRule,downloadCSV,meter,acStatus,Sim,computeAlerts,S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt,Auto,Occ,autoTick,autoState,Climate,roomHistory,Zones,occupancyHistory,peopleDay};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

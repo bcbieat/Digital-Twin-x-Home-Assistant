@@ -30,6 +30,7 @@
     roomHum:{A3:'sensor.room_a3_humidity',A4:'sensor.room_a4_humidity'},
     roomBattery:{A3:'sensor.room_a3_battery',A4:'sensor.room_a4_battery'},
     roomLqi:{A3:'sensor.room_a3_linkquality',A4:'sensor.room_a4_linkquality'},
+    people:{A3:'sensor.camera1_a3_person_count',A4:'sensor.camera2_a4_person_count'},   // Cogniser / Frigate count per zone
     weather:'weather.home',
     piCpuTemp:'sensor.processor_temperature',piCpuLoad:'sensor.processor_use',
     piMemory:'sensor.memory_use',piDisk:'sensor.disk_use'
@@ -38,6 +39,7 @@
   /* ---- 2. poll states through the backend proxy ---- */
   const S={};            // entity_id -> {state, attributes, last_updated}
   const HIST={};         // room -> [{m, t, hum}] from your backend (optional)
+  const HIST_PEOPLE={};  // room -> [{h, avg, max}] from your backend (optional)
   let lastOk=0;
   async function poll(){
     try{
@@ -106,6 +108,11 @@
       // today so far, every 10 min: [{m, t, hum}] — fill HIST from your backend, e.g. GET /api/ha/history?room=A3
       // (Home Assistant history / long-term statistics, averaged per 10 min). Until then keep the demo curve.
       return HIST[room]||demo().roomHistory(room);
+    },
+    occupancy(room){const n=num(ENTITY.people[room]);return n==null?demo().occupancy(room):{n:Math.max(0,Math.round(n))}},
+    occupancyHistory(room){
+      // today so far, one row per hour: [{h, avg, max}] — fill HIST_PEOPLE from your backend (HA statistics mean/max per hour)
+      return HIST_PEOPLE[room]||demo().occupancyHistory(room);
     },
     // zigbeeDevices(): read Zigbee2MQTT bridge/devices (linkquality, last_seen) through the backend.
   };
