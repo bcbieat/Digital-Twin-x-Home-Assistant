@@ -1279,9 +1279,16 @@ function pushState(p){if(!p)return;const before={};powerDeviceKeys.forEach(k=>be
   powerDeviceKeys.forEach(k=>{if(before[k]!==active(k))logAct({at:Date.now(),key:k,on:active(k),src:p.source||'wall'})});}
 
 /* ---------- wrap existing functions ---------- */
+/* base deviceDefinitions has Thai-only detail lines; give English ones in EN mode so the browser's auto-translate has nothing to rewrite (that rewrite + our 2 s re-render made the rows flicker) */
+const DETAIL_EN={plugA3SE:'SE wall outlet',plugA3NE:'NE wall outlet',plugA3TransitionSouth:'Transition south outlet, beside the A3 door',acA3:'A3 air conditioner',lightA3:'A3 ceiling light switch',plugA4TransitionNorth:'Outlet beside the TV / transition north',plugA4SW:'SW wall outlet',plugA4NW:'NW wall outlet · digital clock',acA4:'A4 air conditioner',lightA4:'A4 ceiling light switch',lightMiddle:'Transition light switch',cctv:'CCTV camera',tv:'Transition TV'};
+function syncDetailLang(){try{const D=deviceDefinitions,en=currentLang!=='TH';Object.values(D).forEach(list=>list.forEach(r=>{if(r._th==null)r._th=r[2];r[2]=en&&DETAIL_EN[r[0]]?DETAIL_EN[r[0]]:r._th}))}catch(e){}}
+function prewrap(name,before){const f=window[name];if(typeof f!=='function')return;window[name]=function(){try{before()}catch(e){}return f.apply(this,arguments)}}
 function wrap(name,after){const f=window[name];if(typeof f!=='function')return;window[name]=function(){const r=f.apply(this,arguments);try{after.apply(this,arguments)}catch(e){console.warn('extras',name,e)}return r}}
 function hooks(){
   ['toggleDevice','toggleBreaker','setAC','applyPreset','commitDim','stepTemp','adjustSelectedAC','setSelectedAC'].forEach(n=>wrapCmd(n,'device'));
+  prewrap('renderControls',syncDetailLang);syncDetailLang();
+  wrap('toggleLanguage',()=>{syncDetailLang();renderControls()});
+  document.documentElement.setAttribute('translate','no');
   wrap('renderControls',()=>{renderQuickbar();const k=$('#xs-sum-kwh');if(k)k.textContent=dayEnergy(dayAt(0),nowMin()).total.toFixed(1)+' kWh';trackAc();applyMeterToRail();renderMeters();decorateRows();renderAlerts()});
   wrap('renderSelectedDashboard',k=>decorateSelected(k));
   wrap('applyPreset',()=>{LIGHTS.forEach(k=>state.dim[k]=100);refresh()});
