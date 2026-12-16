@@ -315,10 +315,15 @@ function renderQuickbar(){
 /* quick bar: drop labels step by step when it is wider than the 3D view (laptops, tablets) */
 function fitQuickbar(){const q=$('#xs-quickbar');if(!q||q.hidden)return fitToolbar();q.classList.remove('c1','c2');const st=stage?stage.clientWidth-24:1e4;const over=()=>q.scrollWidth>Math.min(st,q.clientWidth+1)||q.scrollWidth>st;
   if(over())q.classList.add('c1');if(over())q.classList.add('c2');fitToolbar()}
-/* right toolbar: on short screens it would run into the quick bar, so fold it into 2 columns */
-function fitToolbar(){const tb=$('.map-toolbar');if(!tb)return;tb.classList.remove('xs-tb2');if(getComputedStyle(tb).gridAutoFlow.includes('column'))return;
-  const a=tb.getBoundingClientRect(),s=(stage||tb.parentElement).getBoundingClientRect(),q=$('#xs-quickbar');let bad=a.top<s.top+8||a.bottom>s.bottom-8;
-  if(q&&!q.hidden){const b=q.getBoundingClientRect();if(a.left<b.right+8&&a.bottom>b.top-8)bad=true}if(bad)tb.classList.add('xs-tb2')}
+/* right toolbar: stays one tall column; on short screens slide it up so it ends above the quick bar, and use smaller buttons if it still does not fit */
+function fitToolbar(){const tb=$('.map-toolbar');if(!tb)return;tb.classList.remove('xs-tbs','xs-tbs2');tb.style.top='';tb.style.transform='';if(getComputedStyle(tb).gridAutoFlow.includes('column'))return;
+  const par=(tb.offsetParent||tb.parentElement).getBoundingClientRect(),s=(stage||tb.parentElement).getBoundingClientRect(),q=$('#xs-quickbar');
+  const lim=()=>{const a=tb.getBoundingClientRect();let lo=s.bottom-10;if(q&&!q.hidden){const b=q.getBoundingClientRect();if(a.left<b.right+8&&a.right>b.left-8)lo=Math.min(lo,b.top-10)}return lo};
+  let hi=s.top+10;{const t0=tb.getBoundingClientRect();$$('.stage-top button,.stage-top a,.stage-top input,.stage-top select').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.height&&r.left<t0.right+6&&r.right>t0.left-6)hi=Math.max(hi,r.bottom+8)})}
+  let a=tb.getBoundingClientRect();
+  if(a.height>lim()-hi){tb.classList.add('xs-tbs');a=tb.getBoundingClientRect()}
+  if(a.height>lim()-hi){tb.classList.add('xs-tbs2');a=tb.getBoundingClientRect()}
+  const lo=lim();if(a.bottom>lo||a.top<hi){const top=Math.max(hi,Math.min(a.top,lo-a.height));tb.style.transform='none';tb.style.top=(top-par.top)+'px'}}
 window.addEventListener('resize',()=>{clearTimeout(fitQuickbar.t);fitQuickbar.t=setTimeout(fitQuickbar,150)});
 function setDev(k,v){if(!(k in state.devices))return;if(v){const room=k.startsWith('acA3')||k==='lightA3'||k==='cctv'||k.startsWith('plugA3')?'A3':'A4';state.mains[room]=true;const br=k.startsWith('light')?(k==='lightA3'?'lightA3':'lightA4'):k.startsWith('ac')?k:(room==='A3'?'plugA3':'plugA4');if(br in state.breakers)state.breakers[br]=true;if(typeof pluggedInto!=='undefined'&&pluggedInto[k])state.devices[pluggedInto[k]]=true}state.devices[k]=v}
 const Quick={

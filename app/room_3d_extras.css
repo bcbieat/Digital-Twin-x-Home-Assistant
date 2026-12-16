@@ -592,6 +592,10 @@ a.xs-btn{text-decoration:none}
 .xs-td-kpi b{font-size:20px;overflow:hidden;text-overflow:ellipsis}
 .xs-td-kpi b i{margin:0 2px}
 
-/* toolbar folded into 2 columns on short screens (fitToolbar) */
-.map-toolbar.xs-tb2{grid-template-columns:34px 34px}
-.map-toolbar.xs-tb2 .toolbar-divider{grid-column:1/-1}
+/* toolbar on short screens (fitToolbar): one column, smaller buttons */
+.map-toolbar.xs-tbs{gap:3px;padding:5px}
+.map-toolbar.xs-tbs button{width:31px;height:31px}
+.map-toolbar.xs-tbs .toolbar-divider{margin:1px 3px}
+.map-toolbar.xs-tbs2{gap:1px;padding:4px}
+.map-toolbar.xs-tbs2 button{width:29px;height:29px}
+.map-toolbar.xs-tbs2 button svg{width:15px!important;height:15px!important}
