@@ -33,7 +33,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 15 ธันวาคม 2569 · สรุปผล ทดสอบจริง + เตรียมส่งต่อ + แผนนับคน (โมเดล v85)</div>
+    <div class="date">อัปเดตล่าสุด: 16 ธันวาคม 2569 · แผนวันนี้ Smart Cowork ตามแผนทีมหลังบ้าน (โมเดล v85)</div>
   </header>
 
   <div class="stats">
@@ -1132,6 +1132,42 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>.blend หลักถูก Blender บันทึกอีกรอบ ยังไม่ commit — ตรวจว่าวัตถุ/วัสดุเหมือนเดิมก่อน</li>
       </ul>
       <div class="next-box"><b>สถานะท้ายวัน 15 ธ.ค.:</b> push ครบทุก commit ของวัน · เว็บจริงอัปเดตแล้ว · งานนับคนรอข้อมูล NVR/กล้องจากทีมหลังบ้าน</div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">16 ธันวาคม 2569 · ตามแผนทีมหลังบ้าน (Miro IV2026) + Smart Cowork</span></div>
+    <article class="daily">
+      <h3>อ่านแผนทีมหลังบ้านบน Miro · ทำเดโมปิดไฟ/แอร์เองตามจำนวนคน · ทำหน้า Signage หน้าบ้าน</h3>
+      <div class="week-meta">
+        <div class="week-meta-card"><small>จุดเริ่มต้น</small><strong>v85 · VillageDataSource พร้อม</strong></div>
+        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>Smart Cowork demo</strong></div>
+        <div class="week-meta-card"><small>เป้าหมายทีม</small><strong>นับคนได้ + ส่งค่าเข้า Digital Twin</strong></div>
+      </div>
+      <h4>1. สรุปแผนทีมหลังบ้าน (Miro IV2026)</h4>
+      <ul>
+        <li><b>Smart Meeting Room / Smart Cowork:</b> ลงทะเบียนที่ Kiosk หน้า Cafe → เลือกบ้านที่จะนั่ง → ระบบเปิดให้ + ส่ง email</li>
+        <li>ป้าย Digital Signage หน้าบ้าน: ชื่องานที่จอง/Artwork · ที่ว่าง · อุณหภูมิในห้อง · จำนวนคนในห้อง</li>
+        <li>Logic จากกล้อง: ไม่มีคน 5 นาที → ปิดไฟ · ไม่มีคนต่อ 30 นาที → ปิดแอร์ · 17:00 ปิดแอร์ · 17:15 ปิดไฟ · มีทาง bypass เปิดเองได้ · กล้องใช้ระบบ Cogniser</li>
+        <li><b>IV Smart Solution:</b> เซนเซอร์อุณหภูมิ/ความชื้น + สวิตช์ไฟ (Zigbee), แอร์ (Wi-Fi), RPi + Zigbee Gateway, จอหน้าบ้านกันน้ำ — โม · กล้องนับคน (คน = 0 → ปิด) + Server — อั๋น · Flow ลงทะเบียนที่ Cafe — มิ้น</li>
+        <li>อัปเดต 15 ธ.ค.: ทุกจุดมี Edge 1 ตัว + Server กลาง (เลือก Edge ภายใน 18 ธ.ค.) · Edge ตัวแรกวางที่ A3-4 เพื่อลอง dev · กล้องเข้า V1 ภายใน 18 ธ.ค. · เช็กราคา NVR 64 ช่อง (เก็บ 7/14/30 วัน) · บ่าย 16 ธ.ค. ติดกล้องเพิ่ม 1 ตัวที่ A3-4</li>
+        <li>เป้าหมาย: 1) ทุกอย่างรันบน Edge (1 ตัวต่อ 1 จุด) มี Server กลาง 2) นับคนได้ + ส่งค่าเข้า Digital Twin</li>
+      </ul>
+      <h4>2. เดโมโหมดปิดเองตามจำนวนคน</h4>
+      <ul>
+        <li>จำลองจำนวนคนต่อห้อง + ตัวจับเวลา "ไม่มีคน" (5 นาที ปิดไฟ / 30 นาที ปิดแอร์) และเวลาตายตัว 17:00 / 17:15</li>
+        <li>ปุ่ม bypass ต่อห้อง · แจ้งเตือนในกระดิ่งเมื่อระบบปิดเอง · ค่าคนรับจาก <code>VillageDataSource</code> ได้ภายหลัง</li>
+      </ul>
+      <h4>3. หน้า Signage หน้าบ้าน</h4>
+      <ul>
+        <li>หน้าแยกแบบเต็มจอสำหรับจอหน้าบ้าน: ชื่อห้อง · ชื่องานที่จอง · ที่ว่าง · อุณหภูมิ · จำนวนคน · เวลา</li>
+        <li>ใช้ค่าชุดเดียวกับ dashboard (เดโมก่อน รอ API ระบบจองห้อง)</li>
+      </ul>
+      <h4>4. ถามทีมหลังบ้าน</h4>
+      <ul>
+        <li>แอร์คุมผ่าน Wi-Fi หรือ IR remote (IoT list เดิมเป็น IR) · กล้อง Cogniser ส่งจำนวนคนออกทางไหน (API/MQTT) · บ้าน Smart Cowork หลังไหน (แอร์ 2 + ไฟ 3 จุด)</li>
+      </ul>
+      <div class="next-box"><b>หมายเหตุ:</b> ยังไม่ต่อ Home Assistant เอง · ทุกฟีเจอร์เป็นเดโมที่เสียบค่าจริงได้ผ่าน <code>VillageDataSource</code></div>
     </article>
   </section>
 
