@@ -500,3 +500,6 @@ a.xs-btn{text-decoration:none}
 #notif-panel .incident-row strong{flex:1;font-size:11.5px;color:#e6f6f8;text-align:left}#notif-panel .incident-row small{font-size:9.5px;color:var(--xs-mut)}
 #notif-panel .incident-row i{background:#f5c542}
 #notif-panel.notif-panel{background:#0b1821}
+.xs-fresh{display:block;margin-top:2px;color:#7fe0a8!important;font-size:10.5px!important}.xs-fresh.old{color:#f5d57a!important}
+.xs-hub.stale{border-color:rgba(245,197,66,.4)}.xs-hub.stale .xs-hub-g b{opacity:.6}
+.xs-hub-g>div.warn{box-shadow:inset 0 0 0 1px rgba(245,197,66,.4)}.xs-hub-g>div.warn b{color:#f5d57a}

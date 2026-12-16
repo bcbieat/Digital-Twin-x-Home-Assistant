@@ -44,7 +44,7 @@
 | `acStatus(k)` | `{st: off\|wait\|comp\|fan\|fail, w}` | การ์ดแอร์, แจ้งเตือนแอร์ไม่ติด | สถานะแอร์ + กำลังไฟสาย 2 | 10 วินาที |
 | `dayEnergy(date, upToMin)` | kWh รวม/ห้อง/แอร์ + `hourly[24]` | หน้าพลังงาน, CSV | สถิติพลังงานของมิเตอร์ | 5 นาที |
 | `simAt(date, min)` | สถานะอุปกรณ์ ณ เวลานั้น | ย้อนดูทั้งวัน | ประวัติ switch/AC + มิเตอร์ | เมื่อเปิดย้อนดู |
-| `health()` · `zigbeeDevices()` | CPU, RAM, ดิสก์ · รายการ Zigbee + LQI | หน้า "ระบบปกติ" | System Monitor · Zigbee2MQTT | 30 วินาที |
+| `health()` · `zigbeeDevices()` | CPU, อุณหภูมิ CPU, RAM/ดิสก์ (ใช้/ทั้งหมด), เวลาบูต, สำรองข้อมูลล่าสุด, **`at` เวลาของค่า** · รายการ Zigbee + LQI | หน้า "ระบบปกติ" (ค่าเก่ากว่า 2 นาที → เหลือง "ค่าค้าง") | System Monitor · HA backup · Zigbee2MQTT | 30 วินาที |
 | `edge()` | `{serverOk, lastSync, queue, latency, sw}` | หน้า "ระบบปกติ" (Edge A3-4) | heartbeat ของ Edge จาก Server | 30 วินาที |
 | `weatherNow()` | `{t, hum, icon, label}` | ชิปอากาศ | `weather.*` | 10 นาที |
 

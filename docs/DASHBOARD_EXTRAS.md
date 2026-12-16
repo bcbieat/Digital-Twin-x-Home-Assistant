@@ -124,14 +124,14 @@ A full example with entity placeholders, polling through a backend proxy and com
 | `weatherNow()` | `{t, hum, icon, label}` | Top-bar weather chip | `weather.*` |
 | `dayEnergy(date, upToMinute)` | `{total, A3, A4, acA3, acA4, otherA3, otherA4, lights, plugs, tv, cctv, acRun:{acA3,acA4}, hourly[24]}` in kWh (`acRun` in hours) | Energy panel, CSV, meter-card kWh | `recorder/statistics_during_period` on the meter energy sensors. The `lights`, `plugs`, `tv` and `cctv` fields can stay 0 with real meters. |
 | `simAt(date, minute)` | `{dev:{key:on}, dim, occ, acW, temp:{acA3,acA4}, w}` | Day replay | `history/period` for the switch and AC entities, plus meter power |
-| `health()` | `{cpu, tmp, ram, sd, up, z}` | System health | System Monitor integration |
+| `health()` | `{cpu, tmp, ram, ramTotal, sd, sdTotal, boot (ms), backup (ms\|null), at (ms of the reading), z}` | System health; readings older than 2 min turn the Edge card yellow ("stale"), a backup older than 36 h is flagged | System Monitor (`processor_use`, `processor_temperature`, `memory_use/free`, `disk_use/free`, `last_boot`) + HA backup sensor |
 | `zigbeeDevices()` | `[{n, r, type, lqi, seen, ok}]` | System health, top-bar chip | Zigbee2MQTT `bridge/devices` (`linkquality`, `last_seen`) |
 | `occupancy(room)` | `{n}` people in `A3` / `A4` | Auto-off, room tags, camera zones, signage | People count from the camera system (Cogniser) — via the Edge / server |
 | `occupancyHistory(room)` | `[{h, avg, max}]` one row per hour of today | People-per-hour chart | Hourly mean/max of the camera count (HA statistics) |
 | `detections()` | `{at, cams:{1:[{x,z}],2:[{x,z}]}, people:[{x,z,room,cams}]}` | People dots on the model, merge summary | Floor positions from both cameras, merged on the Edge |
 | `cameras()` | `[{id, room, online, seen (s), fps, conf (0–1)}]` | People panel, system health, camera-2 pin, alerts; offline camera → auto-off paused for that room | Camera system (Cogniser) status through the Edge |
 | `bookingsToday()` | `[{title, start:'HH:MM', end:'HH:MM', seats}]` | Booking vs people inside, no-show / walk-in alerts | Booking portal API |
-| `edge()` | `{id, site, serverOk, lastSync (s), queue, latency (ms\|null), sw}` | System health: topology, Edge card, alert when the Edge cannot reach the server | Edge heartbeat stored by the central server (`config/edge_payload.example.json`) |
+| `edge()` | `{id, site, serverOk, lastSync (s), queue, latency (ms\|null), sw, model, acLink:{acA3,acA4}}` (`'ir'`, `'wifi'` or `null` = not confirmed) | System health: topology, Edge card, alert when the Edge cannot reach the server | Edge heartbeat stored by the central server (`config/edge_payload.example.json`) |
 
 ### 2 · Commands out: the `village:command` event
 

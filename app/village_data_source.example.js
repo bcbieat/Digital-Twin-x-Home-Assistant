@@ -33,7 +33,10 @@
     people:{A3:'sensor.camera1_a3_person_count',A4:'sensor.camera2_a4_person_count'},   // Cogniser / Frigate count per zone
     weather:'weather.home',
     piCpuTemp:'sensor.processor_temperature',piCpuLoad:'sensor.processor_use',
-    piMemory:'sensor.memory_use',piDisk:'sensor.disk_use'
+    piMemory:'sensor.memory_use',piMemoryFree:'sensor.memory_free',             // MiB (System Monitor)
+    piDisk:'sensor.disk_use',piDiskFree:'sensor.disk_free',                      // GiB
+    piLastBoot:'sensor.last_boot',backupLast:'sensor.backup_last_successful_automatic_backup',
+    acLink:{acA3:null,acA4:null}   // 'ir' or 'wifi' once the backend team confirms how each AC is controlled
   };
 
   /* ---- 2. poll states through the backend proxy ---- */
@@ -95,8 +98,16 @@
     },
     weatherNow(){const e=S[ENTITY.weather];if(!e)return demo().weatherNow();
       const d=demo().weatherNow();return Object.assign(d,{t:+e.attributes.temperature,hum:+e.attributes.humidity})},
-    health(){const d=demo().health();return Object.assign(d,{
-      tmp:num(ENTITY.piCpuTemp)??d.tmp,cpu:num(ENTITY.piCpuLoad)??d.cpu})},
+    health(){
+      // every field the system-health panel shows; anything missing falls back to the demo value
+      const d=demo().health(),mu=num(ENTITY.piMemory),mf=num(ENTITY.piMemoryFree),du=num(ENTITY.piDisk),df=num(ENTITY.piDiskFree);
+      const t=id=>S[id]&&S[id].state&&!isNaN(Date.parse(S[id].state))?Date.parse(S[id].state):null;
+      const at=Math.max(0,...[ENTITY.piCpuTemp,ENTITY.piCpuLoad,ENTITY.piMemory].map(id=>S[id]?Date.parse(S[id].last_updated):0));
+      return Object.assign(d,{tmp:num(ENTITY.piCpuTemp)??d.tmp,cpu:num(ENTITY.piCpuLoad)??d.cpu,
+        ram:mu!=null?+(mu/1024).toFixed(2):d.ram,ramTotal:mu!=null&&mf!=null?Math.round((mu+mf)/1024):d.ramTotal,
+        sd:du??d.sd,sdTotal:du!=null&&df!=null?Math.round(du+df):d.sdTotal,
+        boot:t(ENTITY.piLastBoot)??d.boot,backup:t(ENTITY.backupLast)??d.backup,at:at||d.at});
+    },
     // dayEnergy(date,upToMin) and simAt(date,minute): replace with HA history/statistics when ready.
     roomReading(room){
       // A3 / A4 have a sensor; the transition is estimated from both rooms (est:true)
@@ -134,7 +145,7 @@
       // heartbeat of Edge A3-4 as stored by the server — see config/edge_payload.example.json
       if(!EDGE)return demo().edge();
       const age=Math.round((Date.now()-Date.parse(EDGE.sentAt))/1000);
-      return{id:EDGE.edge,site:EDGE.site,serverOk:age<90,lastSync:age,queue:(EDGE.heartbeat&&EDGE.heartbeat.queue)||0,latency:null,sw:'Home Assistant · Zigbee2MQTT'};
+      return{id:EDGE.edge,site:EDGE.site,serverOk:age<90,lastSync:age,queue:(EDGE.heartbeat&&EDGE.heartbeat.queue)||0,latency:null,sw:'Home Assistant · Zigbee2MQTT',model:'Raspberry Pi 5',acLink:ENTITY.acLink};
     },
     // zigbeeDevices(): read Zigbee2MQTT bridge/devices (linkquality, last_seen) through the backend.
   };
