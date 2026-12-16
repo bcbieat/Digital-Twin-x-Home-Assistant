@@ -291,7 +291,7 @@ html.xs-modal-open,html.xs-modal-open body{overflow:hidden;overscroll-behavior:n
 /* mobile modals: full-screen sheet that fits the visible viewport (iOS 100vh includes the URL bar) */
 @media(max-width:860px){
   .xs-modal{padding:0;place-items:stretch;height:100dvh;height:var(--xs-vvh,100dvh);bottom:auto}
-  .xs-modal-card,.xs-modal-card.xs-energy-card,.xs-modal-card.xs-welcome,.xs-modal-card.xs-health-card,.xs-modal-card.xs-sched-card{width:100%;height:100dvh;max-height:100dvh;height:var(--xs-vvh,100dvh);max-height:var(--xs-vvh,100dvh);border-radius:0;border:0;padding:0 14px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .xs-modal-card,.xs-modal-card.xs-energy-card,.xs-modal-card.xs-welcome,.xs-modal-card.xs-health-card,.xs-modal-card.xs-sched-card,.xs-modal-card.xs-auto-card{width:100%;height:100dvh;max-height:100dvh;height:var(--xs-vvh,100dvh);max-height:var(--xs-vvh,100dvh);border-radius:0;border:0;padding:0 14px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .xs-modal-card .xs-mh,.xs-modal-card .xs-w-hero{position:sticky;top:0;z-index:3;margin:0 -14px 10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#0a1a22;border-bottom:1px solid rgba(255,255,255,.08)}
   .xs-modal-card .xs-x{width:38px;height:38px;background:rgba(255,255,255,.1)}
   .xs-modal-card .xs-mf{position:sticky;bottom:0;z-index:3;margin:14px -14px 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:#0a1a22;border-top:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
@@ -332,4 +332,28 @@ html.xs-modal-open,html.xs-modal-open body{overflow:hidden;overscroll-behavior:n
   .xs-w-ctl td:nth-child(2){display:none}.xs-w-ctl th:nth-child(2){display:none}
   .xs-w-ctl td:nth-child(4),.xs-w-ctl th:nth-child(4){display:none}
   .xs-room{padding:3px 6px}.xs-room b{font-size:10px}.xs-room span{font-size:9.5px;gap:5px}
+}
+
+/* --- Smart Cowork: auto-off by people count --- */
+.xs-autochip svg{color:#7fe0a8!important}.xs-autochip.pending svg{color:#f5c542!important}.xs-autochip.pending small{color:#f5d57a}.xs-autochip.off{opacity:.65}
+.xs-room .xs-p svg{color:#7fe0a8}.xs-room .xs-p.zero{color:#8aa3ad}.xs-room .xs-p.zero svg{color:#8aa3ad}
+.xs-modal-card.xs-auto-card{width:min(720px,100%)}
+.xs-occ-top{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.xs-occ-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xs-occ{padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:8px}
+.xs-occ.is-empty{border-color:rgba(245,197,66,.3)}.xs-occ.byp{border-style:dashed;opacity:.85}
+.xs-occ-h{display:flex;justify-content:space-between;align-items:center}
+.xs-occ-byp{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--xs-mut);cursor:pointer}
+.xs-occ-n{display:flex;align-items:center;gap:10px}.xs-occ-n strong{font:700 30px 'JetBrains Mono',ui-monospace,monospace;min-width:36px;text-align:center}.xs-occ-n span{color:var(--xs-mut);font-size:12px;margin-right:auto}
+.xs-occ-n .xs-ib{width:34px;height:34px;font-size:18px}
+.xs-occ.is-empty .xs-occ-n strong{color:#f5c542}
+.xs-occ-st{font-size:11.5px;color:#cfe5ea;min-height:16px}
+.xs-occ-row{display:grid;grid-template-columns:64px 1fr 98px;align-items:center;gap:8px;font-size:11px}
+.xs-occ-row span{display:flex;align-items:center;gap:5px;color:var(--xs-mut)}.xs-occ-row svg{width:13px;height:13px}
+.xs-occ-row em{font-style:normal;text-align:right;font:600 10.5px 'JetBrains Mono',ui-monospace,monospace;color:#cfe5ea}
+.xs-occ-rules,.xs-occ-log{margin-top:12px;font-size:11.5px}.xs-occ-rules ul{margin:6px 0 0;padding-left:18px;color:#cfe5ea}.xs-occ-rules li{margin:2px 0}
+.xs-occ-log [data-log]{margin-top:6px;display:grid;gap:4px}.xs-occ-log code{color:var(--xs-acc);margin-right:6px}
+@media(max-width:860px){
+  .xs-modal-card.xs-auto-card{width:100%;height:var(--xs-vvh,100dvh);max-height:var(--xs-vvh,100dvh);border-radius:0}
+  .xs-occ-top,.xs-occ-grid{grid-template-columns:1fr}
 }
