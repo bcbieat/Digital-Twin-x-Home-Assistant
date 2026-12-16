@@ -1,6 +1,6 @@
 /* Village Twin · dashboard extras (UI only, demo data) */
 :root{--xs-bg:rgba(8,22,30,.92);--xs-line:rgba(119,237,243,.22);--xs-acc:#77edf3;--xs-mut:#8aa3ad;--xs-txt:#e6f6f8;--xs-warn:#f5c542;--xs-bad:#ef5b5b}
-.xs-modal svg,.xs-settings svg,.xs-quickbar svg,.xs-filters svg,.xs-roomnav svg,.xs-replay svg,.xs-wx svg,.xs-help-btn svg,.xs-ask svg,.xs-room svg,.xs-campin svg,.map-toolbar #xs-replay-btn svg,.map-toolbar #xs-energy-btn svg,.map-toolbar #xs-climate-btn svg,.map-toolbar #xs-log-btn svg,.map-toolbar #xs-settings-btn svg,.map-toolbar #xs-full-btn svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.xs-modal svg,.xs-settings svg,.xs-quickbar svg,.xs-filters svg,.xs-roomnav svg,.xs-replay svg,.xs-wx svg,.xs-help-btn svg,.xs-ask svg,.xs-room svg,.xs-campin svg,.map-toolbar #xs-replay-btn svg,.map-toolbar #xs-energy-btn svg,.map-toolbar #xs-climate-btn svg,.map-toolbar #xs-log-btn svg,.map-toolbar #xs-settings-btn svg,.map-toolbar #xs-full-btn svg,.map-toolbar #xs-today-btn svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 /* 5 · filter chips — sit right under the stage title */
 .stage-title .xs-filters{position:relative;left:auto;top:auto;display:inline-flex;margin-top:10px;pointer-events:auto}
@@ -51,7 +51,7 @@
 .stage.xs-replaying .stage-bottom{display:none}
 
 /* toolbar extras */
-.map-toolbar #xs-replay-btn svg,.map-toolbar #xs-energy-btn svg,.map-toolbar #xs-climate-btn svg,.map-toolbar #xs-log-btn svg,.map-toolbar #xs-settings-btn svg,.map-toolbar #xs-full-btn svg{width:18px;height:18px}
+.map-toolbar #xs-replay-btn svg,.map-toolbar #xs-energy-btn svg,.map-toolbar #xs-climate-btn svg,.map-toolbar #xs-log-btn svg,.map-toolbar #xs-settings-btn svg,.map-toolbar #xs-full-btn svg,.map-toolbar #xs-today-btn svg{width:18px;height:18px}
 
 /* 7 · weather chip */
 .xs-wx{display:flex;align-items:center;gap:7px;height:34px;padding:0 10px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.03);color:var(--xs-txt);font-family:inherit;cursor:pointer;white-space:nowrap}
@@ -591,3 +591,7 @@ a.xs-btn{text-decoration:none}
 .xs-td-chart .bk rect{stroke:rgba(139,156,255,.35)}
 .xs-td-kpi b{font-size:20px;overflow:hidden;text-overflow:ellipsis}
 .xs-td-kpi b i{margin:0 2px}
+
+/* toolbar folded into 2 columns on short screens (fitToolbar) */
+.map-toolbar.xs-tb2{grid-template-columns:34px 34px}
+.map-toolbar.xs-tb2 .toolbar-divider{grid-column:1/-1}
