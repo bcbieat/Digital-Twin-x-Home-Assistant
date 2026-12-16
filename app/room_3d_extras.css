@@ -437,3 +437,4 @@ a.xs-btn{text-decoration:none}
 .xs-fuse b{font:700 16px 'JetBrains Mono',ui-monospace,monospace}.xs-fuse .res{background:rgba(127,224,168,.1);box-shadow:inset 0 0 0 1px rgba(127,224,168,.35)}.xs-fuse .res b{color:#7fe0a8}
 .xs-fuse .xs-note{grid-column:1/-1;margin:2px 0 0}
 @media(max-width:860px){.xs-fuse{grid-template-columns:repeat(2,1fr)}.xs-fuse .res{grid-column:1/-1}}
+.xs-occ-togs{display:flex;gap:14px;flex-wrap:wrap}
