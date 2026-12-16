@@ -875,7 +875,8 @@ const Zones={g:null,fan:{},
 /* camera 2 marker (camera 1 already has the CCTV pin) */
 function renderCamPins(top){const layer=$('#xs-campins');if(!layer)return;
   if(!layer.children.length){layer.innerHTML=`<button type="button" class="xs-campin" data-cam="2" aria-label="${esc(camName(CAM_DEF[1]))}">${I.cam}<span></span></button>`;$('.xs-campin',layer).addEventListener('click',()=>Auto.open())}
-  const b=$('.xs-campin',layer),show=top&&(S.filter==='all'||S.filter==='sensor')&&S.groups.sensor&&!S.hwOnly&&(!Room.cur||Room.cur==='A4');b.style.display=show?'':'none';if(!show)return;
+  const near=camera.position.distanceTo(new THREE.Vector3(...CAM_DEF[1].pos))<2.4; /* close up: show the camera model itself, not the pin */
+  const b=$('.xs-campin',layer),show=top&&!near&&(S.filter==='all'||S.filter==='sensor')&&S.groups.sensor&&!S.hwOnly&&(!Room.cur||Room.cur==='A4');b.style.display=show?'':'none';if(!show)return;
   const canvas=$('#scene'),cr=canvas.getBoundingClientRect(),sr=stage.getBoundingClientRect(),p=new THREE.Vector3(...CAM_DEF[1].pos).project(camera);
   b.style.left=(cr.left-sr.left+(p.x*.5+.5)*cr.width)+'px';b.style.top=(cr.top-sr.top+(-p.y*.5+.5)*cr.height)+'px';
   $('span',b).innerHTML=`<b>${esc(camName(CAM_DEF[1]))}</b>${T('Counts room A4 · now','นับห้อง A4 · ตอนนี้')} ${occN('A4')} ${T('people','คน')}`}
