@@ -26,7 +26,10 @@
           acEnergy:'sensor.meter_a4_clamp2_energy'}},
     lights:{lightA3:'switch.light_a3',lightMiddle:'switch.light_transition',lightA4:'switch.light_a4'},
     ac:{acA3:'climate.ac_a3',acA4:'climate.ac_a4'},          // e.g. SmartIR climate entities on the IR remote
-    roomTemp:{A3:null,A4:null,TRANSITION:null},              // no room sensors in the list yet → keep demo
+    roomTemp:{A3:'sensor.room_a3_temperature',A4:'sensor.room_a4_temperature'},   // Zigbee temp/humidity sensor (16 Dec plan)
+    roomHum:{A3:'sensor.room_a3_humidity',A4:'sensor.room_a4_humidity'},
+    roomBattery:{A3:'sensor.room_a3_battery',A4:'sensor.room_a4_battery'},
+    roomLqi:{A3:'sensor.room_a3_linkquality',A4:'sensor.room_a4_linkquality'},
     weather:'weather.home',
     piCpuTemp:'sensor.processor_temperature',piCpuLoad:'sensor.processor_use',
     piMemory:'sensor.memory_use',piDisk:'sensor.disk_use'
@@ -34,6 +37,7 @@
 
   /* ---- 2. poll states through the backend proxy ---- */
   const S={};            // entity_id -> {state, attributes, last_updated}
+  const HIST={};         // room -> [{m, t, hum}] from your backend (optional)
   let lastOk=0;
   async function poll(){
     try{
@@ -87,9 +91,22 @@
     weatherNow(){const e=S[ENTITY.weather];if(!e)return demo().weatherNow();
       const d=demo().weatherNow();return Object.assign(d,{t:+e.attributes.temperature,hum:+e.attributes.humidity})},
     health(){const d=demo().health();return Object.assign(d,{
-      tmp:num(ENTITY.piCpuTemp)??d.tmp,cpu:num(ENTITY.piCpuLoad)??d.cpu})}
+      tmp:num(ENTITY.piCpuTemp)??d.tmp,cpu:num(ENTITY.piCpuLoad)??d.cpu})},
     // dayEnergy(date,upToMin) and simAt(date,minute): replace with HA history/statistics when ready.
-    // roomReading(room): keep demo until room temperature/humidity sensors exist.
+    roomReading(room){
+      // A3 / A4 have a sensor; the transition is estimated from both rooms (est:true)
+      if(room==='TRANSITION'){const a=this.roomReading('A3'),b=this.roomReading('A4');
+        if(a.offline||b.offline)return demo().roomReading(room);return{t:+((a.t+b.t)/2+.4).toFixed(1),hum:Math.round((a.hum+b.hum)/2),est:true}}
+      const e=S[ENTITY.roomTemp[room]];if(!e)return demo().roomReading(room);
+      const seen=Math.round((Date.now()-Date.parse(e.last_updated))/1000);
+      return{t:+num(ENTITY.roomTemp[room]),hum:Math.round(num(ENTITY.roomHum[room])??0),bat:num(ENTITY.roomBattery[room]),
+             lqi:num(ENTITY.roomLqi[room]),seen,offline:e.state==='unavailable'||seen>15*60};
+    },
+    roomHistory(room){
+      // today so far, every 10 min: [{m, t, hum}] — fill HIST from your backend, e.g. GET /api/ha/history?room=A3
+      // (Home Assistant history / long-term statistics, averaged per 10 min). Until then keep the demo curve.
+      return HIST[room]||demo().roomHistory(room);
+    },
     // zigbeeDevices(): read Zigbee2MQTT bridge/devices (linkquality, last_seen) through the backend.
   };
 })();

@@ -1,6 +1,6 @@
 /* Village Twin · dashboard extras (UI only, demo data) */
 :root{--xs-bg:rgba(8,22,30,.92);--xs-line:rgba(119,237,243,.22);--xs-acc:#77edf3;--xs-mut:#8aa3ad;--xs-txt:#e6f6f8;--xs-warn:#f5c542;--xs-bad:#ef5b5b}
-.xs-modal svg,.xs-settings svg,.xs-quickbar svg,.xs-filters svg,.xs-roomnav svg,.xs-replay svg,.xs-wx svg,.xs-help-btn svg,.xs-ask svg,.xs-room svg,.map-toolbar #xs-replay-btn svg,.map-toolbar #xs-energy-btn svg,.map-toolbar #xs-settings-btn svg,.map-toolbar #xs-full-btn svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.xs-modal svg,.xs-settings svg,.xs-quickbar svg,.xs-filters svg,.xs-roomnav svg,.xs-replay svg,.xs-wx svg,.xs-help-btn svg,.xs-ask svg,.xs-room svg,.map-toolbar #xs-replay-btn svg,.map-toolbar #xs-energy-btn svg,.map-toolbar #xs-climate-btn svg,.map-toolbar #xs-settings-btn svg,.map-toolbar #xs-full-btn svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 /* 5 · filter chips — sit right under the stage title */
 .stage-title .xs-filters{position:relative;left:auto;top:auto;display:inline-flex;margin-top:10px;pointer-events:auto}
@@ -51,7 +51,7 @@
 .stage.xs-replaying .stage-bottom{display:none}
 
 /* toolbar extras */
-.map-toolbar #xs-replay-btn svg,.map-toolbar #xs-energy-btn svg,.map-toolbar #xs-settings-btn svg,.map-toolbar #xs-full-btn svg{width:18px;height:18px}
+.map-toolbar #xs-replay-btn svg,.map-toolbar #xs-energy-btn svg,.map-toolbar #xs-climate-btn svg,.map-toolbar #xs-settings-btn svg,.map-toolbar #xs-full-btn svg{width:18px;height:18px}
 
 /* 7 · weather chip */
 .xs-wx{display:flex;align-items:center;gap:7px;height:34px;padding:0 10px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.03);color:var(--xs-txt);font-family:inherit;cursor:pointer;white-space:nowrap}
@@ -291,7 +291,7 @@ html.xs-modal-open,html.xs-modal-open body{overflow:hidden;overscroll-behavior:n
 /* mobile modals: full-screen sheet that fits the visible viewport (iOS 100vh includes the URL bar) */
 @media(max-width:860px){
   .xs-modal{padding:0;place-items:stretch;height:100dvh;height:var(--xs-vvh,100dvh);bottom:auto}
-  .xs-modal-card,.xs-modal-card.xs-energy-card,.xs-modal-card.xs-welcome,.xs-modal-card.xs-health-card,.xs-modal-card.xs-sched-card,.xs-modal-card.xs-auto-card{width:100%;height:100dvh;max-height:100dvh;height:var(--xs-vvh,100dvh);max-height:var(--xs-vvh,100dvh);border-radius:0;border:0;padding:0 14px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .xs-modal-card,.xs-modal-card.xs-energy-card,.xs-modal-card.xs-welcome,.xs-modal-card.xs-health-card,.xs-modal-card.xs-sched-card,.xs-modal-card.xs-auto-card,.xs-modal-card.xs-climate-card{width:100%;height:100dvh;max-height:100dvh;height:var(--xs-vvh,100dvh);max-height:var(--xs-vvh,100dvh);border-radius:0;border:0;padding:0 14px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .xs-modal-card .xs-mh,.xs-modal-card .xs-w-hero{position:sticky;top:0;z-index:3;margin:0 -14px 10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#0a1a22;border-bottom:1px solid rgba(255,255,255,.08)}
   .xs-modal-card .xs-x{width:38px;height:38px;background:rgba(255,255,255,.1)}
   .xs-modal-card .xs-mf{position:sticky;bottom:0;z-index:3;margin:14px -14px 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:#0a1a22;border-top:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
@@ -358,3 +358,26 @@ html.xs-modal-open,html.xs-modal-open body{overflow:hidden;overscroll-behavior:n
   .xs-occ-top,.xs-occ-grid{grid-template-columns:1fr}
 }
 a.xs-btn{text-decoration:none}
+
+/* --- room sensors: temperature + humidity --- */
+.xs-room.off{opacity:.75}.xs-room.off .xs-t,.xs-room.off .xs-h{color:#f5d57a}
+.xs-modal-card.xs-climate-card{width:min(760px,100%)}
+.xs-cl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xs-cl-room{padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:6px}
+.xs-cl-room.warn{border-color:rgba(245,197,66,.35)}.xs-cl-room.bad{border-color:rgba(239,91,91,.45)}.xs-cl-room.off{border-style:dashed}
+.xs-cl-h{display:flex;justify-content:space-between;align-items:center}.xs-cl-h b{display:flex;align-items:center;gap:7px;font-size:13px}.xs-cl-h b i{width:10px;height:10px;border-radius:3px}
+.xs-cl-v{display:flex;gap:18px;align-items:baseline}.xs-cl-v span{display:flex;align-items:baseline;gap:4px}.xs-cl-v svg{width:16px;height:16px;align-self:center;color:var(--xs-mut)}
+.xs-cl-v b{font:700 28px/1 'JetBrains Mono',ui-monospace,monospace}.xs-cl-v em{font-style:normal;color:var(--xs-mut);font-size:12px}
+.xs-cl-room.bad .xs-cl-v span:first-child b{color:#ff9a9a}.xs-cl-room.warn .xs-cl-v span:first-child b{color:#f5d57a}
+.xs-cl-meta{font-size:11.5px;color:#cfe5ea}.xs-cl-meta b{font-family:'JetBrains Mono',ui-monospace,monospace}
+.xs-cl-sensor{display:flex;align-items:center;gap:6px;margin-top:2px;padding-top:7px;border-top:1px solid rgba(255,255,255,.06);font-size:10.5px;color:var(--xs-mut)}.xs-cl-sensor svg{width:13px;height:13px;flex:none}
+.xs-tabs.sm{margin:0}.xs-tabs.sm button{height:24px;padding:0 10px;font-size:11px}
+.sw.band{background:rgba(127,224,168,.35);height:8px}.sw.lim{background:#ef5b5b;height:2px}
+.xs-cl-chart{position:relative;height:170px;margin-left:34px;border-bottom:1px solid rgba(255,255,255,.12)}
+.xs-cl-chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.xs-cl-chart polyline{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.xs-cl-chart .band{fill:rgba(127,224,168,.1);stroke:none}.xs-cl-chart .grid{stroke:rgba(255,255,255,.06);stroke-width:1}
+.xs-cl-chart .lim{stroke:#ef5b5b;stroke-width:1;stroke-dasharray:4 4;opacity:.8}.xs-cl-chart .now{stroke:rgba(255,255,255,.35);stroke-width:1;stroke-dasharray:2 3}
+.xs-cl-y{position:absolute;left:-34px;top:0;bottom:0;width:28px}.xs-cl-y span{position:absolute;right:0;transform:translateY(-50%);font:9.5px/1 'JetBrains Mono',ui-monospace,monospace;color:var(--xs-mut)}
+.xs-cl-axis{margin-left:34px}
+@media(max-width:860px){.xs-modal-card.xs-climate-card{width:100%;height:var(--xs-vvh,100dvh);max-height:var(--xs-vvh,100dvh);border-radius:0}.xs-cl-grid{grid-template-columns:1fr}.xs-chart-h{flex-wrap:wrap;gap:6px}}

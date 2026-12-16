@@ -119,7 +119,8 @@ A full example with entity placeholders, polling through a backend proxy and com
 |---|---|---|---|
 | `meter(room)` with room `'A3'` or `'A4'` | `{V, A, W, PF, acW, other, pct}`, or `{offline:true}`, or `{…, outage:true}` | Meter cards, Building health, alerts, energy "now" | The clamp meter on that board: voltage, current, power, PF, and clamp 2 power. `pct = A / 63 × 100` |
 | `acStatus(k)` with k `'acA3'` or `'acA4'` | `{st, w}`, where `st` is `off`, `wait`, `comp`, `fan` or `fail` | Device rows, selected AC card, AC pin, "not responding" alert | AC entity state plus the clamp-2 power: above 500 W = `comp`, above 40 W = `fan`, near 0 W = `fail` |
-| `roomReading(room)` with room `'A3'`, `'A4'` or `'TRANSITION'` | `{t, hum}` | Room tags, "ask" answers | Room temperature/humidity sensor (not in the list yet: keep demo) |
+| `roomReading(room)` with room `'A3'`, `'A4'` or `'TRANSITION'` | `{t, hum, bat?, lqi?, seen? (s), offline?, est?}` | Room tags, temperature panel, alerts, system health, signage, "ask" answers | Zigbee temp/humidity sensor, one per room (16 Dec plan). Transition has no sensor: `est:true` |
+| `roomHistory(room)` | `[{m, t, hum}]` today, every 10 min (`m` = minute of the day) | 24 h chart in the temperature panel | Home Assistant history / statistics through the backend |
 | `weatherNow()` | `{t, hum, icon, label}` | Top-bar weather chip | `weather.*` |
 | `dayEnergy(date, upToMinute)` | `{total, A3, A4, acA3, acA4, otherA3, otherA4, lights, plugs, tv, cctv, acRun:{acA3,acA4}, hourly[24]}` in kWh (`acRun` in hours) | Energy panel, CSV, meter-card kWh | `recorder/statistics_during_period` on the meter energy sensors. The `lights`, `plugs`, `tv` and `cctv` fields can stay 0 with real meters. |
 | `simAt(date, minute)` | `{dev:{key:on}, dim, occ, acW, temp:{acA3,acA4}, w}` | Day replay | `history/period` for the switch and AC entities, plus meter power |
@@ -163,6 +164,10 @@ Chip with a person icon in the quick bar → panel. Rules from the plan, run in 
 | Bypass (per room) | Nothing is switched automatically — the room is used by hand |
 
 Commands go out as `village:command` with `source:'auto'`. People counts come from `DataSource.occupancy(room)`; push them with `VillageExtras.pushState({occupancy:{A3:2, A4:0}})`. "Fast demo time" makes 1 min = 1 s for showing the flow. In the real system the Edge runs these rules; the dashboard only shows them.
+
+### Room sensors: temperature + humidity
+Thermometer button in the map toolbar → panel: both rooms now (temperature, humidity, comfort, AC, people, today min/max/avg), sensor battery / LQI / last seen, 24 h chart (temperature or humidity) with the comfort band 24–27 °C and the alert line.
+Alerts in the bell: ≥ 28.5 °C while people are inside (button "AC on · 25°" if the AC is off) · humidity ≥ 70 % · sensor silent > 15 min. The two sensors also appear in System health. Simulate events: "Room A4 sensor goes offline", "Room A4 too hot".
 
 ### Signage page: `app/signage.html`
 For the waterproof screen in front of the house: current booking (title, host, time, progress, generated artwork), free seats out of 8, people + temperature + humidity per room, later bookings, clock.

@@ -123,6 +123,7 @@ function buildUI(){
   const tb=(id,icon,label,fn)=>{const b=el(`<button type="button" id="${id}" aria-label="${label}" title="${label}">${icon}</button>`);b.addEventListener('click',fn);toolbar.appendChild(b);return b};
   tb('xs-replay-btn',I.history,'Replay the day',()=>Replay.toggle());
   tb('xs-energy-btn',I.bolt,'Energy & cost',()=>Energy.open());
+  tb('xs-climate-btn',I.therm,'Temperature & humidity',()=>Climate.open());
   tb('xs-settings-btn',I.sliders,'Display settings',e=>{e.stopPropagation();Settings.toggle()});
   tb('xs-full-btn',I.full,'Full screen',()=>toggleFull());
   // filter chips (5)
@@ -178,17 +179,21 @@ function applyPinClasses(){
 /* ---------- 4: room tags · 13: pin clusters · overlay loop ---------- */
 const roomCenter=r=>{const b=SPACE_BOUNDS[r];return new THREE.Vector3((b[0]+b[1])/2+(r==='A3'?.35:0),.05,-.55)};
 function demo_roomReading(r){
-  const t3=state.ac.acA3.room,t4=state.ac.acA4.room;
-  const t=r==='A3'?t3:r==='A4'?t4:+((t3+t4)/2+.4).toFixed(1);
+  const t3=state.ac.acA3.room+(Sim.hot.A3?4.6:0),t4=state.ac.acA4.room+(Sim.hot.A4?4.6:0);
+  const t=r==='A3'?t3:r==='A4'?t4:(t3+t4)/2+.4;
   const hum=Math.round(r==='A3'?58+(28-t)*-1.5:r==='A4'?61+(28-t)*-1.5:63);
-  return{t,hum:Math.max(45,Math.min(75,hum))};
+  const o={t:+t.toFixed(1),hum:Math.max(45,Math.min(75,hum))};
+  if(r==='TRANSITION'){o.est=true;return o}
+  const s=Math.floor(Date.now()/1000);o.bat=r==='A3'?86:71;
+  if(Sim.sensorOff[r]){o.offline=true;o.lqi=0;o.seen=1140}else{o.lqi=(r==='A3'?152:131)+(s%7);o.seen=20+(s%45)}
+  return o;
 }
 function renderRoomTags(){
   const root=$('#xs-rooms');if(!root)return;
   if(!root.children.length)root.innerHTML=ROOMS.map(r=>`<button type="button" class="xs-room" data-room="${r}"><b></b><span><i class="xs-t"></i><i class="xs-h"></i><i class="xs-p"></i></span></button>`).join('');
   $$('.xs-room',root).forEach(n=>{const r=n.dataset.room,v=roomReading(r);n.querySelector('b').textContent=roomName(r);
-    n.querySelector('.xs-t').innerHTML=I.therm+v.t.toFixed(1)+'°';n.querySelector('.xs-h').innerHTML=I.drop+v.hum+'%';const pp=n.querySelector('.xs-p');if(pp){if(r==='TRANSITION')pp.hidden=true;else{const c=occN(r);pp.innerHTML=I.person+c;pp.classList.toggle('zero',!c)}}
-    n.classList.toggle('hot',v.t>=27.5);n.classList.toggle('cool',v.t<=25);
+    n.querySelector('.xs-t').innerHTML=I.therm+(v.offline?'—':v.t.toFixed(1)+'°');n.querySelector('.xs-h').innerHTML=I.drop+(v.offline?'—':v.hum+'%');n.classList.toggle('off',!!v.offline);const pp=n.querySelector('.xs-p');if(pp){if(r==='TRANSITION')pp.hidden=true;else{const c=occN(r);pp.innerHTML=I.person+c;pp.classList.toggle('zero',!c)}}
+    n.classList.toggle('hot',!v.offline&&v.t>=27.5);n.classList.toggle('cool',!v.offline&&v.t<=25);
     if(!n._b){n._b=1;n.addEventListener('click',()=>Room.enter(r))}});
 }
 let frame=0;
@@ -338,6 +343,8 @@ const Settings={
      ${chk('xs-s-acfail',Sim.acFail.acA4,T('AC A4 ignores the IR command','แอร์ A4 สั่งแล้วไม่ติด'))}
      ${chk('xs-s-meteroff',Sim.meterOff.A4,T('Meter A4 goes offline','มิเตอร์ตู้ A4 ขาดการติดต่อ'))}
      ${chk('xs-s-load',Sim.highLoad.A3,T('High load on board A3','ตู้ A3 โหลดสูง'))}
+     ${chk('xs-s-sensoroff',Sim.sensorOff.A4,T('Room A4 sensor goes offline','เซนเซอร์ห้อง A4 ขาดการติดต่อ'))}
+     ${chk('xs-s-hot',Sim.hot.A4,T('Room A4 too hot (AC can\'t keep up)','ห้อง A4 ร้อนเกิน (แอร์เย็นไม่ทัน)'))}
      ${chk('xs-s-after',Sim.afterHours,T('Pretend it is after hours (19:00)','สมมติว่าเลยเวลาเลิกงาน (19:00)'))}
      <div class="xs-sf"><small>${T('Saved in this browser','จำไว้ในเบราว์เซอร์นี้')}</small><button type="button" class="xs-link" id="xs-reset">${T('Reset','คืนค่าเริ่มต้น')}</button></div>`;
     p.hidden=false;$('#xs-settings-btn')?.classList.add('active');
@@ -346,7 +353,7 @@ const Settings={
     const bind=(id,fn)=>{$('#'+id).onchange=e=>{fn(e.target.checked);save();applyPinClasses();renderQuickbar()}};
     bind('xs-o-labels',v=>S.labels=v);bind('xs-o-hw',v=>S.hwOnly=v);
     const sim=(id,fn)=>{$('#'+id).onchange=e=>{fn(e.target.checked);meterTick()}};
-    sim('xs-s-acfail',v=>{Sim.acFail.acA4=v;if(active('acA4'))acOnAt.acA4=Date.now();else if(v){setDev('acA4',true);refresh()}});sim('xs-s-meteroff',v=>Sim.meterOff.A4=v);sim('xs-s-load',v=>Sim.highLoad.A3=v);sim('xs-s-after',v=>Sim.afterHours=v);bind('xs-o-rooms',v=>S.roomTags=v);bind('xs-o-quick',v=>S.quickbar=v);
+    sim('xs-s-acfail',v=>{Sim.acFail.acA4=v;if(active('acA4'))acOnAt.acA4=Date.now();else if(v){setDev('acA4',true);refresh()}});sim('xs-s-meteroff',v=>Sim.meterOff.A4=v);sim('xs-s-load',v=>Sim.highLoad.A3=v);sim('xs-s-after',v=>Sim.afterHours=v);sim('xs-s-sensoroff',v=>Sim.sensorOff.A4=v);sim('xs-s-hot',v=>Sim.hot.A4=v);bind('xs-o-rooms',v=>S.roomTags=v);bind('xs-o-quick',v=>S.quickbar=v);
     ['light','device','sensor'].forEach(g=>bind('xs-o-g-'+g,v=>S.groups[g]=v));
     $('#xs-reset').onclick=()=>{const w=S.welcomed;S=JSON.parse(JSON.stringify(DEF));S.welcomed=w;save();Day.set('day');try{setHeatmap(false)}catch(e){}applyPinClasses();renderQuickbar();this.open();toast(T('Display settings reset','คืนค่าการแสดงผลแล้ว'))};
     // place under the button / weather chip
@@ -556,7 +563,7 @@ const HW={
 };
 outletKeys.forEach(k=>HW[k]={s:'sim',en:'No smart outlet in the device list',th:'ยังไม่มีปลั๊กอัจฉริยะในรายการ'});
 const hwOf=k=>HW[k]||{s:'sim',en:'Simulated',th:'จำลอง'};
-const Sim={acFail:{acA3:false,acA4:false},meterOff:{A3:false,A4:false},highLoad:{A3:false,A4:false},afterHours:false};
+const Sim={acFail:{acA3:false,acA4:false},meterOff:{A3:false,A4:false},highLoad:{A3:false,A4:false},afterHours:false,sensorOff:{A3:false,A4:false},hot:{A3:false,A4:false}};
 const AC_CONFIRM_MS=6000;
 const acOnAt={},lastAct={};
 function trackAc(){ACS.forEach(k=>{const a=active(k);if(a&&!lastAct[k])acOnAt[k]=lastAct[k]===undefined?Date.now()-Math.max(20,nowMin()-540)*60000:Date.now();if(!a)delete acOnAt[k];lastAct[k]=a})}
@@ -641,13 +648,17 @@ function computeAlerts(){
     else if(m.pct>=60)A.push({id:'load-'+r,lvl:'warn',t:T(`Board ${r} load is high`,`ตู้ ${r} โหลดสูง`),d:`${m.A.toFixed(1)} A · ${m.pct.toFixed(0)}%`})});
   const d=new Date(),m=nowMin(),after=Sim.afterHours||isWeekend(d)||m>=1110||m<420;
   if(after&&!Replay.on){const on=[...LIGHTS,...ACS].filter(active);if(on.length)A.push({id:'after',lvl:'warn',t:T('Still on after hours','ยังเปิดอยู่หลังเลิกงาน'),d:on.map(k=>keyLabel[k]||k).join(', '),act:'offnow'})}
+  ['A3','A4'].forEach(r=>{const v=roomReading(r),n=occN(r),ak='ac'+r,on=active(ak);
+    if(v.offline){A.push({id:'sensoroff-'+r,lvl:'warn',t:T(`Room ${r} sensor offline`,`เซนเซอร์ห้อง ${r} ขาดการติดต่อ`),d:T('No temperature/humidity for 19 min · check the battery or signal','ไม่มีค่าอุณหภูมิ/ความชื้นมา 19 นาที · ตรวจแบตหรือสัญญาณ')});return}
+    if(v.t>=CL_HOT&&n>0)A.push({id:'hot-'+r,lvl:'warn',k:ak,t:T(`Room ${r} is hot: ${v.t.toFixed(1)}°C`,`ห้อง ${r} ร้อน ${v.t.toFixed(1)}°C`),d:on?T(`${n} people inside · AC is on but not keeping up`,`มีคน ${n} คน · แอร์เปิดอยู่แต่เย็นไม่ทัน`):T(`${n} people inside · AC is off`,`มีคน ${n} คน · แอร์ปิดอยู่`),act:on?null:'cool'});
+    if(v.hum>=CL_HUMID)A.push({id:'humid-'+r,lvl:'warn',t:T(`Room ${r} humidity ${v.hum}%`,`ห้อง ${r} ความชื้น ${v.hum}%`),d:T('Above 70% · mould risk for wood and equipment','เกิน 70% · เสี่ยงเชื้อราบนไม้และอุปกรณ์')})});
   return A;
 }
 function renderAlerts(){
   alertsNow=computeAlerts();
   const panel=$('#incident-strip');if(panel){let box=$('#xs-alerts');if(!box){box=el('<div id="xs-alerts" class="xs-alerts"></div>');panel.insertBefore(box,panel.firstChild)}
-    box.innerHTML=`<div class="xs-al-h"><b>${T('From the meters (live)','จากมิเตอร์ (สด)')}</b><span>${alertsNow.length||T('all normal','ปกติทั้งหมด')}</span></div>`+alertsNow.map(a=>`<div class="xs-al ${a.lvl}"><i></i><div><b>${esc(a.t)}</b><small>${esc(a.d)}</small></div>${a.act?`<button type="button" data-act="${a.act}" data-k="${a.k||''}">${a.act==='retry'?T('Send again','สั่งอีกครั้ง'):T('Switch off','ปิดเลย')}</button>`:''}</div>`).join('');
-    $$('[data-act]',box).forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.act==='retry'){const k=b.dataset.k;acOnAt[k]=Date.now();emitCommand(k,true,'alert',{retry:true,setpoint:state.ac[k].set,mode:state.ac[k].mode});toast(T('IR command sent again','ส่งคำสั่ง IR อีกครั้งแล้ว'))}else{act('alert',()=>{[...LIGHTS,...ACS].forEach(k=>state.devices[k]=false);refresh()});toast(T('Lights and AC switched off','ปิดไฟและแอร์แล้ว'))}renderAlerts()})}
+    box.innerHTML=`<div class="xs-al-h"><b>${T('From the meters (live)','จากมิเตอร์ (สด)')}</b><span>${alertsNow.length||T('all normal','ปกติทั้งหมด')}</span></div>`+alertsNow.map(a=>`<div class="xs-al ${a.lvl}"><i></i><div><b>${esc(a.t)}</b><small>${esc(a.d)}</small></div>${a.act?`<button type="button" data-act="${a.act}" data-k="${a.k||''}">${a.act==='retry'?T('Send again','สั่งอีกครั้ง'):a.act==='cool'?T('AC on · 25°','เปิดแอร์ 25°'):T('Switch off','ปิดเลย')}</button>`:''}</div>`).join('');
+    $$('[data-act]',box).forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.act==='retry'){const k=b.dataset.k;acOnAt[k]=Date.now();emitCommand(k,true,'alert',{retry:true,setpoint:state.ac[k].set,mode:state.ac[k].mode});toast(T('IR command sent again','ส่งคำสั่ง IR อีกครั้งแล้ว'))}else if(b.dataset.act==='cool'){const k=b.dataset.k;act('alert',()=>{setDev(k,true);state.ac[k].set=25;state.ac[k].mode='cool';refresh()});toast(T('AC on · cool 25°C','เปิดแอร์ · cool 25°C'))}else{act('alert',()=>{[...LIGHTS,...ACS].forEach(k=>state.devices[k]=false);refresh()});toast(T('Lights and AC switched off','ปิดไฟและแอร์แล้ว'))}renderAlerts()})}
   const badge=$('#notif-badge');if(badge){if(badge.dataset.base===undefined)badge.dataset.base=parseInt(badge.textContent)||0;const n=(+badge.dataset.base)+alertsNow.length;badge.textContent=n||'';badge.style.display=n?'':'none'}
   alertsNow.forEach(a=>{if(!alertSeen.has(a.id)){alertSeen.add(a.id);if(a.lvl==='bad'||a.id==='after')toast(`⚠ ${a.t}`)}});
   alertSeen.forEach(id=>{if(!alertsNow.some(a=>a.id===id))alertSeen.delete(id)});
@@ -679,7 +690,8 @@ function demo_zigbeeDevices(){
     {n:T('Light switch 1-gang (A4)','สวิตช์ไฟ 1 ช่อง (A4)'),r:'A4',type:T('End device','อุปกรณ์ปลายทาง'),lqi:118+(t%9),seen:ago(14+(t%30)),ok:true},
     {n:T('Clamp meter · board A3','มิเตอร์แค้มป์ · ตู้ A3'),r:'A3',type:'Router',lqi:196+(t%5),seen:ago(2+(t%5)),ok:!Sim.meterOff.A3},
     {n:T('Clamp meter · board A4','มิเตอร์แค้มป์ · ตู้ A4'),r:'A4',type:'Router',lqi:Sim.meterOff.A4?0:171+(t%6),seen:Sim.meterOff.A4?ago(720):ago(3+(t%6)),ok:!Sim.meterOff.A4},
-    {n:T('IR remote (Zemismart)','IR remote (Zemismart)'),r:'A3',type:'Router',lqi:184+(t%4),seen:ago(20+(t%50)),ok:true}];
+    {n:T('IR remote (Zemismart)','IR remote (Zemismart)'),r:'A3',type:'Router',lqi:184+(t%4),seen:ago(20+(t%50)),ok:true},
+    ...['A3','A4'].map(r=>{const v=roomReading(r);return{n:T(`Temp/humidity sensor ${r} · battery ${v.bat}%`,`เซนเซอร์อุณหภูมิ/ความชื้น ${r} · แบต ${v.bat}%`),r,type:T('End device','อุปกรณ์ปลายทาง'),lqi:v.lqi,seen:ago(v.seen),ok:!v.offline}})];
 }
 function demo_health(){
   const m=nowMin(),cpu=Math.round(6+((m*37)%9)+(ACS.filter(active).length*2)),tmp=+(46.5+Math.sin(Date.now()/6e5)*2.4+cpu*.12).toFixed(1);
@@ -705,7 +717,7 @@ const Health={open(){Modal.open('<div id="xs-health"></div>','xs-health-card');t
      <div class="xs-chart-h"><b>${T('Zigbee devices','อุปกรณ์ Zigbee')} (${h.z.length})</b><span>${T('LQI = link quality, 0–255','LQI = คุณภาพสัญญาณ 0–255')}</span></div>
      <table class="xs-ztable"><thead><tr><th>${T('Device','อุปกรณ์')}</th><th>${T('Room','ห้อง')}</th><th>${T('Role','บทบาท')}</th><th>LQI</th><th>${T('Last seen','เห็นล่าสุด')}</th></tr></thead><tbody>
       ${h.z.map(d=>`<tr class="${d.ok?'':'off'}"><td><i class="${d.ok?'ok':'off'}"></i>${d.n}</td><td>${d.r}</td><td>${d.type}</td><td><span class="xs-lqi"><span style="width:${d.lqi/2.55}%"></span></span>${d.lqi}</td><td>${d.seen}</td></tr>`).join('')}</tbody></table>
-     <p class="xs-note">${T('With the real hub these come from Home Assistant (System Monitor, backups) and Zigbee2MQTT (LQI, last seen). Not in the list yet: room temperature sensors, smart outlets, CCTV.','ตอนต่อจริงค่าพวกนี้มาจาก Home Assistant (System Monitor, สำรองข้อมูล) และ Zigbee2MQTT (LQI, เห็นล่าสุด) · ยังไม่มีในรายการ: เซนเซอร์อุณหภูมิห้อง ปลั๊กอัจฉริยะ กล้อง')}</p>`;
+     <p class="xs-note">${T('With the real hub these come from Home Assistant (System Monitor, backups) and Zigbee2MQTT (LQI, last seen). Room temp/humidity sensors: in the 16 Dec plan (demo values). Not in the list yet: smart outlets, CCTV.','ตอนต่อจริงค่าพวกนี้มาจาก Home Assistant (System Monitor, สำรองข้อมูล) และ Zigbee2MQTT (LQI, เห็นล่าสุด) · เซนเซอร์อุณหภูมิ/ความชื้น: อยู่ในแผน 16 ธ.ค. (ค่าจำลอง) · ยังไม่มีในรายการ: ปลั๊กอัจฉริยะ กล้อง')}</p>`;
     $$('[data-close]',box).forEach(b=>b.onclick=()=>Modal.close())}};
 
 /* --- schedules (run in the demo; stored in this browser) --- */
@@ -745,6 +757,56 @@ const Sched={open(){Modal.open('<div id="xs-sched"></div>','xs-sched-card');this
     $('#xs-r-add').onclick=()=>{const h=new Date();h.setMinutes(h.getMinutes()+2);S.rules.push({id:'r'+Date.now(),on:true,t:`${String(h.getHours()).padStart(2,'0')}:${String(h.getMinutes()).padStart(2,'0')}`,d:'all',a:'lights_off'});save();this.render();renderSchedChip()};
     $('#xs-r-reset').onclick=()=>{S.rules=JSON.parse(JSON.stringify(DEF_RULES));save();this.render();renderSchedChip()}}};
 
+
+/* ====================== ROOM SENSORS: temperature + humidity (Zigbee, one per room · backend plan 16 Dec) ======================
+   roomReading(room) → {t, hum, bat?, lqi?, seen? (s), offline?, est? (transition = estimate from both rooms)}
+   roomHistory(room) → [{m (minute of today), t, hum}] — today so far, every 10 min. */
+const CL_COMFORT=[24,27],CL_HOT=28.5,CL_WARM=27.5,CL_COLD=23,CL_HUMID=70,CL_C={A3:'#4fb3ff',A4:'#ff9f5a'};
+const clHistCache={};
+function demo_roomHistory(r){if(r==='TRANSITION')return[];
+  const d=dayAt(0),now=nowMin(),key=r+ymd(d)+Math.floor(now/10)+(Sim.sensorOff[r]?'x':'');let pts=clHistCache[key];
+  if(!pts){const j=hashDay(d);pts=[];for(let m=0;m<=now;m+=10){const s=simAt(d,m);let t=s.temp['ac'+r]+Math.sin(m/37+(r==='A3'?0:2))*.15+(j-.5)*.4;
+      const hum=Math.round(Math.max(45,Math.min(78,(r==='A3'?58:61)-(28-t)*1.5+Math.sin(m/53)*1.5)));pts.push({m,t:+t.toFixed(1),hum})}
+    if(Sim.sensorOff[r])pts=pts.filter(p=>p.m<now-19);Object.keys(clHistCache).forEach(k=>delete clHistCache[k]);clHistCache[key]=pts}
+  const c=roomReading(r);return c.offline?pts.slice():[...pts,{m:now,t:c.t,hum:c.hum}]}
+function comfortOf(v){if(!v||v.offline)return{cls:'off',pill:'warn',txt:T('Sensor offline','ขาดการติดต่อ')};
+  if(v.t>=CL_HOT)return{cls:'bad',pill:'bad',txt:T('Hot','ร้อน')};if(v.t>=CL_WARM)return{cls:'warn',pill:'warn',txt:T('Warm','ค่อนข้างร้อน')};
+  if(v.t<CL_COLD)return{cls:'warn',pill:'warn',txt:T('Too cold','เย็นเกิน')};if(v.hum>=CL_HUMID)return{cls:'warn',pill:'warn',txt:T('Humid','ชื้น')};
+  return{cls:'ok',pill:'ok',txt:T('Comfortable','สบาย')}}
+const agoS=s=>s<60?T(`${s}s ago`,`${s} วินาทีที่แล้ว`):T(`${Math.round(s/60)} min ago`,`${Math.round(s/60)} นาทีที่แล้ว`);
+const Climate={tab:'t',
+  open(tab){if(tab)this.tab=tab;Modal.open('<div id="xs-climate"></div>','xs-climate-card');this.render();clearInterval(this.iv);this.iv=setInterval(()=>{if($('#xs-climate'))this.render();else clearInterval(this.iv)},3000)},
+  chart(){const isT=this.tab==='t',lo=isT?22:40,hi=isT?32:80,now=nowMin();const y=v=>(100-(v-lo)/(hi-lo)*100);
+    const lines=['A3','A4'].map(r=>{const h=roomHistory(r);if(!h.length)return'';const pts=h.map(p=>`${(p.m/1440*100).toFixed(2)},${y(isT?p.t:p.hum).toFixed(2)}`).join(' ');
+      return`<polyline points="${pts}" style="stroke:${CL_C[r]}" vector-effect="non-scaling-stroke"/>`}).join('');
+    const band=isT?CL_COMFORT:[40,65];const bt=y(band[1]),bb=y(band[0]);const lim=isT?y(CL_HOT):y(CL_HUMID);
+    const ticks=isT?[22,24,26,28,30,32]:[40,50,60,70,80];
+    return`<div class="xs-cl-chart"><div class="xs-cl-y">${ticks.map(v=>`<span style="top:${y(v)}%">${v}${isT?'°':'%'}</span>`).join('')}</div>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x="0" y="${bt}" width="100" height="${bb-bt}" class="band"/>
+      ${ticks.map(v=>`<line x1="0" x2="100" y1="${y(v)}" y2="${y(v)}" class="grid" vector-effect="non-scaling-stroke"/>`).join('')}
+      <line x1="0" x2="100" y1="${lim}" y2="${lim}" class="lim" vector-effect="non-scaling-stroke"/>
+      <line x1="${now/1440*100}" x2="${now/1440*100}" y1="0" y2="100" class="now" vector-effect="non-scaling-stroke"/>${lines}</svg></div>
+      <div class="xs-axis xs-cl-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`},
+  render(){const box=$('#xs-climate');if(!box)return;const live='roomReading' in (window.VillageDataSource||{});
+    const card=r=>{const v=roomReading(r),c=comfortOf(v),h=roomHistory(r),ts=h.map(p=>p.t),n=occN(r),ak='ac'+r,on=active(ak);
+      const st=ts.length?`${T('Today','วันนี้')} ${T('min','ต่ำสุด')} <b>${Math.min(...ts).toFixed(1)}°</b> · ${T('max','สูงสุด')} <b>${Math.max(...ts).toFixed(1)}°</b> · ${T('avg','เฉลี่ย')} <b>${(ts.reduce((a,b)=>a+b,0)/ts.length).toFixed(1)}°</b>`:'';
+      return`<div class="xs-cl-room ${c.cls}"><div class="xs-cl-h"><b><i style="background:${CL_C[r]}"></i>${roomName(r)}</b><span class="xs-pill ${c.pill}">${c.txt}</span></div>
+        <div class="xs-cl-v"><span>${I.therm}<b>${v.offline?'—':v.t.toFixed(1)}</b><em>°C</em></span><span>${I.drop}<b>${v.offline?'—':v.hum}</b><em>%</em></span></div>
+        ${v.offline?`<div class="xs-cl-meta">${T(`Last value ${v.t.toFixed(1)}°C · ${v.hum}% (19 min ago)`,`ค่าล่าสุด ${v.t.toFixed(1)}°C · ${v.hum}% (19 นาทีที่แล้ว)`)}</div>`:''}
+        <div class="xs-cl-meta">${T('AC','แอร์')} ${on?T(`on · set ${state.ac[ak].set}°C`,`เปิด · ตั้ง ${state.ac[ak].set}°C`):T('off','ปิด')} · ${T('people','คน')} ${n}</div>
+        <div class="xs-cl-meta">${st}</div>
+        <div class="xs-cl-sensor">${I.chip}<span>${T('Zigbee temp/humidity sensor','เซนเซอร์อุณหภูมิ/ความชื้น Zigbee')} · ${v.offline?T('no data','ไม่มีข้อมูล'):`${T('battery','แบต')} ${v.bat}% · LQI ${v.lqi} · ${agoS(v.seen)}`}</span></div></div>`};
+    const tr=roomReading('TRANSITION');
+    box.innerHTML=`<div class="xs-mh"><div><small>${T('Room sensors','เซนเซอร์ในห้อง')} · <span class="xs-demo">${live?'LIVE':T('demo data','ข้อมูลจำลอง')}</span></small><h3>${T('Temperature & humidity','อุณหภูมิและความชื้น')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
+      <div class="xs-cl-grid">${card('A3')}${card('A4')}</div>
+      <p class="xs-note">${T(`Transition: no sensor · estimated ${tr.t.toFixed(1)}°C from both rooms`,`ทางเชื่อม: ไม่มีเซนเซอร์ · ประมาณ ${tr.t.toFixed(1)}°C จาก 2 ห้อง`)}</p>
+      <div class="xs-chart-h"><b>${T('Last 24 h · today','24 ชม. · วันนี้')}</b><div class="xs-tabs sm">${[['t',T('Temperature','อุณหภูมิ')],['h',T('Humidity','ความชื้น')]].map(([k,l])=>`<button type="button" data-t="${k}" class="${this.tab===k?'active':''}">${l}</button>`).join('')}</div>
+        <span><i class="sw" style="background:${CL_C.A3}"></i>A3 <i class="sw" style="background:${CL_C.A4}"></i>A4 <i class="sw band"></i>${T('comfort','ช่วงสบาย')} <i class="sw lim"></i>${T('alert','แจ้งเตือน')}</span></div>
+      ${this.chart()}
+      <div class="xs-mf"><small class="xs-muted">${T(`Alerts: ≥ ${CL_HOT}°C while people are inside · humidity ≥ ${CL_HUMID}% · sensor silent > 15 min. Real data: VillageDataSource.roomReading / roomHistory (Zigbee sensor → Home Assistant via the Edge).`,`แจ้งเตือน: ≥ ${CL_HOT}°C ขณะมีคน · ความชื้น ≥ ${CL_HUMID}% · เซนเซอร์เงียบเกิน 15 นาที · ค่าจริง: VillageDataSource.roomReading / roomHistory (เซนเซอร์ Zigbee → Home Assistant ผ่าน Edge)`)}</small><button class="xs-btn primary" data-close>${T('Done','เสร็จ')}</button></div>`;
+    $$('[data-close]',box).forEach(b=>b.onclick=()=>Modal.close());
+    $$('[data-t]',box).forEach(b=>b.onclick=()=>{this.tab=b.dataset.t;this.render()})}
+};
 
 /* ====================== SMART COWORK: auto-off by people count (backend plan · Miro IV2026, 16 Dec) ======================
    The camera system (Cogniser) counts people per room → DataSource.occupancy(room) returns {n}.
@@ -843,12 +905,13 @@ const Auto={
    app/village_data_source.example.js) and override only the functions you have real data for.
    Shapes are documented in docs/DASHBOARD_EXTRAS.md → "Data source". */
 const DEMO_SOURCE={meter:demo_meter,acStatus:demo_acStatus,roomReading:demo_roomReading,weatherNow:demo_weatherNow,
-  dayEnergy:demo_dayEnergy,simAt:demo_simAt,health:demo_health,zigbeeDevices:demo_zigbeeDevices,occupancy:demo_occupancy};
+  dayEnergy:demo_dayEnergy,simAt:demo_simAt,health:demo_health,zigbeeDevices:demo_zigbeeDevices,occupancy:demo_occupancy,roomHistory:demo_roomHistory};
 const DataSource=Object.assign({},DEMO_SOURCE,(typeof window!=='undefined'&&window.VillageDataSource)||{});
 const LIVE_KEYS=Object.keys(window.VillageDataSource||{}).filter(k=>k in DEMO_SOURCE);
 function meter(r){return DataSource.meter(r)}
 function acStatus(k){return DataSource.acStatus(k)}
 function roomReading(r){return DataSource.roomReading(r)}
+function roomHistory(r){try{return DataSource.roomHistory(r)||[]}catch(e){return[]}}
 function weatherNow(){return DataSource.weatherNow()}
 function dayEnergy(d,u){return DataSource.dayEnergy(d,u)}
 function simAt(d,m){return DataSource.simAt(d,m)}
@@ -913,6 +976,8 @@ function boot(){
   $$('small').filter(n=>/dimmed lights/.test(n.textContent)).forEach(n=>n.textContent=n.textContent.replace('dimmed lights','lights unchanged (on/off only)'));
   requestAnimationFrame(overlayLoop);
   const ready=()=>{
+    /* demo: start room temperatures from the day model, so the 24 h chart and the live value agree */
+    if(!('roomReading' in (window.VillageDataSource||{})))try{const sm=simAt(dayAt(0),nowMin());ACS.forEach(k=>{if(sm.temp[k]!=null)state.ac[k].room=Math.max(state.ac[k].set,Math.min(29,sm.temp[k]))});refresh()}catch(e){}
     if(S.dayMode==='auto')Day.auto(true);else if(S.night)try{setNight(true)}catch(e){}
     if(S.heat)try{setHeatmap(true)}catch(e){}
     renderQuickbar();applyPinClasses();
@@ -920,7 +985,7 @@ function boot(){
   };
   if(document.body.classList.contains('model-ready'))ready();
   else{const mo=new MutationObserver(()=>{if(document.body.classList.contains('model-ready')){mo.disconnect();ready()}});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}
-  window.VillageExtras={pushState,emitCommand,DataSource,DEMO_SOURCE,liveKeys:LIVE_KEYS,Health,Sched,schedTick,nextRule,downloadCSV,meter,acStatus,Sim,computeAlerts,S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt,Auto,Occ,autoTick,autoState};
+  window.VillageExtras={pushState,emitCommand,DataSource,DEMO_SOURCE,liveKeys:LIVE_KEYS,Health,Sched,schedTick,nextRule,downloadCSV,meter,acStatus,Sim,computeAlerts,S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt,Auto,Occ,autoTick,autoState,Climate,roomHistory};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
