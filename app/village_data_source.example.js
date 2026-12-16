@@ -124,6 +124,10 @@
       return HIST[room]||demo().roomHistory(room);
     },
     occupancy(room){const n=num(ENTITY.people[room]);return n==null?demo().occupancy(room):{n:Math.max(0,Math.round(n))}},
+    // lightStatus(k): compare the board's clamp-1 power before/after the switch command (+~36 W = 'ok').
+    // activity(): HA logbook for the light/AC/TV entities today → [{at, key, on, src}] (src 'wall' when the
+    //   context has no user and no automation, 'schedule'/'auto' for automations, 'device' for the dashboard).
+    // acRunHours(k, sinceMs): long-term statistics of the clamp-2 power, hours above 500 W since the date.
     detections(){
       // optional: floor positions from both cameras and the merged people, e.g. a websocket from the Edge
       // {at, cams:{1:[{x,z}],2:[{x,z}]}, people:[{x,z,room,cams:[1,2]}]} — metres, web x and z (= −Blender y)
