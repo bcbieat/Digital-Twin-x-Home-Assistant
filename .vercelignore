@@ -9,3 +9,4 @@ assets/
 *.embed.js
 *.raw.glb
 *.zip
+.perf_tmp/

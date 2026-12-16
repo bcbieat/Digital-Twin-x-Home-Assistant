@@ -157,3 +157,17 @@ Reading:
 | FPS (worst frame) | 44.4 (29 ms) | 44.4 (27 ms) |
 
 A first visit over 4G costs only ~0.8 s more than the cached load. The brotli GLB (2.1 MB on the wire) downloads in 1.4 s. The demo is ready to use in about 2.5 s, and the first frame shows at 3.3 s from script start. No size work needed for mobile.
+
+## 16 Dec re-check: dashboard extras grew from 97 KB to 160 KB
+Same page and model (v86), extras of 15 Dec (`d81c4a4`) against 16 Dec (`a9f784e`). Headless Chrome with a software GPU, 2 runs each; the GPU-bound numbers (FPS, task time) are not meaningful here, so only script cost and ready time are compared.
+
+| | 15 Dec extras | 16 Dec extras |
+|---|---|---|
+| `room_3d_extras.js` size (gzip) | 97 KB (32 KB) | 160 KB (52 KB) |
+| `room_3d_extras.css` (gzip) | 33 KB (7 KB) | 46 KB (10 KB) |
+| Ready, desktop | 1.33 / 1.44 s | 1.39 / 1.32 s |
+| Ready, 9 Mbps 4G + 4× slower CPU | 9.0 / 9.5 s | 9.4 / 8.8 s |
+| Script time per second after ready, desktop | 28.6 / 27.3 ms | 28.5 / 28.2 ms |
+| Script time per second, 4× slower CPU | 78 / 84 ms | 76 / 92 ms |
+
+Result: no measurable change. The extra 23 KB on the wire costs about 0.02 s on 4G, and the new 1-second people/camera tick does not raise script time. No optimisation needed now; re-check on the iPhone with `?perf=1` after the next big feature.
