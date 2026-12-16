@@ -418,7 +418,7 @@ const Energy={tab:'today',
        <div class="xs-week">${days.map(({d,en},i)=>`<div class="${isWeekend(d)?'we':''}${i===6?' today':''}"><b>${en.total.toFixed(1)}</b><i style="height:${(en.total/max*100).toFixed(1)}%"></i><span>${d.toLocaleDateString(TH()?'th-TH':'en-GB',{weekday:'short'})}<small>${d.getDate()}</small></span></div>`).join('')}</div>
        <p class="xs-tip">${T('Weekends use almost nothing: only CCTV and outlet standby. Today counts up to now.','วันเสาร์-อาทิตย์แทบไม่ใช้ไฟ เหลือแค่กล้องและปลั๊ก standby · วันนี้นับถึงตอนนี้')}</p>`;
     }
-    box.innerHTML=`<div class="xs-mh"><div><small>${T('Energy & cost','พลังงานและค่าไฟ')} · <span class="xs-demo">${T('demo data','ข้อมูลจำลอง')}</span></small><h3>${T('Room A3 / A4','ห้อง A3 / A4')}</h3></div><div class="xs-mh-r"><button class="xs-btn" id="xs-csv" type="button">${I.down}${T('CSV · 30 days','CSV · 30 วัน')}</button><button class="xs-x" data-close>${I.x}</button></div></div>${tabs}${body}`;
+    box.innerHTML=`<div class="xs-mh"><div><small>${T('Energy & cost','พลังงานและค่าไฟ')} · ${srcBadge(['meter','dayEnergy'])}</small><h3>${T('Room A3 / A4','ห้อง A3 / A4')}</h3></div><div class="xs-mh-r"><button class="xs-btn" id="xs-csv" type="button">${I.down}${T('CSV · 30 days','CSV · 30 วัน')}</button><button class="xs-x" data-close>${I.x}</button></div></div>${tabs}${body}`;
     $('#xs-csv',box).onclick=()=>downloadCSV(30);
     $$('[data-close]',box).forEach(b=>b.onclick=()=>Modal.close());
     $$('[data-t]',box).forEach(b=>b.onclick=()=>{this.tab=b.dataset.t;this.render()});
@@ -614,7 +614,7 @@ function renderMeters(){
   let box=$('#xs-meters');if(!box){box=el('<div id="xs-meters" class="xs-meters"></div>');pane.insertBefore(box,pane.firstChild)}
   const rooms=selectedRoom==='A3'?['A3']:selectedRoom==='A4'||selectedRoom==='TRANSITION'?['A4']:['A3','A4'];
   const e=dayEnergy(dayAt(0),nowMin());
-  box.innerHTML=`<div class="control-title"><strong>${T('Clamp meters','มิเตอร์แค้มป์')}</strong><span>${T('2 clamps per board','ตู้ละ 2 สาย')}</span></div>`+rooms.map(r=>{
+  box.innerHTML=`<div class="control-title"><strong>${T('Clamp meters','มิเตอร์แค้มป์')} ${srcBadge(['meter','acStatus'])}</strong><span>${T('2 clamps per board','ตู้ละ 2 สาย')}</span></div>`+rooms.map(r=>{
     const m=meter(r),ak='ac'+r,st=acStatus(ak);
     if(m.offline)return`<div class="xs-meter off"><div class="xs-mt"><b>${T('Board','ตู้')} ${r}</b><span class="xs-pill warn">${T('Offline · last seen 12 min ago','ขาดการติดต่อ · เห็นล่าสุด 12 นาทีที่แล้ว')}</span></div><p class="xs-muted">${T('No readings. Check the meter Wi-Fi/Zigbee link and its breaker.','ไม่มีค่าจากมิเตอร์ ตรวจการเชื่อมต่อ Wi-Fi/Zigbee และเบรกเกอร์ที่จ่ายไฟให้มิเตอร์')}</p></div>`;
     const lvl=m.outage||m.pct>=80?'bad':m.pct>=60?'warn':'ok';
@@ -747,7 +747,7 @@ const Health={open(){Modal.open('<div id="xs-health"></div>','xs-health-card');t
     const bar=(v,max,warn,bad)=>`<div class="xs-bar ${v>=bad?'b':v>=warn?'w':''}"><i style="width:${Math.min(100,v/max*100)}%"></i></div>`;
     const e=edge(),zOk=h.z.every(d=>d.ok),ago=s=>s<60?T(`${s}s ago`,`${s} วินาทีที่แล้ว`):s<3600?T(`${Math.floor(s/60)} min ago`,`${Math.floor(s/60)} นาทีที่แล้ว`):T(`${Math.floor(s/3600)} h ago`,`${Math.floor(s/3600)} ชม.ที่แล้ว`);
     const node=(st,icon,t,sub)=>`<div class="xs-topo-n ${st}">${icon}<b>${t}</b><small>${sub}</small></div>`,link=(st,t)=>`<div class="xs-topo-l ${st}"><i></i><small>${t}</small></div>`;
-    box.innerHTML=`<div class="xs-mh"><div><small>${T('System health','สถานะระบบ')} · <span class="xs-demo">${T('demo data','ข้อมูลจำลอง')}</span></small><h3>${T('Edge A3-4 and network','Edge A3-4 และเครือข่าย')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
+    box.innerHTML=`<div class="xs-mh"><div><small>${T('System health','สถานะระบบ')} · ${srcBadge(['edge','health','zigbeeDevices','cameras'])}</small><h3>${T('Edge A3-4 and network','Edge A3-4 และเครือข่าย')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
      <div class="xs-topo">
       ${node(zOk?'ok':'warn',I.therm,T('Devices in the rooms','อุปกรณ์ในห้อง'),T(`Zigbee ${h.z.length-1} · cameras 2 · AC 2`,`Zigbee ${h.z.length-1} · กล้อง 2 · แอร์ 2`))}
       ${link(zOk?'ok':'warn','Zigbee · Wi-Fi')}
@@ -861,7 +861,7 @@ const Climate={tab:'t',
         <div class="xs-cl-meta">${st}</div>
         <div class="xs-cl-sensor">${I.chip}<span>${T('Zigbee temp/humidity sensor','เซนเซอร์อุณหภูมิ/ความชื้น Zigbee')} · ${v.offline?T('no data','ไม่มีข้อมูล'):`${T('battery','แบต')} ${v.bat}% · LQI ${v.lqi} · ${agoS(v.seen)}`}</span></div></div>`};
     const tr=roomReading('TRANSITION');
-    box.innerHTML=`<div class="xs-mh"><div><small>${T('Room sensors','เซนเซอร์ในห้อง')} · <span class="xs-demo">${live?'LIVE':T('demo data','ข้อมูลจำลอง')}</span></small><h3>${T('Temperature & humidity','อุณหภูมิและความชื้น')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
+    box.innerHTML=`<div class="xs-mh"><div><small>${T('Room sensors','เซนเซอร์ในห้อง')} · ${srcBadge(['roomReading','roomHistory'])}</small><h3>${T('Temperature & humidity','อุณหภูมิและความชื้น')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
       <div class="xs-cl-grid">${card('A3')}${card('A4')}</div>
       <p class="xs-note">${T(`Transition: no sensor · estimated ${tr.t.toFixed(1)}°C from both rooms`,`ทางเชื่อม: ไม่มีเซนเซอร์ · ประมาณ ${tr.t.toFixed(1)}°C จาก 2 ห้อง`)}</p>
       <div class="xs-chart-h"><b>${T('Last 24 h · today','24 ชม. · วันนี้')}</b><div class="xs-tabs sm">${[['t',T('Temperature','อุณหภูมิ')],['h',T('Humidity','ความชื้น')]].map(([k,l])=>`<button type="button" data-t="${k}" class="${this.tab===k?'active':''}">${l}</button>`).join('')}</div>
@@ -1070,7 +1070,7 @@ const Auto={tab:'room',
       <div class="xs-occ-st" data-st></div><div class="xs-occ-eff" data-eff></div>
       <div class="xs-occ-row"><span>${I.bulb}${T('Lights','ไฟ')}</span><div class="xs-bar"><i data-bl></i></div><em data-tl></em></div>
       <div class="xs-occ-row"><span>${I.snow}${T('AC','แอร์')}</span><div class="xs-bar"><i data-ba></i></div><em data-ta></em></div></div>`;
-    box.innerHTML=`<div class="xs-mh"><div><small>Smart Cowork · ${live?T('people count from the camera','จำนวนคนจากกล้อง'):T('demo people count · tap − / +','จำนวนคนจำลอง · กด − / + ได้')}</small><h3>${T('People in the rooms · auto-off','คนในห้อง · ปิดเองตามจำนวนคน')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
+    box.innerHTML=`<div class="xs-mh"><div><small>Smart Cowork · ${srcBadge(['occupancy','cameras','detections','bookingsToday','occupancyHistory'])}${live?'':` · ${T('tap − / + to try','กด − / + เพื่อลอง')}`}</small><h3>${T('People in the rooms · auto-off','คนในห้อง · ปิดเองตามจำนวนคน')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
       <div class="xs-tabs xs-occ-tabs" id="xs-occ-tabs">${[['room',T('Rooms','คนในห้อง')],['cam',T('Cameras','กล้อง')],['book',T('Booking','การจอง')],['chart',T('Per hour','รายชั่วโมง')]].map(([k,l])=>`<button type="button" data-ot="${k}">${l}<i></i></button>`).join('')}</div>
       <div class="xs-pane" data-pane="room">
       <div class="xs-occ-top"><label class="xs-sw"><input type="checkbox" id="xs-auto-on" ${S.auto.on?'checked':''}><span><b>${T('Automation on','เปิดโหมดอัตโนมัติ')}</b><small>${T('Off = nothing is switched automatically','ปิด = ระบบไม่สั่งอะไรเอง')}</small></span></label>
@@ -1141,6 +1141,10 @@ const DEMO_SOURCE={meter:demo_meter,acStatus:demo_acStatus,roomReading:demo_room
   dayEnergy:demo_dayEnergy,simAt:demo_simAt,health:demo_health,zigbeeDevices:demo_zigbeeDevices,occupancy:demo_occupancy,roomHistory:demo_roomHistory,occupancyHistory:demo_occupancyHistory,edge:demo_edge,cameras:demo_cameras,bookingsToday:demo_bookingsToday,detections:demo_detections};
 const DataSource=Object.assign({},DEMO_SOURCE,(typeof window!=='undefined'&&window.VillageDataSource)||{});
 const LIVE_KEYS=Object.keys(window.VillageDataSource||{}).filter(k=>k in DEMO_SOURCE);
+/* per-panel badge: which of this panel's readings are real (from VillageDataSource) and which are still demo */
+function srcBadge(keys){const live=keys.filter(k=>LIVE_KEYS.includes(k)),cls=!live.length?'demo':live.length===keys.length?'live':'mix';
+  const tip=keys.map(k=>`${k}: ${LIVE_KEYS.includes(k)?T('real','จริง'):T('demo','จำลอง')}`).join(' · ');
+  return`<span class="xs-src ${cls}" title="${esc(tip)}"><i></i>${cls==='live'?T('Real data','ข้อมูลจริง'):cls==='mix'?T(`Partly real (${live.length}/${keys.length})`,`จริงบางส่วน (${live.length}/${keys.length})`):T('Demo data','ข้อมูลจำลอง')}</span>`}
 function meter(r){return DataSource.meter(r)}
 function acStatus(k){return DataSource.acStatus(k)}
 function roomReading(r){return DataSource.roomReading(r)}

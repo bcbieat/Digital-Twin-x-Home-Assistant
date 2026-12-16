@@ -190,6 +190,7 @@ The people panel (person chip) has a people-per-hour chart (A3 + A4 stacked, cap
 ### UI clean-up (16 Dec, afternoon)
 - People panel in 4 tabs: rooms (auto-off, rules, log) · cameras (status, merging) · booking · per hour. A yellow dot on a tab = something needs a look; the person chip opens the cameras tab when a camera is offline.
 - Quick bar fits itself: when it is wider than the 3D view it drops button labels (icons + tooltips), then the device-count text.
+- Data badge on each panel (energy, meter cards, room sensors, people, system health): **Demo data** / **Partly real (n/m)** / **Real data**, from which of that panel's `VillageDataSource` functions are overridden (tooltip lists them).
 - Bell: alerts grouped as urgent / warnings, each with a category tag (people · climate · power · system · usage). "Got it" hides an alert for 1 hour; it comes back if it clears and happens again. Acknowledged alerts stay listed (collapsed) and do not count on the badge or pulse the pins.
 
 ### Edge A3-4 in System health

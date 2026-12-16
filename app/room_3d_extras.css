@@ -453,3 +453,7 @@ a.xs-btn{text-decoration:none}
 .xs-al.ack{opacity:.6}
 .xs-al-acked{margin-top:8px}.xs-al-acked summary{cursor:pointer;font-size:10.5px;color:var(--xs-mut)}
 .xs-occ-sh{flex-wrap:wrap}.xs-occ-sh>b{white-space:nowrap}.xs-mf a.xs-btn{white-space:nowrap}
+.xs-src{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:9px;font-size:10px;font-weight:700;vertical-align:middle;white-space:nowrap}
+.xs-src i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.xs-src.demo{background:rgba(245,197,66,.12);color:#f5d57a}.xs-src.live{background:rgba(71,209,140,.14);color:#7fe0a8}.xs-src.mix{background:rgba(79,179,255,.14);color:#9fd2ff}
+.control-title strong .xs-src{margin-left:6px;font-weight:700}
