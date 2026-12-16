@@ -213,3 +213,10 @@ Data, first match wins: `window.VillageSignageSource` (`bookingsToday()`, `occup
 ### Security
 
 Do not put a Home Assistant token or URL in the repo or the browser. Read and write through your own backend proxy; the example uses `GET /api/ha/states` and `POST /api/ha/service`.
+
+## Today overview (16 Dec)
+Toolbar ☀ button → one screen for "how is the house today?". No new data keys: it reads
+`occupancy`, `occupancyHistory`, `meter`/`dayEnergy`, `roomReading`, `weatherNow`, `bookingsToday`,
+`activity`, the open alerts and the maintenance list. When those keys come from `VillageDataSource`
+the page becomes real data with no extra work. Refreshes every 5 s. Tiles open Energy, Climate,
+the bell and the Activity log.

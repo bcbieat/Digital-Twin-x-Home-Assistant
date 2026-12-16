@@ -127,6 +127,7 @@ function buildUI(){
   // toolbar additions
   toolbar.appendChild(el('<span class="toolbar-divider"></span>'));
   const tb=(id,icon,label,fn)=>{const b=el(`<button type="button" id="${id}" aria-label="${label}" title="${label}">${icon}</button>`);b.addEventListener('click',fn);toolbar.appendChild(b);return b};
+  tb('xs-today-btn',I.sun,'Today overview',()=>Today.open());
   tb('xs-replay-btn',I.history,'Replay the day',()=>Replay.toggle());
   tb('xs-energy-btn',I.bolt,'Energy & cost',()=>Energy.open());
   tb('xs-climate-btn',I.therm,'Temperature & humidity',()=>Climate.open());
@@ -755,6 +756,60 @@ const Log={f:'all',src:'all',
     $$('[data-f]',box).forEach(b=>b.onclick=()=>{this.f=b.dataset.f;this.render()});
     $$('[data-src]',box).forEach(b=>b.onclick=()=>{this.src=this.src===b.dataset.src?'all':b.dataset.src;this.render()});
     $('#xs-log-wall').onclick=()=>pushState({devices:{lightA3:!active('lightA3')},source:'wall'})}};
+
+/* --- Today overview (16 Dec): one screen that answers "how is the house today?" from data we already have --- */
+const Today={
+  open(){Modal.open('<div id="xs-today"></div>','xs-today-card');this.render();clearInterval(this.iv);this.iv=setInterval(()=>{if($('#xs-today'))this.render();else clearInterval(this.iv)},5000)},
+  render(){const box=$('#xs-today');if(!box)return;
+    const nm=nowMin(),H=Math.floor(nm/60),hm=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.round(m%60)).padStart(2,'0')}`;
+    const hm2=t=>{const d=new Date(t);return hm(d.getHours()*60+d.getMinutes())};
+    const e=dayEnergy(dayAt(0),nm),y=dayEnergy(dayAt(-7),nm),diff=Math.round(y.total?(e.total-y.total)/y.total*100:0)||0;
+    const nA=occN('A3')||0,nB=occN('A4')||0,n=nA+nB;
+    const hA=occupancyHistory('A3'),hB=occupancyHistory('A4'),ppl={},pk={};
+    [...hA,...hB].forEach(o=>{ppl[o.h]=(ppl[o.h]||0)+(+o.avg||0);pk[o.h]=(pk[o.h]||0)+(+o.max||0)});
+    let peak=n,peakH=H;Object.keys(pk).forEach(h=>{if(pk[h]>peak){peak=pk[h];peakH=+h}});
+    const bk=bookings().slice().sort((a,b)=>toMin(a.start)-toMin(b.start)),cur=bookingNow(),next=bk.find(b=>toMin(b.start)>nm);
+    const rA=roomReading('A3')||{},rB=roomReading('A4')||{},wx=weatherNow()||{};
+    const tt=r=>r.offline||r.t==null?'—':fmt(r.t,1)+'°';
+    const al=(alertsNow||[]).filter(a=>!isAcked(a.id)),bad=al.filter(a=>a.lvl==='bad').length;
+    let mt=[];try{mt=maintItems().filter(m=>m.st!=='ok'&&!al.some(a=>a.id.includes(m.id)))}catch(_){}
+    const act=activity(),acOn=ACS.filter(k=>active(k)),acH=ACS.reduce((s,k)=>s+((e.acRun||{})[k]||0),0);
+    /* headline in one sentence */
+    const parts=[n?T(`${n} ${n===1?'person':'people'} in the house`,`ในบ้านมี ${n} คน`):T('Nobody in the house','ไม่มีคนในบ้าน')];
+    if(cur)parts.push(T(`${cur.title} until ${cur.end}`,`${cur.title} ถึง ${cur.end}`));else if(next)parts.push(T(`next: ${next.title} at ${next.start}`,`ถัดไป: ${next.title} ${next.start}`));else parts.push(T('no more bookings today','ไม่มีการจองแล้ววันนี้'));
+    parts.push(acOn.length?T(`AC on: ${acOn.map(k=>k.slice(2)).join(', ')}`,`แอร์เปิด: ${acOn.map(k=>k.slice(2)).join(', ')}`):T('all AC off','แอร์ปิดทั้งหมด'));
+    /* timeline 06–22 */
+    const h0=6,h1=22,W=640,HH=132,top=14,base=HH-18,cw=W/(h1-h0),x=h=>(h-h0)*cw;
+    const maxE=Math.max(.5,...e.hourly.slice(h0,h1)),maxP=Math.max(OCC_CAP,...Object.values(ppl));
+    const bars=e.hourly.slice(h0,h1).map((v,i)=>{const bh=v/maxE*(base-top-6);return v>0?`<rect x="${(x(h0+i)+cw*.18).toFixed(1)}" y="${(base-bh).toFixed(1)}" width="${(cw*.64).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" class="e"><title>${hm((h0+i)*60)} · ${fmt(v,2)} kWh</title></rect>`:''}).join('');
+    const pts=Object.keys(ppl).map(Number).filter(h=>h>=h0&&h<h1&&h<=H).sort((a,b)=>a-b).map(h=>`${(x(h)+cw/2).toFixed(1)},${(base-ppl[h]/maxP*(base-top-6)).toFixed(1)}`);
+    const bands=bk.map(b=>{const a=Math.max(h0,toMin(b.start)/60),z=Math.min(h1,toMin(b.end)/60);return z>a?`<g class="bk"><rect x="${x(a).toFixed(1)}" y="2" width="${(x(z)-x(a)).toFixed(1)}" height="${base-2}" rx="4"/>${(()=>{const mx=Math.floor((x(z)-x(a)-8)/5.4);return mx>=4?`<text x="${(x(a)+4).toFixed(1)}" y="11">${esc(b.title.length>mx?b.title.slice(0,mx-1)+'…':b.title)}</text>`:''})()}</g>`:''}).join('');
+    const nowX=x(Math.min(h1,Math.max(h0,nm/60)));
+    const ticks=[];for(let h=h0;h<=h1;h+=2)ticks.push(`<text x="${x(h).toFixed(1)}" y="${HH-4}" class="tk" text-anchor="${h===h0?'start':h===h1?'end':'middle'}">${String(h).padStart(2,'0')}</text>`);
+    const chart=`<svg viewBox="0 0 ${W} ${HH}" class="xs-td-chart" role="img" aria-label="${T('Energy and people by hour','พลังงานและจำนวนคนรายชั่วโมง')}">${bands}${bars}${pts.length>1?`<polyline points="${pts.join(' ')}" class="p"/>`:''}${pts.map(p=>`<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="2.6" class="p"/>`).join('')}<line x1="${nowX}" x2="${nowX}" y1="2" y2="${base}" class="now"/><line x1="0" x2="${W}" y1="${base}" y2="${base}" class="ax"/>${ticks.join('')}</svg>`;
+    const kpi=(go,ic,lbl,val,sub,cls='')=>`<button type="button" class="xs-td-kpi ${cls}" ${go?`data-go="${go}"`:'disabled'}><small>${ic}${lbl}</small><b>${val}</b><em>${sub}</em></button>`;
+    const bkSt=b=>{const a=toMin(b.start),z=toMin(b.end);return nm>=z?'done':nm>=a?'now':'next'};
+    const bkRows=bk.length?bk.map(b=>{const st=bkSt(b);return`<li class="${st}"><time>${b.start}–${b.end}</time><span><b>${esc(b.title)}</b><small>${st==='now'?T(`now · ${n} here / ${b.seats} booked`,`กำลังใช้ · อยู่ ${n} / จอง ${b.seats}`):st==='done'?T('finished','จบแล้ว'):T(`${b.seats} booked`,`จอง ${b.seats} ที่`)}</small></span></li>`}).join(''):`<li class="none">${T('No bookings today.','วันนี้ไม่มีการจอง')}</li>`;
+    const need=[...al.slice(0,4).map(a=>`<li class="${a.lvl==='bad'?'bad':'warn'}"><span class="ic">${(CAT_IC[alertCatKey(a)]||CAT_IC.power)()}</span><span><b>${esc(a.t)}</b><small>${esc(a.d||'')}</small></span></li>`),...mt.slice(0,3).map(m=>`<li class="${m.st==='due'?'bad':'warn'}"><span class="ic">${m.icon||I.wrench}</span><span><b>${esc(m.title)}</b><small>${esc(m.val||'')}</small></span></li>`)];
+    const L=SRC_LBL(),ic=k=>LIGHTS.includes(k)?I.bulb:ACS.includes(k)?I.snow:k==='tv'?I.tv:I.power;
+    const acts=act.slice(0,5).map(a=>`<li><time>${hm2(a.at)}</time><span class="ic">${ic(a.key)}</span><span><b>${a.on?T('On','เปิด'):T('Off','ปิด')} ${esc(devName(a.key))}</b><small>${L[a.src]||a.src}</small></span></li>`).join('');
+    const dateTxt=new Date().toLocaleDateString(TH()?'th-TH':'en-GB',{weekday:'long',day:'numeric',month:'long'});
+    box.innerHTML=`<div class="xs-mh"><div><small>${T('Today','ภาพรวมวันนี้')} · ${esc(dateTxt)} · ${hm(nm)} · ${srcBadge(['occupancy','meter','roomReading','bookingsToday','activity'])}</small><h3>${esc(parts.join(' · '))}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
+      <div class="xs-td-kpis">
+        ${kpi('',I.person,T('People now','คนตอนนี้'),n,T(`A3 ${nA} · A4 ${nB} · peak ${peak} at ${String(peakH).padStart(2,'0')}:00`,`A3 ${nA} · A4 ${nB} · สูงสุด ${peak} คน ${String(peakH).padStart(2,'0')}:00`))}
+        ${kpi('energy',I.bolt,T('Energy today','ไฟฟ้าวันนี้'),`${fmt(e.total,1)}<i> kWh</i>`,`≈ ฿${fmt(e.total*RATE)} · <span class="${diff>5?'up':diff<-5?'down':''}">${diff>=0?'+':''}${fmt(diff)}%</span> ${T('vs last week','เทียบสัปดาห์ก่อน')}`)}
+        ${kpi('climate',I.therm,T('Room temp.','อุณหภูมิห้อง'),`${tt(rA)}<i>·</i>${tt(rB)}`,T(`A3 / A4 · outside ${wx.t!=null?fmt(wx.t,1)+'°':'—'}`,`A3 / A4 · ข้างนอก ${wx.t!=null?fmt(wx.t,1)+'°':'—'}`))}
+        ${kpi('alerts',I.bell,T('Open alerts','แจ้งเตือนค้าง'),al.length,bad?T(`${bad} urgent`,`ด่วน ${bad}`):al.length?T('none urgent','ไม่มีเรื่องด่วน'):T('all clear','ปกติทั้งหมด'),bad?'bad':al.length?'warn':'ok')}
+        ${kpi('log',I.snow,T('AC run time','แอร์ทำงาน'),`${fmt(acH,1)}<i> ${T('h','ชม.')}</i>`,T(`${act.length} switchings today`,`สั่งงานวันนี้ ${act.length} ครั้ง`))}
+      </div>
+      <div class="xs-td-sec"><div class="xs-td-h"><b>${T('Hour by hour','รายชั่วโมง')}</b><span class="xs-td-leg"><i class="e"></i>kWh <i class="p"></i>${T('people','คน')} <i class="bk"></i>${T('booking','การจอง')}</span></div>${chart}</div>
+      <div class="xs-td-grid">
+        <div class="xs-td-sec"><div class="xs-td-h"><b>${T('Bookings','การจองวันนี้')}</b></div><ul class="xs-td-bk">${bkRows}</ul></div>
+        <div class="xs-td-sec"><div class="xs-td-h"><b>${T('Needs attention','ต้องดูแล')}</b>${need.length?`<button type="button" class="xs-td-link" data-go="alerts">${T('All alerts','ดูทั้งหมด')}</button>`:''}</div><ul class="xs-td-need">${need.length?need.join(''):`<li class="ok"><span class="ic">${I.check}</span><span><b>${T('Nothing to do','ไม่มีอะไรต้องทำ')}</b><small>${T('No alerts, no maintenance due.','ไม่มีแจ้งเตือน ไม่มีงานบำรุงรักษาที่ถึงกำหนด')}</small></span></li>`}</ul></div>
+        <div class="xs-td-sec"><div class="xs-td-h"><b>${T('Latest actions','สั่งงานล่าสุด')}</b><button type="button" class="xs-td-link" data-go="log">${T('Activity log','ดูบันทึก')}</button></div><ul class="xs-td-act">${acts||`<li class="none">${T('Nothing yet today.','ยังไม่มีการสั่งงานวันนี้')}</li>`}</ul></div>
+      </div>`;
+    $$('[data-close]',box).forEach(b=>b.onclick=()=>Modal.close());
+    $$('[data-go]',box).forEach(b=>b.onclick=ev=>{const g=b.dataset.go;if(g==='alerts'){Modal.close();try{toggleNotif(ev)}catch(_){}return}({energy:()=>Energy.open('today'),climate:()=>Climate.open(),log:()=>Log.open()}[g]||(()=>{}))()})}};
 
 /* --- CSV report (group 2) --- */
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
