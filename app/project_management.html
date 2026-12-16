@@ -1185,4 +1185,54 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
     </article>
   </section>
 
+  <section>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">16 ธันวาคม 2569 · Smart Cowork demo + กล้องนับคน 2 ตัว + พร้อมส่งต่อ (โมเดล v86)</span></div>
+    <article class="daily">
+      <h3>ทำตามแผน Miro ของทีมหลังบ้านครบ: ปิดเองตามจำนวนคน, Signage, เซนเซอร์ห้อง, กล้องนับคน 2 ตัว (โมเดล v86), Edge · ปรับ UI ทั้งชุด · รวมคำถามถึงทีมหลังบ้าน 20 ข้อ</h3>
+      <div class="readiness-grid" aria-label="ผลงานวันที่ 16 ธันวาคม">
+        <div class="readiness ready"><small>Smart Cowork</small><strong>ปิดเอง + Signage</strong><p>ไม่มีคน 5 นาที ปิดไฟ / 30 นาที ปิดแอร์ · 17:00 / 17:15 · bypass · หน้า <code>app/signage.html</code> สำหรับจอหน้าบ้าน</p></div>
+        <div class="readiness ready"><small>นับคน</small><strong>กล้อง 2 ตัวช่วยกันนับ</strong><p>กล้อง A3 มุม NE + A4 มุม SW (v86) · รวมคนที่เห็นซ้ำจากตำแหน่งบนพื้น · กล้องหลุด 1 ตัว อีกตัวนับแทน</p></div>
+        <div class="readiness ready"><small>ข้อมูลห้อง</small><strong>เซนเซอร์ + Edge + บำรุงรักษา</strong><p>อุณหภูมิ/ความชื้น 24 ชม. · Edge ในหน้าระบบ · ยืนยันไฟด้วยมิเตอร์ · บันทึกการสั่งงาน · แท็บบำรุงรักษา</p></div>
+        <div class="readiness ready"><small>UI</small><strong>ภาพรวมวันนี้ + กระดิ่งใหม่</strong><p>หน้า Today overview (ปุ่ม ☀) · เมนูกระดิ่งแบ่งหมวด · ป้ายแหล่งข้อมูล จำลอง/บางส่วน/จริง</p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>Commits วันนี้</small><strong>27</strong></div>
+        <div class="week-meta-card"><small>โมเดล</small><strong>v85 → v86 (กล้อง A4)</strong></div>
+        <div class="week-meta-card"><small>ไฟล์ส่งต่อ</small><strong>HANDOFF_BACKEND.md · edge_payload.example.json</strong></div>
+      </div>
+      <h4>1. งานตามแผน Miro (เช้า)</h4>
+      <ul>
+        <li>✓ สรุปแผนทีมหลังบ้านเข้าหน้านี้ · เดโมปิดไฟ/แอร์เองตามจำนวนคน · หน้า Signage หน้าบ้าน (ใช้ค่าชุดเดียวกับ dashboard)</li>
+      </ul>
+      <h4>2. Digital Twin A3-4 (บ่าย)</h4>
+      <ul>
+        <li>✓ เซนเซอร์อุณหภูมิ/ความชื้นห้องละตัว: ปุ่ม 🌡 กราฟ 24 ชม. ช่วงสบาย แจ้งเตือนร้อน/ชื้น/เซนเซอร์เงียบ</li>
+        <li>✓ กล้องนับคน: โซนที่กล้องเห็นบนพื้น, กราฟคนต่อชั่วโมง, สถานะกล้อง, ค่าคนแบบกรอง, การจองเทียบกับคนจริง (เกินความจุ, จองแล้วไม่มา, walk-in)</li>
+        <li>✓ โมเดลกล้อง A4 ใน Blender (รุ่นเดียวกับ A3) มุม SW สายเสียบปลั๊ก SW → export v86 · แก้ GLB ที่ไม่ถูก commit และไฟล์ zip 148 MB ที่ทำ deploy พัง</li>
+        <li>✓ ตกลงกับทีมหลังบ้าน: กล้องแต่ละตัวนับทั้งบ้าน (80–90%) ช่วยกันปิดมุมอับ → dashboard รวมคนซ้ำจากตำแหน่ง/การเคลื่อนไหว · จุดคนบนพื้นปิดไว้ก่อน</li>
+        <li>✓ Edge A3-4 ในหน้าระบบ พร้อมรับค่าจริงทุกช่อง (RAM, ดิสก์, เวลาบูต, สำรองข้อมูล) + อายุของค่า</li>
+        <li>✓ จาก IoT list: ยืนยันไฟด้วยมิเตอร์ · บันทึกการสั่งงานแยกที่มา · แท็บบำรุงรักษา (ล้างแอร์ตามชั่วโมงคอมเพรสเซอร์, แบต, microSD, สำรองข้อมูล, LQI)</li>
+      </ul>
+      <h4>3. ปรับ UI</h4>
+      <ul>
+        <li>✓ หน้าคนในห้อง 4 แท็บ · แถบปุ่มลัดย่อเองเมื่อจอแคบ · แจ้งเตือนแบ่งด่วน/เตือน + รับทราบ · เมนูกระดิ่งใหม่</li>
+        <li>✓ หน้า Today overview: คนตอนนี้, ไฟฟ้า/ค่าไฟ, อุณหภูมิ, แจ้งเตือน, ชั่วโมงแอร์, กราฟรายชั่วโมง, การจอง, เรื่องที่ต้องดูแล, สั่งงานล่าสุด</li>
+        <li>✓ แก้: แผงขวาล้นเมื่อเป็นภาษาไทย · แผงขวากะพริบไทย-อังกฤษ (เบราว์เซอร์แปลอัตโนมัติ) · แถบเครื่องมือทับแถบล่างบนจอเตี้ย (พับเป็น 2 คอลัมน์)</li>
+        <li>✓ วัดความเร็วซ้ำ: extras 97 → 160 KB แต่เวลาโหลดไม่เปลี่ยน</li>
+      </ul>
+      <h4>4. ส่งต่อทีมหลังบ้าน</h4>
+      <ul>
+        <li>✓ <code>docs/HANDOFF_BACKEND.md</code>: วิธีเสียบข้อมูล, ตารางค่าที่ต้องการ, คำสั่งออก, API, กฎปิดเองบน Edge, วิธีรวมคนข้ามกล้อง, คำถามค้าง 20 ข้อ</li>
+        <li>✓ <code>config/edge_payload.example.json</code> · <code>app/village_data_source.example.js</code> ครบทุกฟังก์ชัน</li>
+      </ul>
+      <h4>รอคำตอบ / งานถัดไป</h4>
+      <ul>
+        <li>คำถามสำคัญ 3 ข้อ: กล้องส่งตำแหน่งคนรายเฟรมได้ไหม · แอร์ Wi-Fi หรือ IR · entity id จริงใน HA (ทั้งหมด 20 ข้อใน <code>HANDOFF_BACKEND.md</code> หัวข้อ 8)</li>
+        <li>งานที่รอคำตอบก่อนทำ: ค่าไฟ TOU + งบรายเดือน · ฉาก (Scenes) · หน้ารีโมต IR</li>
+        <li>.blend หลักถูก Blender บันทึกอีกรอบ ยังไม่ commit — ตรวจก่อน · ไฟล์ v85 .embed.js/.raw.glb และ .perf_tmp/ ลบได้</li>
+      </ul>
+      <div class="next-box"><b>สถานะท้ายวัน 16 ธ.ค.:</b> commit ครบ 27 รายการ · ต้อง <code>git push origin main</code> + <code>npx vercel --prod</code> รอบสุดท้าย · งานต่อรอคำตอบทีมหลังบ้าน</div>
+    </article>
+  </section>
+
 </main>
