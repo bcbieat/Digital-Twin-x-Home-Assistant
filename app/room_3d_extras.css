@@ -357,3 +357,4 @@ html.xs-modal-open,html.xs-modal-open body{overflow:hidden;overscroll-behavior:n
   .xs-modal-card.xs-auto-card{width:100%;height:var(--xs-vvh,100dvh);max-height:var(--xs-vvh,100dvh);border-radius:0}
   .xs-occ-top,.xs-occ-grid{grid-template-columns:1fr}
 }
+a.xs-btn{text-decoration:none}

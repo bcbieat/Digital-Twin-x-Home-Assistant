@@ -125,6 +125,7 @@ A full example with entity placeholders, polling through a backend proxy and com
 | `simAt(date, minute)` | `{dev:{key:on}, dim, occ, acW, temp:{acA3,acA4}, w}` | Day replay | `history/period` for the switch and AC entities, plus meter power |
 | `health()` | `{cpu, tmp, ram, sd, up, z}` | System health | System Monitor integration |
 | `zigbeeDevices()` | `[{n, r, type, lqi, seen, ok}]` | System health, top-bar chip | Zigbee2MQTT `bridge/devices` (`linkquality`, `last_seen`) |
+| `occupancy(room)` | `{n}` people in `A3` / `A4` | Auto-off, room tags, signage | People count from the camera system (Cogniser) — via the Edge / server |
 
 ### 2 · Commands out: the `village:command` event
 
@@ -148,6 +149,24 @@ VillageExtras.pushState({ devices:{ lightA3:true, acA4:false }, ac:{ acA3:{ set:
 ```
 
 Only the keys you pass change, and the model, controls, meters and alerts refresh once. Use it from your polling or websocket handler, so the dashboard follows real switches and IR states.
+
+## Smart Cowork (16 Dec, from the backend team's Miro board "IV2026")
+
+### Auto-off by people count
+Chip with a person icon in the quick bar → panel. Rules from the plan, run in the demo:
+
+| Rule | Action |
+|---|---|
+| No one in a room for 5 min | That room's lights off (transition light when both rooms are empty) |
+| No one for 30 min | That room's AC off |
+| 17:00 / 17:15 | AC off / lights off (rooms not on bypass) |
+| Bypass (per room) | Nothing is switched automatically — the room is used by hand |
+
+Commands go out as `village:command` with `source:'auto'`. People counts come from `DataSource.occupancy(room)`; push them with `VillageExtras.pushState({occupancy:{A3:2, A4:0}})`. "Fast demo time" makes 1 min = 1 s for showing the flow. In the real system the Edge runs these rules; the dashboard only shows them.
+
+### Signage page: `app/signage.html`
+For the waterproof screen in front of the house: current booking (title, host, time, progress, generated artwork), free seats out of 8, people + temperature + humidity per room, later bookings, clock.
+Data, first match wins: `window.VillageSignageSource` (`bookingsToday()`, `occupancy(room)`, `reading(room)`) → the dashboard open in the same browser (BroadcastChannel `iv-twin`, sent every second) → demo values. Booking data will come from the booking portal API (not available yet).
 
 ### Security
 

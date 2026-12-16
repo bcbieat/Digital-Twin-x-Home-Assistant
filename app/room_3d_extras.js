@@ -785,6 +785,8 @@ function autoTick(){
     const ks=w==='ac'?rs.map(r=>AUTO_ROOMS[r].ac):[...rs.flatMap(r=>AUTO_ROOMS[r].lights),...(rs.length===2?['lightMiddle']:[])];
     const on=ks.filter(active);if(on.length)autoDo(()=>on.forEach(k=>state.devices[k]=false),w==='ac'?T('17:00 → AC off','17:00 → ปิดแอร์'):T('17:15 → lights off','17:15 → ปิดไฟ'))});
   renderAutoChip();if($('#xs-auto-m'))Auto.update();
+  /* share people + room readings with the signage page open in this browser (signage.html) */
+  try{if(!autoTick.bc&&'BroadcastChannel' in window)autoTick.bc=new BroadcastChannel('iv-twin');if(autoTick.bc)autoTick.bc.postMessage({type:'state',occ:{A3:occN('A3'),A4:occN('A4')},rd:{A3:roomReading('A3'),A4:roomReading('A4')}})}catch(e){}
 }
 /* what happens next in a room, for the chip and the panel */
 function autoState(r){
@@ -816,7 +818,7 @@ const Auto={
         <li>${T(`No one for ${AUTO_LIGHT_MIN} min → lights off`,`ไม่มีคน ${AUTO_LIGHT_MIN} นาที → ปิดไฟ`)}</li><li>${T(`No one for ${AUTO_AC_MIN} min → AC off`,`ไม่มีคน ${AUTO_AC_MIN} นาที → ปิดแอร์`)}</li>
         <li>${T('17:00 → AC off · 17:15 → lights off','17:00 → ปิดแอร์ · 17:15 → ปิดไฟ')}</li><li>${T('Bypass = the room is used by hand; nothing is switched','Bypass = ใช้ห้องเอง ระบบไม่สั่งปิด')}</li></ul></div>
       <div class="xs-occ-log"><b>${T('Recent automatic actions','สั่งอัตโนมัติล่าสุด')}</b><div data-log></div></div>
-      <div class="xs-mf"><small class="xs-muted">${T('Real system: Cogniser cameras count people, the Edge runs these rules. Plug the count in with VillageDataSource.occupancy(room) → {n}.','ระบบจริง: กล้อง Cogniser นับคน และ Edge รันกฎเหล่านี้ · เสียบค่าจริงที่ VillageDataSource.occupancy(room) → {n}')}</small><button class="xs-btn primary" data-close>${T('Done','เสร็จ')}</button></div>`;
+      <div class="xs-mf"><small class="xs-muted">${T('Real system: Cogniser cameras count people, the Edge runs these rules. Plug the count in with VillageDataSource.occupancy(room) → {n}.','ระบบจริง: กล้อง Cogniser นับคน และ Edge รันกฎเหล่านี้ · เสียบค่าจริงที่ VillageDataSource.occupancy(room) → {n}')}</small><a class="xs-btn" href="signage.html" target="_blank" rel="noopener">${T('Open signage','เปิดหน้าป้าย Signage')}</a><button class="xs-btn primary" data-close>${T('Done','เสร็จ')}</button></div>`;
     $$('[data-close]',box).forEach(b=>b.onclick=()=>Modal.close());
     $('#xs-auto-on').onchange=e=>{S.auto.on=e.target.checked;save();this.update();renderAutoChip()};
     $('#xs-auto-fast').onchange=e=>{const t=Date.now(),m={};['A3','A4'].forEach(r=>m[r]=emptyMin(r));S.auto.fast=e.target.checked;['A3','A4'].forEach(r=>{if(Occ.empty[r]!=null)Occ.empty[r]=t-m[r]*60000/autoK()});save();this.update();renderAutoChip()};
