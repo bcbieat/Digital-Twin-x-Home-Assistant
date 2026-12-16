@@ -563,7 +563,7 @@ const HW={
   acA3:{s:'real',en:'Zemismart IR remote + AC clamp A3',th:'IR remote Zemismart + แค้มป์แอร์ A3'},
   acA4:{s:'partial',en:'AC clamp A4 measures · needs a 2nd IR remote to control',th:'แค้มป์แอร์ A4 วัดได้ · ต้องมี IR ตัวที่ 2 ถึงจะสั่งได้'},
   tv:{s:'partial',en:'IR control only if the IR remote can see the TV',th:'สั่งผ่าน IR ได้ถ้า IR มองเห็นทีวี'},
-  cctv:{s:'sim',en:'Not in the device list',th:'ยังไม่มีในรายการอุปกรณ์'}
+  cctv:{s:'partial',en:'Counting camera 1 (backend plan, 16 Dec) · count from Cogniser, demo for now',th:'กล้องนับคน 1 (แผนทีมหลังบ้าน 16 ธ.ค.) · จำนวนคนจาก Cogniser ตอนนี้เป็นค่าจำลอง'}
 };
 outletKeys.forEach(k=>HW[k]={s:'sim',en:'No smart outlet in the device list',th:'ยังไม่มีปลั๊กอัจฉริยะในรายการ'});
 const hwOf=k=>HW[k]||{s:'sim',en:'Simulated',th:'จำลอง'};
@@ -752,8 +752,8 @@ const Health={open(){Modal.open('<div id="xs-health"></div>','xs-health-card');t
       ${EDGE_FEED().map(r=>`<tr class="${e.serverOk?'':'off'}"><td><i class="${e.serverOk?'ok':'off'}"></i>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>
      <div class="xs-chart-h"><b>${T('Wi-Fi / LAN devices','อุปกรณ์ Wi-Fi / LAN')} (4)</b><span>${T('not on Zigbee','ไม่ได้ใช้ Zigbee')}</span></div>
      <table class="xs-ztable"><thead><tr><th>${T('Device','อุปกรณ์')}</th><th>${T('Room','ห้อง')}</th><th>${T('Status','สถานะ')}</th></tr></thead><tbody>
-      <tr><td><i class="ok"></i>${T('Counting camera 1 · EZVIZ (existing)','กล้องนับคน 1 · EZVIZ (ตัวเดิม)')}</td><td>A3</td><td>${T('streaming · counts A3','ส่งภาพ · นับ A3')}</td></tr>
-      <tr><td><i class="off"></i>${T('Counting camera 2 (new)','กล้องนับคน 2 (ตัวใหม่)')}</td><td>A4</td><td>${T('installed 16 Dec · joining V1','ติดตั้ง 16 ธ.ค. · กำลังเข้า V1')}</td></tr>
+      <tr><td><i class="ok"></i>${T('Counting camera 1 · NE corner','กล้องนับคน 1 · มุม NE')}</td><td>A3</td><td>${T('streaming · counts A3','ส่งภาพ · นับ A3')}</td></tr>
+      <tr><td><i class="off"></i>${T('Counting camera 2 · SW corner','กล้องนับคน 2 · มุม SW')}</td><td>A4</td><td>${T('installed 16 Dec · joining V1','ติดตั้ง 16 ธ.ค. · กำลังเข้า V1')}</td></tr>
       <tr><td><i class="off"></i>${T('AC A3 · Wi-Fi or IR?','แอร์ A3 · Wi-Fi หรือ IR?')}</td><td>A3</td><td>${T('to confirm','รอยืนยัน')}</td></tr>
       <tr><td><i class="off"></i>${T('AC A4 · Wi-Fi or IR?','แอร์ A4 · Wi-Fi หรือ IR?')}</td><td>A4</td><td>${T('to confirm','รอยืนยัน')}</td></tr></tbody></table>
      <div class="xs-chart-h"><b>${T('Zigbee devices on the Edge','อุปกรณ์ Zigbee ที่ต่อกับ Edge')} (${h.z.length})</b><span>${T('LQI = link quality, 0–255','LQI = คุณภาพสัญญาณ 0–255')}</span></div>
@@ -851,11 +851,11 @@ const Climate={tab:'t',
 };
 
 /* ====================== PEOPLE-COUNTING CAMERAS + PEOPLE PER HOUR (16 Dec) ======================
-   Camera 1 = the existing EZVIZ in A3 (NE corner) counts A3. Camera 2 = the new camera for A4
-   (suggested SW corner; position to confirm with the backend team). One zone per camera.
+   Both are counting cameras (backend team, 16 Dec): camera 1 in the A3 NE corner counts A3, camera 2 in the
+   A4 SW corner (diagonal to camera 1) counts A4. One zone per camera.
    occupancyHistory(room) → [{h, avg, max}] for each hour of today so far. */
-const CAM_DEF=[{id:1,room:'A3',pos:[6.65,2.07,-3.28],dir:[-1.05,1.5],x:[4.46,6.74],c:'#4fb3ff'},{id:2,room:'A4',pos:[0.15,2.07,-3.28],dir:[1.05,1.5],x:[0.06,2.34],c:'#ff9f5a'}];
-const camName=c=>c.id===1?T('Counting camera 1 · A3 (existing EZVIZ)','กล้องนับคน 1 · A3 (EZVIZ ตัวเดิม)'):T('Counting camera 2 · A4 (new · position to confirm)','กล้องนับคน 2 · A4 (ตัวใหม่ · รอยืนยันตำแหน่ง)');
+const CAM_DEF=[{id:1,room:'A3',pos:[6.65,2.07,-3.28],dir:[-1.05,1.5],x:[4.46,6.74],c:'#4fb3ff'},{id:2,room:'A4',pos:[0.15,2.07,-0.28],dir:[1.05,-1.5],x:[0.06,2.34],c:'#ff9f5a'}];
+const camName=c=>c.id===1?T('Counting camera 1 · A3 (NE corner)','กล้องนับคน 1 · A3 (มุม NE)'):T('Counting camera 2 · A4 (SW corner)','กล้องนับคน 2 · A4 (มุม SW)');
 if(S.occZones===undefined)S.occZones=true;
 const Zones={g:null,fan:{},
   build(){if(this.g||typeof scene==='undefined'||!scene||typeof THREE==='undefined')return;const g=this.g=new THREE.Group();g.name='WEB_PEOPLE_ZONES';

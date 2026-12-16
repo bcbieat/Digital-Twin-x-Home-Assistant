@@ -47,6 +47,8 @@ Since 14 Dec the dashboard already behaves this way on demo data (meter cards, o
 
 ## People counting (next backend work, noted 15 Dec 2026)
 
+> **Update 16 Dec:** both cameras are counting cameras (count via Cogniser). Camera 1: A3 NE corner, counts A3. Camera 2: A4 SW corner, diagonal to camera 1, counts A4. One zone per camera.
+
 **Goal:** count people in A3 / A4 and match the count with the co-working booking portal, where customers book the rooms. The device list above has **no people-counting sensor yet**. The backend team plans to use **2 cameras**, one of them the existing CCTV in A3.
 
 ### Existing camera

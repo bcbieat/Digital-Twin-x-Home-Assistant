@@ -172,7 +172,7 @@ Thermometer button in the map toolbar → panel: both rooms now (temperature, hu
 Alerts in the bell: ≥ 28.5 °C while people are inside (button "AC on · 25°" if the AC is off) · humidity ≥ 70 % · sensor silent > 15 min. The two sensors also appear in System health. Simulate events: "Room A4 sensor goes offline", "Room A4 too hot".
 
 ### People-counting cameras + people per hour
-One zone per camera: camera 1 = the existing EZVIZ in A3 (NE corner) counts A3; camera 2 = the new camera for A4, drawn at the suggested SW corner (dashed orange pin — confirm the real position with the backend team). In the top view each camera's field of view is drawn on the floor (stronger when people are inside); toggle "Show camera zones on the model" in the people panel.
+Both cameras are counting cameras, one zone each (backend team, 16 Dec): camera 1 in the A3 NE corner counts A3; camera 2 in the A4 SW corner, diagonal to camera 1, counts A4 (orange pin; camera 1 uses the existing camera pin). In the top view each camera's field of view is drawn on the floor (stronger when people are inside); toggle "Show camera zones on the model" in the people panel.
 The people panel (person chip) has a people-per-hour chart (A3 + A4 stacked, capacity line 8) with: busiest hour, hours in use, people-hours, and hours the AC ran with nobody inside.
 
 ### Edge A3-4 in System health

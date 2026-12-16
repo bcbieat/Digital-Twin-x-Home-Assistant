@@ -384,7 +384,7 @@ a.xs-btn{text-decoration:none}
 
 /* --- people-counting cameras + people per hour --- */
 .xs-campins{position:absolute;inset:0;pointer-events:none;z-index:4}
-.xs-campin{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;border:1.5px dashed #ff9f5a;background:rgba(8,24,32,.85);color:#ffc597;display:grid;place-items:center;pointer-events:auto;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.xs-campin{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;border:1.5px solid #ff9f5a;background:rgba(8,24,32,.85);color:#ffc597;display:grid;place-items:center;pointer-events:auto;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .xs-campin svg{width:18px;height:18px}
 .xs-campin>span{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);padding:5px 9px;border:1px solid rgba(255,159,90,.55);border-radius:8px;background:rgba(7,22,30,.95);font:600 10px/1.35 'Inter',sans-serif;color:#cfe5ea;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;text-align:left}
 .xs-campin>span b{display:block;color:#fff}.xs-campin:hover>span,.xs-campin:focus-visible>span{opacity:1}
