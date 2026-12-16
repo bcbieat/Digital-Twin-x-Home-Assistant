@@ -47,6 +47,8 @@ const I={
  therm:'<svg viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/></svg>',
  cam:'<svg viewBox="0 0 24 24"><path d="M3 7l12 3.5-1.4 4.6L2 11.6Z"/><path d="M15 10.5l4-1.2 1 3.2-4.6 1.4"/><path d="M7 13.2 6 18H3"/></svg>',
  person:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>',
+ bell:'<svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>',
+ check:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9.5"/></svg>',
  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>'
 };
 
@@ -650,6 +652,10 @@ function decorateSelected(key){
 /* --- alerts from the meters (group 2) --- */
 let alertSeen=new Set(),alertsNow=[],alertsLive=[];
 const isAcked=id=>!!(S.ack&&S.ack[id]&&S.ack[id]>Date.now());
+let alertFilter='all';const alertFirst={};
+const CAT_IC={people:()=>I.person,climate:()=>I.therm,power:()=>I.bolt,system:()=>I.chip,usage:()=>I.clock};
+const CAT_LBL={people:()=>T('People','คน · กล้อง'),climate:()=>T('Climate','อุณหภูมิ'),power:()=>T('Power','ไฟฟ้า'),system:()=>T('System','ระบบ'),usage:()=>T('Usage','การใช้งาน')};
+function alertCatKey(a){const id=a.id;return /^(camoff|camall|overcap|noshow|walkin)/.test(id)?'people':/^(hot|humid|sensoroff)/.test(id)?'climate':id==='edge'?'system':id==='after'?'usage':'power'}
 function alertCat(a){const id=a.id;return /^(camoff|camall|overcap|noshow|walkin)/.test(id)?T('People','คน · กล้อง'):/^(hot|humid|sensoroff)/.test(id)?T('Climate','อุณหภูมิ'):id==='edge'?T('System','ระบบ'):id==='after'?T('Usage','การใช้งาน'):T('Power','ไฟฟ้า')}
 function computeAlerts(){
   const A=[],t=meterTotals();
@@ -679,17 +685,26 @@ function renderAlerts(){
   if(!S.ack||typeof S.ack!=='object')S.ack={};let ch=0;Object.keys(S.ack).forEach(id=>{if(S.ack[id]<Date.now()||!alertsNow.some(a=>a.id===id)){delete S.ack[id];ch=1}});if(ch)save();
   alertsLive=alertsNow.filter(a=>!isAcked(a.id));
   const panel=$('#incident-strip');if(panel){let box=$('#xs-alerts');if(!box){box=el('<div id="xs-alerts" class="xs-alerts"></div>');panel.insertBefore(box,panel.firstChild)}
-    const row=(a,ack)=>`<div class="xs-al ${a.lvl}${ack?' ack':''}"><i></i><div><b>${esc(a.t)}</b><small><em class="xs-al-cat">${alertCat(a)}</em>${esc(a.d)}</small></div><div class="xs-al-b">${!ack&&a.act?`<button type="button" data-act="${a.act}" data-k="${a.k||''}">${a.act==='retry'?T('Send again','สั่งอีกครั้ง'):a.act==='cool'?T('AC on · 25°','เปิดแอร์ 25°'):T('Switch off','ปิดเลย')}</button>`:''}<button type="button" class="xs-al-ack" data-ack="${a.id}" title="${ack?T('Show again','แสดงอีกครั้ง'):T('Hide for 1 hour (comes back if it clears and happens again)','ซ่อน 1 ชม. (ถ้าหายแล้วเกิดใหม่จะเด้งอีก)')}">${ack?T('Unmute','เปิดอีก'):T('Got it','รับทราบ')}</button></div></div>`;
-    const bad=alertsLive.filter(a=>a.lvl==='bad'),warn=alertsLive.filter(a=>a.lvl!=='bad'),acked=alertsNow.filter(a=>isAcked(a.id));
-    box.innerHTML=`<div class="xs-al-h"><b>${T('Live alerts','แจ้งเตือนสด')}</b><span>${alertsLive.length?T(`${alertsLive.length} open`,`ค้าง ${alertsLive.length}`):T('all normal','ปกติทั้งหมด')}</span></div>`+
-      (bad.length?`<div class="xs-al-g bad">${T('Urgent','ด่วน')} · ${bad.length}</div>`+bad.map(a=>row(a)).join(''):'')+
-      (warn.length?`<div class="xs-al-g">${T('Warnings','เตือน')} · ${warn.length}</div>`+warn.map(a=>row(a)).join(''):'')+
-      (acked.length?`<details class="xs-al-acked"><summary>${T(`Acknowledged · ${acked.length}`,`รับทราบแล้ว · ${acked.length}`)}</summary>${acked.map(a=>row(a,true)).join('')}</details>`:'');
+    const ago=a=>{const t=(Date.now()-(alertFirst[a.id]||Date.now()))/60000;return t<1?T('just now','เมื่อสักครู่'):t<60?T(`${Math.floor(t)} min ago`,`${Math.floor(t)} นาทีที่แล้ว`):T(`${Math.floor(t/60)} h ago`,`${Math.floor(t/60)} ชม.ที่แล้ว`)};
+    const actLbl=a=>a.act==='retry'?T('Send again','สั่งอีกครั้ง'):a.act==='cool'?T('AC on · 25°','เปิดแอร์ 25°'):T('Switch off','ปิดเลย');
+    const card=(a,ack)=>{const c=alertCatKey(a);return`<div class="xs-al ${a.lvl}${ack?' ack':''}"><span class="xs-al-ic">${CAT_IC[c]()}</span><div class="xs-al-m"><b>${esc(a.t)}</b><small>${esc(a.d)}</small>
+      <div class="xs-al-f"><em>${alertCat(a)} · ${ago(a)}</em><span>${!ack&&a.act?`<button type="button" class="pri" data-act="${a.act}" data-k="${a.k||''}">${actLbl(a)}</button>`:''}<button type="button" class="xs-al-ack" data-ack="${a.id}" title="${ack?T('Show again','แสดงอีกครั้ง'):T('Hide for 1 hour (comes back if it clears and happens again)','ซ่อน 1 ชม. (ถ้าหายแล้วเกิดใหม่จะเด้งอีก)')}">${ack?T('Unmute','เปิดอีก'):T('Got it','รับทราบ')}</button></span></div></div></div>`};
+    const cats=['bad',...Object.keys(CAT_IC)].filter(k=>k==='bad'?alertsLive.some(a=>a.lvl==='bad'):alertsLive.some(a=>alertCatKey(a)===k));if(alertFilter!=='all'&&!cats.includes(alertFilter))alertFilter='all';
+    const shown=alertsLive.filter(a=>alertFilter==='all'||(alertFilter==='bad'?a.lvl==='bad':alertCatKey(a)===alertFilter)).sort((x,y)=>(x.lvl==='bad'?0:1)-(y.lvl==='bad'?0:1));
+    const acked=alertsNow.filter(a=>isAcked(a.id)),nb=alertsLive.filter(a=>a.lvl==='bad').length;
+    box.innerHTML=`<div class="xs-al-h"><div class="xs-al-t">${I.bell}<b>${T('Notifications','การแจ้งเตือน')}</b>${alertsLive.length?`<span class="xs-al-n ${nb?'bad':''}">${alertsLive.length}</span>`:''}</div>${alertsLive.length?`<button type="button" class="xs-al-all" data-ackall>${T('Mark all as seen','รับทราบทั้งหมด')}</button>`:''}</div>`+
+      (alertsLive.length?`<div class="xs-al-chips"><button type="button" data-af="all" class="${alertFilter==='all'?'active':''}">${T('All','ทั้งหมด')} <i>${alertsLive.length}</i></button>${cats.map(k=>`<button type="button" data-af="${k}" class="${alertFilter===k?'active':''}${k==='bad'?' bad':''}">${k==='bad'?T('Urgent','ด่วน'):CAT_LBL[k]()} <i>${k==='bad'?nb:alertsLive.filter(a=>alertCatKey(a)===k).length}</i></button>`).join('')}</div>
+        <div class="xs-al-list">${shown.map(a=>card(a)).join('')}</div>`
+      :`<div class="xs-al-ok">${I.check}<b>${T('All clear','ทุกอย่างปกติ')}</b><small>${T('Meters, sensors, cameras and the Edge are fine.','มิเตอร์ เซนเซอร์ กล้อง และ Edge ทำงานปกติ')}</small></div>`)+
+      (acked.length?`<details class="xs-al-acked"><summary>${T(`Seen · ${acked.length}`,`รับทราบแล้ว · ${acked.length}`)}</summary><div class="xs-al-list">${acked.map(a=>card(a,true)).join('')}</div></details>`:'');
+    {const hs=$('.incident-strip-head strong',panel);if(hs&&!hs.dataset.xs){hs.dataset.xs=1}if(hs)hs.textContent=T('Device status (mock HA)','สถานะอุปกรณ์ (จำลอง HA)')}
+    $$('[data-af]',box).forEach(b=>b.onclick=e=>{e.stopPropagation();alertFilter=b.dataset.af;renderAlerts()});
+    const all=$('[data-ackall]',box);if(all)all.onclick=e=>{e.stopPropagation();alertsLive.forEach(a=>S.ack[a.id]=Date.now()+3600e3);save();renderAlerts()};
     $$('[data-ack]',box).forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.ack;if(isAcked(id))delete S.ack[id];else S.ack[id]=Date.now()+3600e3;save();renderAlerts()});
     $$('[data-act]',box).forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.act==='retry'){const k=b.dataset.k;acOnAt[k]=Date.now();emitCommand(k,true,'alert',{retry:true,setpoint:state.ac[k].set,mode:state.ac[k].mode});toast(T('IR command sent again','ส่งคำสั่ง IR อีกครั้งแล้ว'))}else if(b.dataset.act==='cool'){const k=b.dataset.k;act('alert',()=>{setDev(k,true);state.ac[k].set=25;state.ac[k].mode='cool';refresh()});toast(T('AC on · cool 25°C','เปิดแอร์ · cool 25°C'))}else{act('alert',()=>{[...LIGHTS,...ACS].forEach(k=>state.devices[k]=false);refresh()});toast(T('Lights and AC switched off','ปิดไฟและแอร์แล้ว'))}renderAlerts()})}
   const badge=$('#notif-badge');if(badge){if(badge.dataset.base===undefined)badge.dataset.base=parseInt(badge.textContent)||0;const n=(+badge.dataset.base)+alertsLive.length;badge.textContent=n||'';badge.style.display=n?'':'none'}
-  alertsNow.forEach(a=>{if(!alertSeen.has(a.id)){alertSeen.add(a.id);if((a.lvl==='bad'||a.id==='after')&&!isAcked(a.id))toast(`⚠ ${a.t}`)}});
-  alertSeen.forEach(id=>{if(!alertsNow.some(a=>a.id===id))alertSeen.delete(id)});
+  alertsNow.forEach(a=>{if(!alertFirst[a.id])alertFirst[a.id]=Date.now();if(!alertSeen.has(a.id)){alertSeen.add(a.id);if((a.lvl==='bad'||a.id==='after')&&!isAcked(a.id))toast(`⚠ ${a.t}`)}});
+  alertSeen.forEach(id=>{if(!alertsNow.some(a=>a.id===id)){alertSeen.delete(id);delete alertFirst[id]}});
   $$('#equipment-pins .equipment-pin').forEach(p=>{const w=p.dataset.world;p.classList.toggle('xs-alert',alertsLive.some(a=>a.k===w||(a.id==='meteroff-A3'&&w==='a3breaker')||(a.id==='meteroff-A4'&&w==='a4breaker')||(a.id==='outage-A3'&&w==='a3breaker')||(a.id==='outage-A4'&&w==='a4breaker')))});
 }
 

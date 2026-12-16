@@ -457,3 +457,46 @@ a.xs-btn{text-decoration:none}
 .xs-src i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .xs-src.demo{background:rgba(245,197,66,.12);color:#f5d57a}.xs-src.live{background:rgba(71,209,140,.14);color:#7fe0a8}.xs-src.mix{background:rgba(79,179,255,.14);color:#9fd2ff}
 .control-title strong .xs-src{margin-left:6px;font-weight:700}
+
+/* ===== bell menu redesign ===== */
+#notif-panel.notif-panel{width:min(400px,calc(100vw - 20px));max-height:min(74vh,640px);border-radius:16px;box-shadow:0 22px 60px rgba(0,0,0,.6),0 0 0 1px rgba(119,237,243,.18)}
+#notif-panel .incident-strip{border:0;background:#0b1821;padding:0;border-radius:16px;color:#e6f6f8}
+#notif-panel .xs-alerts{margin:0;padding:14px 14px 10px;border:0;border-bottom:1px solid rgba(255,255,255,.07);border-radius:0;background:transparent}
+#notif-panel .xs-al-h{margin:0 0 10px}
+.xs-al-t{display:flex;align-items:center;gap:8px}.xs-al-t svg{width:17px;height:17px;fill:none;stroke:var(--xs-acc);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.xs-al-t b{font-size:14px}
+.xs-al-n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:rgba(245,197,66,.18);color:#f5d57a;font:700 11px/20px 'JetBrains Mono',ui-monospace,monospace;text-align:center}.xs-al-n.bad{background:rgba(239,91,91,.2);color:#ff9a9a}
+.xs-al-all{border:0;background:transparent;color:var(--xs-acc);font:600 11px inherit;font-family:inherit;cursor:pointer;padding:4px 6px;border-radius:7px}.xs-al-all:hover{background:rgba(119,237,243,.1)}
+.xs-al-chips{display:flex;gap:6px;overflow-x:auto;margin:0 -2px 10px;padding:0 2px 2px;scrollbar-width:none}.xs-al-chips::-webkit-scrollbar{display:none}
+.xs-al-chips button{flex:none;display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:transparent;color:#cfe5ea;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.xs-al-chips button i{font-style:normal;font:600 10px 'JetBrains Mono',ui-monospace,monospace;color:var(--xs-mut)}
+.xs-al-chips button.active{background:rgba(119,237,243,.14);border-color:rgba(119,237,243,.45);color:#fff}.xs-al-chips button.bad{color:#ff9a9a}.xs-al-chips button.bad.active{background:rgba(239,91,91,.16);border-color:rgba(239,91,91,.5)}
+.xs-al-list{display:grid;gap:8px}
+#notif-panel .xs-al{position:relative;display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start;margin:0;padding:11px 12px 10px 14px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.035);overflow:hidden}
+#notif-panel .xs-al::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#f5c542}#notif-panel .xs-al.bad::before{background:#ef5b5b}
+#notif-panel .xs-al.bad{background:rgba(239,91,91,.07);border-color:rgba(239,91,91,.22)}
+.xs-al-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(245,197,66,.12);color:#f5c542}.xs-al.bad .xs-al-ic{background:rgba(239,91,91,.15);color:#ff8a8a}
+.xs-al-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.xs-al-m{min-width:0}.xs-al-m>b{display:block;font-size:12.5px;line-height:1.3;color:#fff}.xs-al-m>small{display:block;margin-top:2px;color:#a9c1c9;font-size:11px;line-height:1.4}
+.xs-al-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.xs-al-f em{font-style:normal;font-size:10px;color:var(--xs-mut)}
+.xs-al-f>span{display:flex;gap:6px}
+#notif-panel .xs-al button{height:26px;padding:0 10px;border-radius:8px;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer}
+#notif-panel .xs-al button.pri{border:0;background:var(--xs-acc);color:#06262b}
+#notif-panel .xs-al button.xs-al-ack{border:1px solid rgba(255,255,255,.14);background:transparent;color:#cfe5ea}#notif-panel .xs-al button.xs-al-ack:hover{background:rgba(255,255,255,.07);color:#fff}
+#notif-panel .xs-al.ack{opacity:.55}#notif-panel .xs-al.ack::before{background:#5f7782}
+.xs-al-ok{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px 8px;text-align:center}.xs-al-ok svg{width:34px;height:34px;fill:none;stroke:#7fe0a8;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.xs-al-ok b{font-size:13px;color:#bdf0d2}.xs-al-ok small{color:var(--xs-mut);font-size:11px}
+#notif-panel .xs-al-acked{margin-top:10px}#notif-panel .xs-al-acked summary{font-size:11px;color:var(--xs-mut);cursor:pointer;margin-bottom:8px}
+/* device incidents from the (mock) Home Assistant state, under the alerts */
+#notif-panel .incident-strip-head{padding:12px 14px 0}
+#notif-panel .incident-strip-head strong{font:600 11px inherit;font-family:inherit;color:#cfe5ea;letter-spacing:.02em}
+#notif-panel .incident-strip-head button{color:var(--xs-acc);font:600 10px inherit;font-family:inherit}
+#notif-panel .incident-strip-head .panel-count{background:rgba(255,255,255,.08);color:#cfe5ea}
+#notif-panel .incident-summary{padding:0 14px}
+#notif-panel .incident-chip{border-color:rgba(255,255,255,.14);color:#a9c1c9;font-size:9px}
+#notif-panel .incident-list{padding:0 14px 14px;gap:6px}
+#notif-panel .incident-row{justify-content:flex-start;gap:9px;padding:8px 10px;border:1px solid rgba(255,255,255,.07);border-radius:10px;background:rgba(255,255,255,.03);text-align:left}
+#notif-panel .incident-row:hover{border-color:rgba(119,237,243,.4);background:rgba(119,237,243,.06)}
+#notif-panel .incident-row strong{flex:1;font-size:11.5px;color:#e6f6f8;text-align:left}#notif-panel .incident-row small{font-size:9.5px;color:var(--xs-mut)}
+#notif-panel .incident-row i{background:#f5c542}
+#notif-panel.notif-panel{background:#0b1821}
