@@ -39,7 +39,7 @@
   /* ---- 2. poll states through the backend proxy ---- */
   const S={};            // entity_id -> {state, attributes, last_updated}
   const HIST={};         // room -> [{m, t, hum}] from your backend (optional)
-  let CAMS=null,BOOKINGS=null; // fill from your backend (optional)
+  let CAMS=null,BOOKINGS=null,DETS=null; // fill from your backend (optional)
   const HIST_PEOPLE={};  // room -> [{h, avg, max}] from your backend (optional)
   let lastOk=0,EDGE=null;  // EDGE: last heartbeat from GET /api/edge/status?id=edge-a34
   async function poll(){
@@ -113,6 +113,11 @@
       return HIST[room]||demo().roomHistory(room);
     },
     occupancy(room){const n=num(ENTITY.people[room]);return n==null?demo().occupancy(room):{n:Math.max(0,Math.round(n))}},
+    detections(){
+      // optional: floor positions from both cameras and the merged people, e.g. a websocket from the Edge
+      // {at, cams:{1:[{x,z}],2:[{x,z}]}, people:[{x,z,room,cams:[1,2]}]} — metres, web x and z (= −Blender y)
+      return DETS||null;
+    },
     cameras(){
       // status of the two counting cameras, e.g. GET /api/cameras → [{id, room, online, seen, fps, conf}]
       return CAMS||demo().cameras();

@@ -213,6 +213,7 @@ function overlayLoop(){
   if(frame%6===0)clusterPins(top);
   if(frame%2===0)try{renderCamPins(top&&activeCameraMode==='topOverview')}catch(e){}
   if(frame%10===0)try{Zones.update(activeCameraMode==='topOverview')}catch(e){}
+  try{People3D.frame()}catch(e){}
   if(frame%30===0)renderRoomTags();
 }
 function clusterPins(top){
@@ -653,7 +654,8 @@ function computeAlerts(){
     else if(m.pct>=60)A.push({id:'load-'+r,lvl:'warn',t:T(`Board ${r} load is high`,`ตู้ ${r} โหลดสูง`),d:`${m.A.toFixed(1)} A · ${m.pct.toFixed(0)}%`})});
   const d=new Date(),m=nowMin(),after=Sim.afterHours||isWeekend(d)||m>=1110||m<420;
   if(after&&!Replay.on){const on=[...LIGHTS,...ACS].filter(active);if(on.length)A.push({id:'after',lvl:'warn',t:T('Still on after hours','ยังเปิดอยู่หลังเลิกงาน'),d:on.map(k=>keyLabel[k]||k).join(', '),act:'offnow'})}
-  cams().forEach(c=>{if(!c.online)A.push({id:'camoff-'+c.id,lvl:'bad',t:T(`Counting camera ${c.id} (${c.room}) offline`,`กล้องนับคน ${c.id} (${c.room}) ขาดการติดต่อ`),d:T(`Auto-off paused for ${c.room} until it is back · last count ${occLast[c.room]} people`,`หยุดปิดไฟ/แอร์อัตโนมัติห้อง ${c.room} จนกว่ากล้องกลับมา · ค่าล่าสุด ${occLast[c.room]} คน`)})});
+  {const off=cams().filter(c=>!c.online);if(off.length&&off.length===cams().length)A.push({id:'camall',lvl:'bad',t:T('Both counting cameras offline','กล้องนับคนหลุดทั้ง 2 ตัว'),d:T('People counts are frozen · auto-off paused in every room','ค่าคนค้างไว้ · หยุดปิดไฟ/แอร์อัตโนมัติทุกห้อง')});
+    else off.forEach(c=>A.push({id:'camoff-'+c.id,lvl:'warn',t:T(`Counting camera ${c.id} offline`,`กล้องนับคน ${c.id} ขาดการติดต่อ`),d:T('The other camera keeps counting · coverage about 85% until it is back','อีกตัวนับแทน · ความครอบคลุมราว 85% จนกว่ากล้องจะกลับมา')}))}
   {const tot=occTotal();if(tot>OCC_CAP)A.push({id:'overcap',lvl:'warn',t:T(`Over capacity: ${tot} / ${OCC_CAP} people`,`คนเกินความจุ ${tot} / ${OCC_CAP} ที่นั่ง`),d:`A3 ${occBase('A3')} · ${T('transition','ทางเชื่อม')} ${occBase('TRANSITION')} · A4 ${occBase('A4')}`})}
   {const b=bookingNow(),ns=mmMin(MM.ns),wi=mmMin(MM.wi);
     if(b&&MM.ns!=null&&ns>=15)A.push({id:'noshow',lvl:'warn',t:T(`Booked but nobody inside (${Math.floor(ns)} min)`,`จองแล้วแต่ยังไม่มีคน ${Math.floor(ns)} นาที`),d:`${b.title} · ${b.start}–${b.end} · ${T('release the room?','ปล่อยห้องให้คนอื่นจองไหม')}`});
@@ -863,7 +865,8 @@ const Climate={tab:'t',
 const CAM_DEF=[{id:1,room:'A3',pos:[6.655,1.99,-3.3],dir:[-1.05,1.5],x:[4.46,6.74],c:'#4fb3ff'},{id:2,room:'A4',pos:[0.145,1.99,-0.2],dir:[1.05,-1.5],x:[0.06,2.34],c:'#ff9f5a'}];
 const camName=c=>c.id===1?T('Counting camera 1 · A3 (NE corner)','กล้องนับคน 1 · A3 (มุม NE)'):T('Counting camera 2 · A4 (SW corner)','กล้องนับคน 2 · A4 (มุม SW)');
 if(S.occZones===undefined)S.occZones=true;
-const zoneX=c=>c.id===1&&S.transRule==='A3'?[2.46,6.74]:c.id===2&&S.transRule==='A4'?[0.06,4.34]:c.x;
+/* both cameras count everything they can see (backend team, 16 Dec): each field of view is clipped to the whole house */
+const zoneX=()=>[0.06,6.74];
 const Zones={g:null,fan:{},
   rebuild(){if(this.g){scene.remove(this.g);this.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});this.g=null;this.fan={}}this.build();this.update(typeof activeCameraMode!=='undefined'&&activeCameraMode==='topOverview')},
   build(){if(this.g||typeof scene==='undefined'||!scene||typeof THREE==='undefined')return;const g=this.g=new THREE.Group();g.name='WEB_PEOPLE_ZONES';
@@ -878,15 +881,25 @@ const Zones={g:null,fan:{},
     g.visible=false;scene.add(g)},
   update(top){if(!this.g)return;const heat=typeof heatOn!=='undefined'&&heatOn;
     const show=top&&S.occZones&&!heat&&(S.filter==='all'||S.filter==='sensor')&&S.groups.sensor&&!Replay.on;if(this.g.visible!==show)this.g.visible=show;if(!show)return;
-    CAM_DEF.forEach(c=>{const f=this.fan[c.room];const n=occN(c.room),vis=!Room.cur||Room.cur===c.room;f.fill.visible=f.line.visible=vis;const ok=camOk(c.room);f.fill.material.opacity=!ok?.05:n?.34:.14;f.line.material.opacity=!ok?.25:n?1:.55})}};
+    CAM_DEF.forEach(c=>{const f=this.fan[c.room];const vis=true;const on=(cams().find(x=>x.id===c.id)||{online:true}).online;f.fill.visible=f.line.visible=vis&&on;f.fill.material.opacity=occTotal()?.16:.08;f.line.material.opacity=occTotal()?.9:.5})}};
+/* people dots on the floor (merged detections) */
+const People3D={g:null,pool:[],
+  sync(top){if(typeof scene==='undefined'||!scene||typeof THREE==='undefined')return;if(!this.g){this.g=new THREE.Group();this.g.name='WEB_PEOPLE_DOTS';scene.add(this.g)}
+    const heat=typeof heatOn!=='undefined'&&heatOn,show=top&&S.occZones&&!heat&&(S.filter==='all'||S.filter==='sensor')&&S.groups.sensor&&!Replay.on&&!!detCache;this.g.visible=show;if(!show)return;
+    const P=detCache.people,col={both:0x7fe0a8,1:0x4fb3ff,2:0xff9f5a};
+    while(this.pool.length<P.length){const m=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.02,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthWrite:false,toneMapped:false}));
+      const r=new THREE.Mesh(new THREE.RingGeometry(.2,.24,32),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false,toneMapped:false}));r.rotation.x=-Math.PI/2;r.position.y=.012;m.add(r);m.renderOrder=6;this.g.add(m);this.pool.push(m)}
+    this.pool.forEach((m,i)=>{const p=P[i];m.visible=!!p&&(!Room.cur||Room.cur===p.room);if(!p)return;const c=p.cams.length===2?col.both:col[p.cams[0]];m.material.color.setHex(c);m.children[0].material.color.setHex(c);
+      if(!m.userData.t)m.position.set(p.x,.07,p.z);m.userData.t=[p.x,p.z]})},
+  frame(){if(!this.g||!this.g.visible)return;this.pool.forEach(m=>{const t=m.userData.t;if(!t)return;m.position.x+=(t[0]-m.position.x)*.12;m.position.z+=(t[1]-m.position.z)*.12})}};
 /* camera 2 marker (camera 1 already has the CCTV pin) */
 function renderCamPins(top){const layer=$('#xs-campins');if(!layer)return;
   if(!layer.children.length){layer.innerHTML=`<button type="button" class="xs-campin" data-cam="2" aria-label="${esc(camName(CAM_DEF[1]))}">${I.cam}<span></span></button>`;$('.xs-campin',layer).addEventListener('click',()=>Auto.open())}
   const near=camera.position.distanceTo(new THREE.Vector3(...CAM_DEF[1].pos))<2.4; /* close up: show the camera model itself, not the pin */
-  const b=$('.xs-campin',layer);b.classList.toggle('off',!camOk('A4'));const show=top&&!near&&(S.filter==='all'||S.filter==='sensor')&&S.groups.sensor&&!S.hwOnly&&(!Room.cur||Room.cur==='A4');b.style.display=show?'':'none';if(!show)return;
+  const b=$('.xs-campin',layer);b.classList.toggle('off',!(cams().find(x=>x.id===2)||{online:true}).online);const show=top&&!near&&(S.filter==='all'||S.filter==='sensor')&&S.groups.sensor&&!S.hwOnly&&(!Room.cur||Room.cur==='A4');b.style.display=show?'':'none';if(!show)return;
   const canvas=$('#scene'),cr=canvas.getBoundingClientRect(),sr=stage.getBoundingClientRect(),p=new THREE.Vector3(...CAM_DEF[1].pos).project(camera);
   b.style.left=(cr.left-sr.left+(p.x*.5+.5)*cr.width)+'px';b.style.top=(cr.top-sr.top+(-p.y*.5+.5)*cr.height)+'px';
-  $('span',b).innerHTML=`<b>${esc(camName(CAM_DEF[1]))}</b>${camOk('A4')?`${T('Counts room A4 · now','นับห้อง A4 · ตอนนี้')} ${occN('A4')} ${T('people','คน')}`:T('Offline · auto-off paused for A4','ขาดการติดต่อ · หยุดปิดเองห้อง A4')}`}
+  $('span',b).innerHTML=`<b>${esc(camName(CAM_DEF[1]))}</b>${(cams().find(x=>x.id===2)||{online:true}).online?`${T('Counts the whole house · sees','นับทั้งอาคาร · เห็น')} ${detCache?detCache.cams[2].length:'—'} ${T('people','คน')}`:T('Offline · camera 1 keeps counting','ขาดการติดต่อ · กล้อง 1 นับแทน')}`}
 /* live samples per hour (what the dashboard saw while open) + demo for the rest of the day */
 const occSamp={k:'',A3:{},A4:{}};
 function sampleOcc(){const d=new Date(),k=ymd(d),h=d.getHours();if(occSamp.k!==k){occSamp.k=k;occSamp.A3={};occSamp.A4={}}
@@ -926,24 +939,53 @@ const AUTO_ROOMS={A3:{lights:['lightA3'],ac:'acA3'},A4:{lights:['lightA4'],ac:'a
 if(!S.auto||typeof S.auto!=='object')S.auto={};
 S.auto=Object.assign({on:true,fast:false,ran:{}},S.auto);S.auto.bypass=Object.assign({A3:false,A4:false},S.auto.bypass||{});
 const Occ={n:occNow()?{A3:3,A4:1,TRANSITION:0}:{A3:0,A4:0,TRANSITION:0},empty:{},done:{A3:{},A4:{}},mid:0,log:[]};
-function demo_occupancy(r){return{n:Occ.n[r]||0,src:'demo'}}
+function demo_occupancy(r){const d=detCache;if(!d)return{n:Occ.n[r]||0,src:'demo'};return{n:d.people.filter(p=>p.room===r).length,src:'demo'}}
 /* --- counting cameras: status, steady counts, the transition rule (16 Dec) ---
    cameras() → [{id, room, online, seen (s), fps, conf (0–1)}]. When a room's camera is offline its last
    steady count is kept and auto-off for that room is paused (a lost camera must not look like an empty room). */
-if(!['A3','A4','none'].includes(S.transRule))S.transRule='A3';
+/* --- multi-camera people tracking (demo) ---
+   Demo people stand on the floor (web x, z). Each camera sees a person if they are inside its field of view
+   and not in one of its blind spots (fixed 0.5 m cells behind furniture, more of them far from the camera).
+   Detections from the two cameras that are within 0.5 m at the same moment are one person (in the real
+   system: same place + same movement over 1–2 s, cameras time-synced with NTP). Rooms are decided by where
+   the merged person stands, not by which camera saw them.
+   detections() → {at, cams:{1:[{x,z}],2:[{x,z}]}, people:[{x,z,room,cams:[1,2]}]} in metres (web x, z = −Blender y). */
+const ROOM_X={A4:[0.3,2.1],TRANSITION:[2.65,4.15],A3:[4.7,6.5]},Z_RANGE=[-3.2,-0.45];
+const roomAtX=x=>x<2.4?'A4':x<4.4?'TRANSITION':'A3';
+const simPeople=[];let simId=0;
+function simSync(){const rnd=Math.random;['A3','TRANSITION','A4'].forEach(r=>{const want=Occ.n[r]||0,have=simPeople.filter(p=>p.room===r);
+    for(let i=have.length;i<want;i++){const [a,b]=ROOM_X[r];simPeople.push({id:++simId,room:r,x:a+rnd()*(b-a),z:Z_RANGE[0]+rnd()*(Z_RANGE[1]-Z_RANGE[0]),tx:null,tz:null})}
+    for(let i=want;i<have.length;i++)simPeople.splice(simPeople.indexOf(have[i]),1)});
+  simPeople.forEach(p=>{const [a,b]=ROOM_X[p.room];if(p.tx==null||Math.hypot(p.tx-p.x,p.tz-p.z)<.05){if(Math.random()<.7){p.tx=p.x;p.tz=p.z}else{p.tx=a+Math.random()*(b-a);p.tz=Z_RANGE[0]+Math.random()*(Z_RANGE[1]-Z_RANGE[0])}}
+    const dx=p.tx-p.x,dz=p.tz-p.z,d=Math.hypot(dx,dz),st=Math.min(d,.35);if(d>0){p.x+=dx/d*st;p.z+=dz/d*st}})}
+function cellHash(ix,iz,c){let h=(ix*73856093)^(iz*19349663)^(c*83492791);h=(h^(h>>>13))*1274126177;return((h^(h>>>16))>>>0)/4294967296}
+function camSees(c,p){const dx=p.x-c.pos[0],dz=p.z-c.pos[2],d=Math.hypot(dx,dz);if(d<.6)return false;
+  const a=Math.atan2(dz,dx)-Math.atan2(c.dir[1],c.dir[0]),da=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));if(da>55*Math.PI/180)return false;
+  const blind=.05+.03*d;return cellHash(Math.floor(p.x/.5),Math.floor(-p.z/.5),c.id)>=blind}
+let detCache=null;
+function demo_detections(){simSync();const on=id=>(cams().find(x=>x.id===id)||{online:true}).online,j=()=>(Math.random()-.5)*.24;
+  const raw={1:[],2:[]};simPeople.forEach(p=>CAM_DEF.forEach(c=>{if(on(c.id)&&camSees(c,p))raw[c.id].push({x:p.x+j(),z:p.z+j(),pid:p.id})}));
+  /* merge: greedy nearest pairs under 0.5 m */
+  const used=new Set(),people=[];raw[1].forEach(a=>{let best=null,bd=.5;raw[2].forEach((b,i)=>{if(used.has(i))return;const d=Math.hypot(a.x-b.x,a.z-b.z);if(d<bd){bd=d;best=i}});
+    if(best!=null){used.add(best);const b=raw[2][best];people.push({x:(a.x+b.x)/2,z:(a.z+b.z)/2,cams:[1,2]})}else people.push({x:a.x,z:a.z,cams:[1]})});
+  raw[2].forEach((b,i)=>{if(!used.has(i))people.push({x:b.x,z:b.z,cams:[2]})});people.forEach(p=>p.room=roomAtX(p.x));
+  return{at:Date.now(),cams:raw,people}}
+function detections(){try{return DataSource.detections()}catch(e){return null}}
+function detTick(){detCache=detections()}
 const OCC_CAP=8;
 const camOffAt={};
 function demo_cameras(){const t=Math.floor(Date.now()/1000);return CAM_DEF.map(c=>{const off=!!Sim.camOff[c.id];if(off&&!camOffAt[c.id])camOffAt[c.id]=Date.now();if(!off)delete camOffAt[c.id];
   return{id:c.id,room:c.room,online:!off,seen:off?45+Math.floor((Date.now()-camOffAt[c.id])/1000):1+(t%3),fps:off?0:5,conf:off?null:(c.id===1?.93:.89)}})}
 function cams(){try{return DataSource.cameras()||demo_cameras()}catch(e){return demo_cameras()}}
-const camOfRoom=r=>r==='A3'?1:r==='A4'?2:(S.transRule==='A4'?2:1);
-function camOk(r){const c=cams().find(x=>x.id===camOfRoom(r));return !c||c.online}
+/* both cameras cover every room: a room can still be counted while at least one camera is online */
+function camOk(r){const c=cams();return !c.length||c.some(x=>x.online)}
+const camsOnline=()=>cams().filter(x=>x.online).length;
 const occBuf={A3:[],A4:[],TRANSITION:[]},occLast={A3:0,A4:0,TRANSITION:0};
 function occRaw(r){try{const v=DataSource.occupancy(r);return Math.max(0,(v&&v.n)|0)}catch(e){return 0}}
 /* steady count = median of the last 3 samples (one per second): one bad frame does not flip a room */
 function occFilterTick(){['A3','A4','TRANSITION'].forEach(r=>{if(!camOk(r))return;const b=occBuf[r];b.push(occRaw(r));if(b.length>3)b.shift();const q=[...b].sort((x,y)=>x-y);occLast[r]=q[Math.floor(q.length/2)]})}
 function occBase(r){return occBuf[r].length||!camOk(r)?occLast[r]:occRaw(r)}
-function occN(r){if(r==='TRANSITION')return occBase('TRANSITION');let n=occBase(r);if(S.transRule===r)n+=occBase('TRANSITION');return n}
+function occN(r){return occBase(r)}
 function occTotal(){return occBase('A3')+occBase('A4')+occBase('TRANSITION')}
 /* bookings (booking portal) vs people actually inside */
 function demo_bookingsToday(){const d=new Date().getDay();if(d===0||d===6)return[];
@@ -964,7 +1006,7 @@ const mmss=min=>{const s=Math.max(0,Math.ceil(min*60));return`${Math.floor(s/60)
 function autoDo(fn,msg){act('auto',()=>{fn();refresh()});const d=new Date();Occ.log.unshift({t:`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`,msg});Occ.log.length=Math.min(Occ.log.length,6);toast(T('Auto · ','อัตโนมัติ · ')+msg)}
 function autoTick(){
   if(typeof state==='undefined')return;
-  const live=S.auto.on&&!Replay.on;occFilterTick();mmTick();
+  const live=S.auto.on&&!Replay.on;detTick();occFilterTick();mmTick();
   ['A3','A4'].forEach(r=>{
     const n=occN(r),c=AUTO_ROOMS[r];
     if(!camOk(r)){Occ.empty[r]=null;Occ.done[r]={};return}
@@ -985,7 +1027,7 @@ function autoTick(){
     const rs=['A3','A4'].filter(r=>!S.auto.bypass[r]);
     const ks=w==='ac'?rs.map(r=>AUTO_ROOMS[r].ac):[...rs.flatMap(r=>AUTO_ROOMS[r].lights),...(rs.length===2?['lightMiddle']:[])];
     const on=ks.filter(active);if(on.length)autoDo(()=>on.forEach(k=>state.devices[k]=false),w==='ac'?T('17:00 → AC off','17:00 → ปิดแอร์'):T('17:15 → lights off','17:15 → ปิดไฟ'))});
-  sampleOcc();try{Zones.update(typeof activeCameraMode!=='undefined'&&activeCameraMode==='topOverview')}catch(e){}renderAutoChip();if($('#xs-auto-m'))Auto.update();
+  sampleOcc();try{const tp=typeof activeCameraMode!=='undefined'&&activeCameraMode==='topOverview';Zones.update(tp);People3D.sync(tp)}catch(e){}renderAutoChip();if($('#xs-auto-m'))Auto.update();
   /* share people + room readings with the signage page open in this browser (signage.html) */
   try{if(!autoTick.bc&&'BroadcastChannel' in window)autoTick.bc=new BroadcastChannel('iv-twin');if(autoTick.bc)autoTick.bc.postMessage({type:'state',occ:{A3:occN('A3'),A4:occN('A4')},rd:{A3:roomReading('A3'),A4:roomReading('A4')}})}catch(e){}
 }
@@ -1015,10 +1057,10 @@ const Auto={
       <div class="xs-occ-top"><label class="xs-sw"><input type="checkbox" id="xs-auto-on" ${S.auto.on?'checked':''}><span><b>${T('Automation on','เปิดโหมดอัตโนมัติ')}</b><small>${T('Off = nothing is switched automatically','ปิด = ระบบไม่สั่งอะไรเอง')}</small></span></label>
         <label class="xs-sw"><input type="checkbox" id="xs-auto-fast" ${S.auto.fast?'checked':''}><span><b>${T('Fast demo time','เร่งเวลาเดโม')}</b><small>${T('1 min = 1 s, for showing the flow','1 นาที = 1 วินาที ไว้สาธิต')}</small></span></label></div>
       <div class="xs-occ-grid">${card('A3')}${card('A4')}</div>
-      <div class="xs-occ-sec"><div class="xs-occ-sh"><b>${T('Counting cameras','กล้องนับคน')}</b><label class="xs-sw"><input type="checkbox" id="xs-occ-zones" ${S.occZones?'checked':''}><span><b>${T('Show camera zones on the model','แสดงโซนกล้องบนโมเดล')}</b></span></label></div><div class="xs-camst" id="xs-camst"></div></div>
-      <div class="xs-occ-sec"><div class="xs-occ-sh"><b>${T('Transition (no camera covers it fully)','ทางเชื่อม (ไม่มีกล้องนับเต็มๆ)')}</b><small>${T('camera 1 sees about 88% of it','กล้อง 1 เห็นได้ราว 88%')}</small></div>
-        <div class="xs-occ-trow"><div class="xs-seg" id="xs-trule">${[['A3',T('Count with A3','นับรวม A3')],['A4',T('Count with A4','นับรวม A4')],['none',T('Walkway · not counted to a room','ทางผ่าน · ไม่นับเข้าห้อง')]].map(([v,l])=>`<button type="button" data-tr="${v}">${l}</button>`).join('')}</div>
-        <div class="xs-occ-n sm">${live?'':`<button type="button" class="xs-ib" data-td="-1">−</button>`}<strong data-tn></strong><span>${T('people','คน')}</span>${live?'':`<button type="button" class="xs-ib" data-td="1">+</button>`}</div></div></div>
+      <div class="xs-occ-sec"><div class="xs-occ-sh"><b>${T('Counting cameras','กล้องนับคน')}</b><label class="xs-sw"><input type="checkbox" id="xs-occ-zones" ${S.occZones?'checked':''}><span><b>${T('Show camera views and people on the model','แสดงมุมกล้องและตำแหน่งคนบนโมเดล')}</b></span></label></div><div class="xs-camst" id="xs-camst"></div></div>
+      <div class="xs-occ-sec"><div class="xs-occ-sh"><b>${T('Merging the two cameras','รวมผลจากกล้อง 2 ตัว')}</b><small>${T('same place + same movement = one person','ตำแหน่งเดียวกัน + เคลื่อนไหวพร้อมกัน = คนเดียว')}</small></div>
+        <div class="xs-fuse" id="xs-fuse"></div>
+        <div class="xs-occ-trow"><span class="xs-muted" style="font-size:11px">${T('People in the transition (demo)','คนในทางเชื่อม (จำลอง)')}</span><div class="xs-occ-n sm">${live?'':`<button type="button" class="xs-ib" data-td="-1">−</button>`}<strong data-tn></strong><span>${T('people','คน')}</span>${live?'':`<button type="button" class="xs-ib" data-td="1">+</button>`}</div></div></div>
       <div class="xs-occ-sec" id="xs-book"></div>
       <div id="xs-pph-box">${peopleChart()}</div>
       <div class="xs-occ-rules"><b>${T('Rules (backend plan)','กฎจากแผนทีมหลังบ้าน')}</b><ul>
@@ -1028,7 +1070,6 @@ const Auto={
       <div class="xs-mf"><small class="xs-muted">${T('Real system: Cogniser cameras count people, the Edge runs these rules. Plug the count in with VillageDataSource.occupancy(room) → {n}.','ระบบจริง: กล้อง Cogniser นับคน และ Edge รันกฎเหล่านี้ · เสียบค่าจริงที่ VillageDataSource.occupancy(room) → {n}')}</small><a class="xs-btn" href="signage.html" target="_blank" rel="noopener">${T('Open signage','เปิดหน้าป้าย Signage')}</a><button class="xs-btn primary" data-close>${T('Done','เสร็จ')}</button></div>`;
     $$('[data-close]',box).forEach(b=>b.onclick=()=>Modal.close());
     $('#xs-occ-zones').onchange=e=>{S.occZones=e.target.checked;save()};
-    $$('#xs-trule [data-tr]',box).forEach(b=>b.onclick=()=>{S.transRule=b.dataset.tr;save();try{Zones.rebuild()}catch(e){}autoTick();this.update()});
     $$('[data-td]',box).forEach(b=>b.onclick=()=>{Occ.n.TRANSITION=Math.max(0,Math.min(30,(Occ.n.TRANSITION||0)+(+b.dataset.td)));autoTick()});
     $('#xs-auto-on').onchange=e=>{S.auto.on=e.target.checked;save();this.update();renderAutoChip()};
     $('#xs-auto-fast').onchange=e=>{const t=Date.now(),m={};['A3','A4'].forEach(r=>m[r]=emptyMin(r));S.auto.fast=e.target.checked;['A3','A4'].forEach(r=>{if(Occ.empty[r]!=null)Occ.empty[r]=t-m[r]*60000/autoK()});save();this.update();renderAutoChip()};
@@ -1039,19 +1080,21 @@ const Auto={
   update(){const box=$('#xs-auto-m');if(!box)return;
     if(!this.pt||Date.now()-this.pt>30000){this.pt=Date.now();const pb=$('#xs-pph-box',box);if(pb)pb.innerHTML=peopleChart()}
     const live='occupancy' in (window.VillageDataSource||{}),agoS2=x=>x<60?T(`${x}s ago`,`${x} วินาทีที่แล้ว`):T(`${Math.floor(x/60)} min ago`,`${Math.floor(x/60)} นาทีที่แล้ว`);
-    const cs=$('#xs-camst',box);if(cs)cs.innerHTML=cams().map(c=>{const d=CAM_DEF.find(x=>x.id===c.id)||{};return`<div class="xs-cam ${c.online?'ok':'off'}"><i style="background:${d.c||'#888'}"></i><div><b>${esc(d.id?camName(d):'#'+c.id)}</b><small>${c.online?T(`online · ${c.fps} fps · confidence ${Math.round(c.conf*100)}% · ${agoS2(c.seen)}`,`ออนไลน์ · ${c.fps} fps · ความมั่นใจ ${Math.round(c.conf*100)}% · ${agoS2(c.seen)}`):T(`offline · last seen ${agoS2(c.seen)} · auto-off paused for ${c.room}`,`ขาดการติดต่อ · เห็นล่าสุด ${agoS2(c.seen)} · หยุดปิดเองห้อง ${c.room}`)}</small></div><span class="xs-pill ${c.online?'ok':'bad'}">${c.online?T('Online','ออนไลน์'):T('Offline','หลุด')}</span></div>`}).join('');
-    $$('#xs-trule [data-tr]',box).forEach(b=>b.classList.toggle('active',b.dataset.tr===S.transRule));
+    const cs=$('#xs-camst',box);if(cs)cs.innerHTML=cams().map(c=>{const d=CAM_DEF.find(x=>x.id===c.id)||{};return`<div class="xs-cam ${c.online?'ok':'off'}"><i style="background:${d.c||'#888'}"></i><div><b>${esc(d.id?camName(d):'#'+c.id)}</b><small>${c.online?T(`online · ${c.fps} fps · confidence ${Math.round(c.conf*100)}% · ${agoS2(c.seen)}`,`ออนไลน์ · ${c.fps} fps · ความมั่นใจ ${Math.round(c.conf*100)}% · ${agoS2(c.seen)}`):(camsOnline()?T(`offline · last seen ${agoS2(c.seen)} · the other camera keeps counting`,`ขาดการติดต่อ · เห็นล่าสุด ${agoS2(c.seen)} · อีกตัวนับแทน`):T(`offline · last seen ${agoS2(c.seen)}`,`ขาดการติดต่อ · เห็นล่าสุด ${agoS2(c.seen)}`))}</small></div><span class="xs-pill ${c.online?'ok':'bad'}">${c.online?T('Online','ออนไลน์'):T('Offline','หลุด')}</span></div>`}).join('');
+    const fz=$('#xs-fuse',box),dt=detCache;if(fz){const c1=dt?dt.cams[1].length:0,c2=dt?dt.cams[2].length:0,both=dt?dt.people.filter(p=>p.cams.length===2).length:0,n=dt?dt.people.length:occTotal(),on=camsOnline();
+      fz.innerHTML=`<div><small>${T('Camera 1 sees','กล้อง 1 เห็น')}</small><b>${c1}</b></div><div><small>${T('Camera 2 sees','กล้อง 2 เห็น')}</small><b>${c2}</b></div><div><small>${T('Raw total','รวมดิบ')}</small><b>${c1+c2}</b></div><div><small>${T('Seen by both → merged','เห็นทั้งคู่ → ตัดซ้ำ')}</small><b>${both?'−'+both:0}</b></div><div class="res"><small>${T('People (merged)','คนจริง (หลังรวม)')}</small><b>${n}</b></div>
+        <p class="xs-note">${on===2?T('Each camera covers about 80–90% of the house; together about 99%. Dots on the floor (top view): green = seen by both, blue = camera 1 only, orange = camera 2 only.','กล้องแต่ละตัวเห็นราว 80–90% ของอาคาร รวมกันราว 99% · จุดบนพื้น (มุมบน): เขียว = เห็นทั้งคู่, ฟ้า = กล้อง 1 เท่านั้น, ส้ม = กล้อง 2 เท่านั้น'):on===1?T('One camera offline: the other keeps counting, coverage drops to about 85% (its blind spots are missed).','กล้องหลุด 1 ตัว: อีกตัวนับต่อ ความครอบคลุมลดเหลือราว 85% (คนในมุมอับของตัวที่เหลือจะไม่ถูกนับ)'):T('Both cameras offline: counts are frozen and auto-off is paused.','กล้องหลุดทั้ง 2 ตัว: ค่าคนค้างไว้ และหยุดปิดเองทั้งหมด')}</p>`}
     const tn=$('[data-tn]',box);if(tn)tn.textContent=live?occBase('TRANSITION'):(Occ.n.TRANSITION||0);
     const bk=$('#xs-book',box);if(bk){const b=bookingNow(),nx=bookingNext(),tot=occTotal(),ns=mmMin(MM.ns),wi=mmMin(MM.wi);
-      const st=tot>OCC_CAP?['bad',T(`Over capacity ${tot}/${OCC_CAP}`,`เกินความจุ ${tot}/${OCC_CAP}`)]:b&&tot===0?['warn',T(`Nobody yet · ${mmss(ns)}`,`ยังไม่มีคนมา · ${mmss(ns)}`)]:!b&&tot>0?['warn',T(`No booking · ${mmss(wi)}`,`ไม่มีการจอง · ${mmss(wi)}`)]:b&&b.seats&&tot>b.seats?['warn',T(`More than booked (${tot}/${b.seats})`,`มากกว่าที่จอง (${tot}/${b.seats})`)]:b?['ok',T('Matches the booking','ตรงกับการจอง')]:['ok',T('Free · nobody inside','ว่าง · ไม่มีคน')];
+      const st=!camsOnline()?['bad',T('Cameras offline','กล้องหลุดทั้งหมด')]:tot>OCC_CAP?['bad',T(`Over capacity ${tot}/${OCC_CAP}`,`เกินความจุ ${tot}/${OCC_CAP}`)]:b&&tot===0?['warn',T(`Nobody yet · ${mmss(ns)}`,`ยังไม่มีคนมา · ${mmss(ns)}`)]:!b&&tot>0?['warn',T(`No booking · ${mmss(wi)}`,`ไม่มีการจอง · ${mmss(wi)}`)]:b&&b.seats&&tot>b.seats?['warn',T(`More than booked (${tot}/${b.seats})`,`มากกว่าที่จอง (${tot}/${b.seats})`)]:b?['ok',T('Matches the booking','ตรงกับการจอง')]:['ok',T('Free · nobody inside','ว่าง · ไม่มีคน')];
       bk.innerHTML=`<div class="xs-occ-sh"><b>${T('Booking vs people inside','การจอง เทียบกับคนจริง')}</b><span class="xs-pill ${st[0]}">${st[1]}</span></div>
         <div class="xs-book"><div><small>${T('Now','ตอนนี้')}</small><b>${b?esc(b.title):T('No booking','ไม่มีการจอง')}</b><em>${b?`${b.start}–${b.end} · ${T(`booked ${b.seats} seats`,`จอง ${b.seats} ที่นั่ง`)}`:nx?T(`next ${nx.start} · ${nx.title}`,`ถัดไป ${nx.start} · ${esc(nx.title)}`):T('no more bookings today','ไม่มีการจองต่อวันนี้')}</em></div>
         <div><small>${T('Inside now','คนในห้องตอนนี้')}</small><b>${tot} / ${OCC_CAP}</b><em>A3 ${occBase('A3')} · ${T('transition','ทางเชื่อม')} ${occBase('TRANSITION')} · A4 ${occBase('A4')}</em></div></div>
         <p class="xs-note">${T('Alerts: over capacity · booked but nobody inside for 15 min (release the room?) · people inside with no booking for 10 min (walk-in) · camera offline. Bookings come from the booking portal: bookingsToday().','แจ้งเตือน: เกินความจุ · จองแล้วไม่มีคนมา 15 นาที (ปล่อยห้อง?) · มีคนแต่ไม่มีการจอง 10 นาที (walk-in) · กล้องหลุด · ข้อมูลการจองมาจากระบบจองห้อง: bookingsToday()')}</p>`}
     $$('.xs-occ',box).forEach(cd=>{const r=cd.dataset.r,s=autoState(r);cd.classList.toggle('is-empty',!s.n);cd.classList.toggle('byp',s.byp);cd.classList.toggle('camoff',s.cam);
       $('[data-n]',cd).textContent=!camOk(r)?occLast[r]:live?occBase(r):(Occ.n[r]||0);
-      const ef=$('[data-eff]',cd);if(ef){const tr=occBase('TRANSITION');ef.textContent=S.transRule===r&&tr?T(`+ ${tr} in the transition → counted as ${s.n}`,`+ ทางเชื่อม ${tr} → นับเป็น ${s.n} คน`):''}
-      $('[data-st]',cd).innerHTML=s.cam?T(`Camera offline · auto-off paused · last count ${occLast[r]}`,`กล้องหลุด · หยุดสั่งปิดชั่วคราว · ค่าล่าสุด ${occLast[r]} คน`):s.off?T('Automation is off','ปิดโหมดอัตโนมัติอยู่'):s.byp?T('Bypass · used by hand, nothing is switched','Bypass · ใช้งานเอง ระบบไม่สั่งอะไร'):s.n?T('People in the room · lights and AC stay as they are','มีคนในห้อง · ไฟและแอร์ทำงานตามปกติ'):T(`No one for ${mmss(s.m)}`,`ไม่มีคนมาแล้ว ${mmss(s.m)}`);
+      const ef=$('[data-eff]',cd);if(ef){const raw=Occ.n[r]||0;ef.textContent=!live&&camsOnline()&&raw!==s.n?T(`${raw} in the room · ${s.n} counted (blind spot or merging)`,`มีจริง ${raw} · นับได้ ${s.n} (มุมอับหรือกำลังรวม)`):''}
+      $('[data-st]',cd).innerHTML=s.cam?T(`Both cameras offline · auto-off paused · last count ${occLast[r]}`,`กล้องหลุดทั้ง 2 ตัว · หยุดสั่งปิดชั่วคราว · ค่าล่าสุด ${occLast[r]} คน`):s.off?T('Automation is off','ปิดโหมดอัตโนมัติอยู่'):s.byp?T('Bypass · used by hand, nothing is switched','Bypass · ใช้งานเอง ระบบไม่สั่งอะไร'):s.n?T('People in the room · lights and AC stay as they are','มีคนในห้อง · ไฟและแอร์ทำงานตามปกติ'):T(`No one for ${mmss(s.m)}`,`ไม่มีคนมาแล้ว ${mmss(s.m)}`);
       const row=(x,bi,ti)=>{const idle=s.n||s.byp||s.off||s.cam;$(bi,cd).style.width=(idle?0:x.p*100).toFixed(1)+'%';$(bi,cd).parentElement.className='xs-bar'+(x.done?' b':x.p>.6&&!idle?' w':'');
         $(ti,cd).textContent=idle?(x.on?T('on','เปิด'):T('off','ปิด')):x.done?(x.on?T('on (manual)','เปิด (สั่งเอง)'):T('switched off','ปิดแล้ว')):x.on?T(`off in ${mmss(x.left)}`,`ปิดใน ${mmss(x.left)}`):T('already off','ปิดอยู่แล้ว')};
       row(s.l,'[data-bl]','[data-tl]');row(s.a,'[data-ba]','[data-ta]')});
@@ -1065,7 +1108,7 @@ const Auto={
    app/village_data_source.example.js) and override only the functions you have real data for.
    Shapes are documented in docs/DASHBOARD_EXTRAS.md → "Data source". */
 const DEMO_SOURCE={meter:demo_meter,acStatus:demo_acStatus,roomReading:demo_roomReading,weatherNow:demo_weatherNow,
-  dayEnergy:demo_dayEnergy,simAt:demo_simAt,health:demo_health,zigbeeDevices:demo_zigbeeDevices,occupancy:demo_occupancy,roomHistory:demo_roomHistory,occupancyHistory:demo_occupancyHistory,edge:demo_edge,cameras:demo_cameras,bookingsToday:demo_bookingsToday};
+  dayEnergy:demo_dayEnergy,simAt:demo_simAt,health:demo_health,zigbeeDevices:demo_zigbeeDevices,occupancy:demo_occupancy,roomHistory:demo_roomHistory,occupancyHistory:demo_occupancyHistory,edge:demo_edge,cameras:demo_cameras,bookingsToday:demo_bookingsToday,detections:demo_detections};
 const DataSource=Object.assign({},DEMO_SOURCE,(typeof window!=='undefined'&&window.VillageDataSource)||{});
 const LIVE_KEYS=Object.keys(window.VillageDataSource||{}).filter(k=>k in DEMO_SOURCE);
 function meter(r){return DataSource.meter(r)}
@@ -1145,7 +1188,7 @@ function boot(){
   };
   if(document.body.classList.contains('model-ready'))ready();
   else{const mo=new MutationObserver(()=>{if(document.body.classList.contains('model-ready')){mo.disconnect();ready()}});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}
-  window.VillageExtras={pushState,emitCommand,DataSource,DEMO_SOURCE,liveKeys:LIVE_KEYS,Health,Sched,schedTick,nextRule,downloadCSV,meter,acStatus,Sim,computeAlerts,S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt,Auto,Occ,autoTick,autoState,Climate,roomHistory,Zones,occupancyHistory,peopleDay,edge,cams,occBase,occTotal,bookingNow,MM};
+  window.VillageExtras={pushState,emitCommand,DataSource,DEMO_SOURCE,liveKeys:LIVE_KEYS,Health,Sched,schedTick,nextRule,downloadCSV,meter,acStatus,Sim,computeAlerts,S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt,Auto,Occ,autoTick,autoState,Climate,roomHistory,Zones,occupancyHistory,peopleDay,edge,cams,occBase,occTotal,bookingNow,MM,simPeople,detTick,People3D:()=>People3D};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

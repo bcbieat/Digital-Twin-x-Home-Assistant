@@ -128,6 +128,7 @@ A full example with entity placeholders, polling through a backend proxy and com
 | `zigbeeDevices()` | `[{n, r, type, lqi, seen, ok}]` | System health, top-bar chip | Zigbee2MQTT `bridge/devices` (`linkquality`, `last_seen`) |
 | `occupancy(room)` | `{n}` people in `A3` / `A4` | Auto-off, room tags, camera zones, signage | People count from the camera system (Cogniser) — via the Edge / server |
 | `occupancyHistory(room)` | `[{h, avg, max}]` one row per hour of today | People-per-hour chart | Hourly mean/max of the camera count (HA statistics) |
+| `detections()` | `{at, cams:{1:[{x,z}],2:[{x,z}]}, people:[{x,z,room,cams}]}` | People dots on the model, merge summary | Floor positions from both cameras, merged on the Edge |
 | `cameras()` | `[{id, room, online, seen (s), fps, conf (0–1)}]` | People panel, system health, camera-2 pin, alerts; offline camera → auto-off paused for that room | Camera system (Cogniser) status through the Edge |
 | `bookingsToday()` | `[{title, start:'HH:MM', end:'HH:MM', seats}]` | Booking vs people inside, no-show / walk-in alerts | Booking portal API |
 | `edge()` | `{id, site, serverOk, lastSync (s), queue, latency (ms\|null), sw}` | System health: topology, Edge card, alert when the Edge cannot reach the server | Edge heartbeat stored by the central server (`config/edge_payload.example.json`) |
@@ -180,7 +181,10 @@ The people panel (person chip) has a people-per-hour chart (A3 + A4 stacked, cap
 ### Counting cameras: status, steady counts, transition, bookings
 - **Camera status:** online, fps, confidence, last seen for each camera. If a camera goes offline the room keeps its last steady count and auto-off for that room is paused (a lost camera must not look like an empty room); bell alert + red pin. Simulate event: "Counting camera 2 (A4) goes offline".
 - **Steady counts:** the count used everywhere is the median of the last 3 samples (one per second), so a single bad frame does not flip a room.
-- **Transition:** no camera covers it fully. Rule in the people panel: count it with A3 (default — camera 1 sees about 88%), with A4, or as a walkway not counted to a room. The camera zones on the floor follow the rule. `occupancy('TRANSITION')` gives its own count.
+- **Both cameras count the whole house (backend team, 16 Dec):** no counting limits per camera. Each sees about 80–90% of the house and covers the other's blind spots (together about 99%). People seen by both cameras at the same place and with the same movement are merged into one person (in the demo: detections closer than 0.5 m at the same moment). The room is decided by where the merged person stands (A4 / transition / A3 by x), not by which camera saw them.
+- **Camera offline:** the other camera keeps counting (coverage about 85%, its blind spots are missed). Only when both are offline are counts frozen and auto-off paused everywhere.
+- **On the model (top view):** both fields of view on the floor and a dot per merged person — green = seen by both, blue = camera 1 only, orange = camera 2 only. The people panel shows camera 1 / camera 2 / raw total / merged / people.
+- `detections()` → `{at, cams:{1:[{x,z}],2:[{x,z}]}, people:[{x,z,room,cams:[1,2]}]}` in metres (web x, z = −Blender y). Optional: with only `occupancy(room)` the counts still work, without dots.
 - **Booking vs people (capacity 8):** over capacity · booked but nobody inside for 15 min (release the room?) · more people than booked · people inside with no booking for 10 min (walk-in).
 
 ### Edge A3-4 in System health
