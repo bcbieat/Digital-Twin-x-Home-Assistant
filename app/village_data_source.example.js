@@ -40,7 +40,7 @@
   const S={};            // entity_id -> {state, attributes, last_updated}
   const HIST={};         // room -> [{m, t, hum}] from your backend (optional)
   const HIST_PEOPLE={};  // room -> [{h, avg, max}] from your backend (optional)
-  let lastOk=0;
+  let lastOk=0,EDGE=null;  // EDGE: last heartbeat from GET /api/edge/status?id=edge-a34
   async function poll(){
     try{
       const r=await fetch('/api/ha/states',{cache:'no-store'});
@@ -56,6 +56,8 @@
     }catch(e){console.warn('village data source: poll failed',e)}
   }
   setInterval(poll,5000);poll();
+  async function pollEdge(){try{const r=await fetch('/api/edge/status?id=edge-a34',{cache:'no-store'});if(r.ok)EDGE=await r.json()}catch(e){}}
+  setInterval(pollEdge,30000);pollEdge();
   const num=id=>id&&S[id]&&!isNaN(+S[id].state)?+S[id].state:null;
   const demo=()=>window.VillageExtras&&window.VillageExtras.DEMO_SOURCE;
 
@@ -113,6 +115,12 @@
     occupancyHistory(room){
       // today so far, one row per hour: [{h, avg, max}] — fill HIST_PEOPLE from your backend (HA statistics mean/max per hour)
       return HIST_PEOPLE[room]||demo().occupancyHistory(room);
+    },
+    edge(){
+      // heartbeat of Edge A3-4 as stored by the server — see config/edge_payload.example.json
+      if(!EDGE)return demo().edge();
+      const age=Math.round((Date.now()-Date.parse(EDGE.sentAt))/1000);
+      return{id:EDGE.edge,site:EDGE.site,serverOk:age<90,lastSync:age,queue:(EDGE.heartbeat&&EDGE.heartbeat.queue)||0,latency:null,sw:'Home Assistant · Zigbee2MQTT'};
     },
     // zigbeeDevices(): read Zigbee2MQTT bridge/devices (linkquality, last_seen) through the backend.
   };

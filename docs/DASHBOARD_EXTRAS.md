@@ -128,6 +128,7 @@ A full example with entity placeholders, polling through a backend proxy and com
 | `zigbeeDevices()` | `[{n, r, type, lqi, seen, ok}]` | System health, top-bar chip | Zigbee2MQTT `bridge/devices` (`linkquality`, `last_seen`) |
 | `occupancy(room)` | `{n}` people in `A3` / `A4` | Auto-off, room tags, camera zones, signage | People count from the camera system (Cogniser) — via the Edge / server |
 | `occupancyHistory(room)` | `[{h, avg, max}]` one row per hour of today | People-per-hour chart | Hourly mean/max of the camera count (HA statistics) |
+| `edge()` | `{id, site, serverOk, lastSync (s), queue, latency (ms\|null), sw}` | System health: topology, Edge card, alert when the Edge cannot reach the server | Edge heartbeat stored by the central server (`config/edge_payload.example.json`) |
 
 ### 2 · Commands out: the `village:command` event
 
@@ -137,7 +138,7 @@ Every change made from the dashboard (device rows, the selected-device card, qui
 window.addEventListener('village:command', e => {
   const { key, on, source, setpoint, mode, fan, kind, retry, at } = e.detail;
   // key: lightA3 | lightMiddle | lightA4 | acA3 | acA4 | tv | cctv | plugA3SE … | (breakers) lightA3 … | mainA3 | mainA4
-  // source: device | quick | leave | schedule | alert
+  // source: device | quick | leave | schedule | alert | auto
   // kind: 'breaker' | 'main' → simulated events only, real breakers are manual
 });
 ```
@@ -173,6 +174,11 @@ Alerts in the bell: ≥ 28.5 °C while people are inside (button "AC on · 25°"
 ### People-counting cameras + people per hour
 One zone per camera: camera 1 = the existing EZVIZ in A3 (NE corner) counts A3; camera 2 = the new camera for A4, drawn at the suggested SW corner (dashed orange pin — confirm the real position with the backend team). In the top view each camera's field of view is drawn on the floor (stronger when people are inside); toggle "Show camera zones on the model" in the people panel.
 The people panel (person chip) has a people-per-hour chart (A3 + A4 stacked, capacity line 8) with: busiest hour, hours in use, people-hours, and hours the AC ran with nobody inside.
+
+### Edge A3-4 in System health
+The "System OK" chip opens: devices → Edge A3-4 (Raspberry Pi 5) → central server → dashboard, with the link state; the Edge card (CPU, RAM, disk, last sent, queue, round trip); what the Edge sends to the server, with the values right now; Wi-Fi/LAN devices (cameras, AC: Wi-Fi or IR still to confirm); Zigbee devices. Simulate event: "Edge A3-4 loses the server" (red link, growing queue, bell alert).
+
+Handoff for the backend team, in Thai: `docs/HANDOFF_BACKEND.md`.
 
 ### Signage page: `app/signage.html`
 For the waterproof screen in front of the house: current booking (title, host, time, progress, generated artwork), free seats out of 8, people + temperature + humidity per room, later bookings, clock.

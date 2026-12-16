@@ -1,0 +1,115 @@
+# ส่งต่อทีมหลังบ้าน: เสียบข้อมูลจริงเข้า Digital Twin A3-4
+
+อัปเดต 16 ธ.ค. 2569 · dashboard `app/room_3d_preview_v2.html` (+ `room_3d_extras.js`) · ป้ายหน้าบ้าน `app/signage.html`
+
+ตอนนี้ทุกค่าบน dashboard เป็น **ข้อมูลจำลอง** แต่ทุกค่าผ่านจุดเดียว ทีมหลังบ้านเสียบค่าจริงทีละส่วนได้ โดยไม่ต้องแก้ UI
+ส่วนที่เสียบแล้ว ป้ายแถบบนจะเปลี่ยนจาก "DEMO DATA" เป็น "LIVE · …" เอง
+
+## 1 · ภาพรวมการไหลของข้อมูล (ตามแผน Miro 15–16 ธ.ค.)
+
+```
+อุปกรณ์ในห้อง ──Zigbee / Wi-Fi──▶ Edge A3-4 ──▶ Server กลาง IV ──API──▶ Dashboard + Signage
+(สวิตช์ไฟ, มิเตอร์ 2 ตู้,           (Raspberry Pi 5,           (เก็บค่า, ประวัติ,           (เบราว์เซอร์:
+ เซนเซอร์อุณหภูมิ/ความชื้น 2,         Home Assistant,            ระบบจองห้อง)                 ไม่มี token)
+ กล้องนับคน 2, แอร์ 2)                Zigbee2MQTT, กฎปิดเอง)
+```
+
+- กฎปิดเองตามจำนวนคนควรรันบน **Edge** จะได้ทำงานต่อแม้ Server ล่ม ส่วน dashboard แค่แสดงผล
+- dashboard ไม่ต่อ Home Assistant ตรงๆ ให้อ่าน/สั่งผ่าน API ของ Server (ดูข้อ 5)
+
+## 2 · วิธีเสียบ (3 ขั้น)
+
+1. คัดลอก `app/village_data_source.example.js` → `app/village_data_source.js` แล้วแก้ `ENTITY` ให้เป็น entity id จริง
+2. โหลดก่อน extras ใน `room_3d_preview_v2.html`:
+   ```html
+   <script src="village_data_source.js"></script>
+   <script src="room_3d_extras.js"></script>
+   ```
+3. เขียน override เฉพาะฟังก์ชันที่มีค่าจริง ส่วนที่เหลือจะใช้เดโมต่อ
+
+ทดสอบ: เปิด dashboard แล้วดูป้าย "LIVE · …" กับหน้า "ระบบปกติ" (Edge A3-4)
+
+## 3 · ค่าที่ dashboard ต้องการ (`window.VillageDataSource`)
+
+| ฟังก์ชัน | คืนค่า | แสดงที่ | มาจาก | ความถี่ที่แนะนำ |
+|---|---|---|---|---|
+| `occupancy(room)` | `{n}` | ชิป 👤, ป้ายห้อง, โซนกล้อง, ปิดเอง, Signage | กล้องนับคน 1 (A3), 2 (A4) | 5 วินาที |
+| `occupancyHistory(room)` | `[{h, avg, max}]` รายชั่วโมงวันนี้ | กราฟคนต่อชั่วโมง | สถิติรายชั่วโมงของจำนวนคน | 5 นาที |
+| `roomReading(room)` | `{t, hum, bat, lqi, seen, offline?}` · ทางเชื่อม `est:true` | ป้ายห้อง, หน้า 🌡, แจ้งเตือน, Signage | เซนเซอร์ Zigbee ห้องละ 1 ตัว | 60 วินาที |
+| `roomHistory(room)` | `[{m, t, hum}]` ทุก 10 นาที (`m` = นาทีของวัน) | กราฟ 24 ชม. | ประวัติ/สถิติของเซนเซอร์ | 10 นาที |
+| `meter(room)` | `{V, A, W, PF, acW, other, pct}` / `{offline}` / `{outage}` | การ์ดมิเตอร์, Building health, แจ้งเตือน | มิเตอร์แค้มป์ ตู้ละ 1 (สาย 1 รวม, สาย 2 แอร์) | 10 วินาที |
+| `acStatus(k)` | `{st: off\|wait\|comp\|fan\|fail, w}` | การ์ดแอร์, แจ้งเตือนแอร์ไม่ติด | สถานะแอร์ + กำลังไฟสาย 2 | 10 วินาที |
+| `dayEnergy(date, upToMin)` | kWh รวม/ห้อง/แอร์ + `hourly[24]` | หน้าพลังงาน, CSV | สถิติพลังงานของมิเตอร์ | 5 นาที |
+| `simAt(date, min)` | สถานะอุปกรณ์ ณ เวลานั้น | ย้อนดูทั้งวัน | ประวัติ switch/AC + มิเตอร์ | เมื่อเปิดย้อนดู |
+| `health()` · `zigbeeDevices()` | CPU, RAM, ดิสก์ · รายการ Zigbee + LQI | หน้า "ระบบปกติ" | System Monitor · Zigbee2MQTT | 30 วินาที |
+| `edge()` | `{serverOk, lastSync, queue, latency, sw}` | หน้า "ระบบปกติ" (Edge A3-4) | heartbeat ของ Edge จาก Server | 30 วินาที |
+| `weatherNow()` | `{t, hum, icon, label}` | ชิปอากาศ | `weather.*` | 10 นาที |
+
+รูปแบบเต็มอยู่ใน `docs/DASHBOARD_EXTRAS.md` → "Data source"
+
+**ส่งสถานะเข้า (push):** ถ้าใช้ websocket เรียก `VillageExtras.pushState({devices, ac, occupancy})` แทนการ poll ได้
+
+## 4 · คำสั่งออกจาก dashboard (`village:command`)
+
+ทุกครั้งที่ผู้ใช้กด (หรือระบบสั่งเอง) จะส่ง event 1 ครั้ง:
+
+```js
+window.addEventListener('village:command', e => {
+  const { key, on, source, setpoint, mode, kind, at } = e.detail;
+  // key: lightA3 | lightMiddle | lightA4 | acA3 | acA4 | tv …
+  // source: device | quick | leave | schedule | alert | auto
+  // kind: 'breaker' | 'main' = เหตุการณ์จำลอง เบรกเกอร์จริงสั่งจากระบบไม่ได้ → ข้ามได้
+});
+```
+
+ตัวอย่างการแปลงเป็นคำสั่ง HA (`switch.turn_on`, `climate.set_hvac_mode`, `climate.set_temperature`) อยู่ใน `village_data_source.example.js`
+ถ้ากฎปิดเองรันบน Edge แล้ว ให้ข้าม event ที่ `source:'auto'` เพื่อไม่ให้สั่งซ้ำ
+
+## 5 · API ที่ dashboard คาดหวังจาก Server (ชื่อเป็นตัวอย่าง)
+
+| Method · path | ใช้ทำอะไร |
+|---|---|
+| `GET /api/ha/states` | ค่าล่าสุดของทุก entity (Server ใส่ token ฝั่ง Server) |
+| `POST /api/ha/service` | ส่งคำสั่ง `{domain, service, data}` ไป Edge / HA |
+| `GET /api/history?room=A3&kind=climate\|people` | ประวัติวันนี้สำหรับกราฟ |
+| `GET /api/edge/status?id=edge-a34` | heartbeat ของ Edge → `edge()` |
+| `GET /api/bookings/today?site=A3-4` | การจองวันนี้สำหรับ Signage `[{title, host, start, end}]` |
+
+ข้อความที่แนะนำให้ Edge ส่งขึ้น Server: `config/edge_payload.example.json` (คน, อุณหภูมิ, มิเตอร์, สถานะอุปกรณ์, สถานะกฎปิดเอง, heartbeat)
+
+## 6 · กฎปิดเองตามจำนวนคน (ให้รันบน Edge)
+
+| เงื่อนไข | สั่ง |
+|---|---|
+| ห้องไม่มีคน 5 นาที | ปิดไฟห้องนั้น (ไฟทางเชื่อมเมื่อว่างทั้ง 2 ห้อง) |
+| ห้องไม่มีคน 30 นาที | ปิดแอร์ห้องนั้น |
+| 17:00 / 17:15 | ปิดแอร์ / ปิดไฟ (ยกเว้นห้องที่ Bypass) |
+| Bypass รายห้อง | ไม่สั่งอะไรในห้องนั้น |
+
+dashboard มีเดโมของกฎนี้ (ชิป 👤 → "เร่งเวลาเดโม") ไว้ให้ดูว่าควรทำงานอย่างไร
+
+## 7 · Signage หน้าบ้าน (`app/signage.html`)
+
+ใส่ `window.VillageSignageSource = { bookingsToday(), occupancy(room), reading(room) }` ก่อน script ของหน้า หรือเปิดคู่กับ dashboard ในเบราว์เซอร์เดียวกัน (รับค่าผ่าน BroadcastChannel `iv-twin`)
+ตัวเลือก URL: `?capacity=8` `?lang=en` `?kiosk`
+
+## 8 · คำถามที่ยังค้าง
+
+- แอร์ A3/A4 คุมผ่าน **Wi-Fi หรือ IR** (list เดิมเป็น IR ส่วนแผนใหม่เขียน Wi-Fi)
+- กล้อง Cogniser ส่งจำนวนคนออกทางไหน (API / MQTT / ผ่าน Frigate) และกล้อง 2 ติดจริงที่มุมไหน
+- entity id จริงของเซนเซอร์อุณหภูมิ/ความชื้น และกล้อง
+- ความจุห้อง A3-4 = 8 ที่นั่ง ใช่ไหม · API ระบบจองห้อง
+- ยี่ห้อ/รุ่น NVR (ดูเช็กลิสต์ใน `docs/IOT_HARDWARE.md`)
+
+## 9 · ความปลอดภัย
+
+- ห้ามใส่ token, URL หรือรหัสผ่านของ Home Assistant ใน repo หรือในเบราว์เซอร์ ให้ Server เป็นคนถือ token
+- โฟลเดอร์ `assets/home assistant/` ถูก git ignore ไว้ ห้ามแชร์
+- ภาพจากกล้องไม่ต้องส่งมา dashboard ให้ส่งแค่ตัวเลขจำนวนคน (PDPA)
+
+## ไฟล์ที่เกี่ยวข้อง
+
+- `app/village_data_source.example.js` ตัวอย่างเสียบค่าจริงครบทุกฟังก์ชัน (ยังไม่โหลด)
+- `config/edge_payload.example.json` ข้อความ Edge → Server ที่แนะนำ
+- `docs/DASHBOARD_EXTRAS.md` รายละเอียดฟีเจอร์และรูปแบบข้อมูล
+- `docs/IOT_HARDWARE.md` ฮาร์ดแวร์, กล้อง, NVR

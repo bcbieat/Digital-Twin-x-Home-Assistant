@@ -1,0 +1,30 @@
+{
+  "_comment": "Suggested message from Edge A3-4 to the central IV server (16 Dec plan). Example only — field names can change. No tokens or passwords in this file.",
+  "edge": "edge-a34",
+  "site": "A3-4",
+  "sentAt": "2026-12-16T13:05:00+07:00",
+  "heartbeat": { "uptimeS": 556200, "cpuTempC": 49.6, "cpuPct": 10, "ramGB": 1.42, "diskGB": 9.8, "queue": 0 },
+  "people": {
+    "A3": { "n": 3, "source": "camera1", "at": "2026-12-16T13:04:58+07:00" },
+    "A4": { "n": 1, "source": "camera2", "at": "2026-12-16T13:04:58+07:00" }
+  },
+  "climate": {
+    "A3": { "t": 24.6, "hum": 53, "bat": 86, "lqi": 152, "at": "2026-12-16T13:04:10+07:00" },
+    "A4": { "t": 24.6, "hum": 56, "bat": 71, "lqi": 131, "at": "2026-12-16T13:04:31+07:00" }
+  },
+  "meters": {
+    "A3": { "V": 229.4, "A": 6.21, "W": 1423, "PF": 0.97, "acW": 1180, "kWhToday": 6.8, "acKWhToday": 4.9 },
+    "A4": { "V": 229.1, "A": 7.02, "W": 1597, "PF": 0.93, "acW": 1205, "kWhToday": 7.4, "acKWhToday": 5.2 }
+  },
+  "devices": {
+    "lightA3": true, "lightMiddle": true, "lightA4": true,
+    "acA3": { "on": true, "set": 24, "mode": "cool" },
+    "acA4": { "on": true, "set": 24, "mode": "cool" }
+  },
+  "auto": {
+    "enabled": true,
+    "bypass": { "A3": false, "A4": false },
+    "emptySinceS": { "A3": null, "A4": null },
+    "lastAction": { "at": "2026-12-16T12:21:40+07:00", "room": "A4", "what": "lights_off", "reason": "empty_5_min" }
+  }
+}
