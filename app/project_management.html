@@ -1235,4 +1235,37 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
     </article>
   </section>
 
+  <section>
+    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">17 ธันวาคม 2569 · ตรวจเว็บจริง + ส่งคำถาม + เตรียมทดสอบต่อข้อมูลจริง (โมเดล v86)</span></div>
+    <article class="daily">
+      <h3>ตรวจงานเมื่อวานบนเว็บจริง · ส่งคำถาม 20 ข้อให้ทีมหลังบ้าน · ระหว่างรอคำตอบ เตรียมให้ทีมหลังบ้านลองต่อข้อมูลจริงได้ง่ายที่สุด</h3>
+      <div class="week-meta">
+        <div class="week-meta-card"><small>จุดเริ่มต้น</small><strong>v86 · push + deploy ครบ (30d3686)</strong></div>
+        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>พร้อมต่อข้อมูลจริง</strong></div>
+        <div class="week-meta-card"><small>กำหนดทีมหลังบ้าน</small><strong>เลือก Edge + กล้องเข้า V1 ภายใน 18 ธ.ค.</strong></div>
+      </div>
+      <h4>1. ตรวจเว็บจริง</h4>
+      <ul>
+        <li>หน้า Today overview (ปุ่ม ☀), แถบเครื่องมือบนจอเตี้ย, แผงขวาโหมด EN ไม่กะพริบ, ภาษาไทยไม่ล้น</li>
+        <li>กล้อง A4 ในโมเดล v86 และโซนกล้อง 2 ตัว · ทดสอบบนมือถือจริงอีกรอบ</li>
+      </ul>
+      <h4>2. ส่งคำถามให้ทีมหลังบ้าน</h4>
+      <ul>
+        <li>ส่งชุด 20 ข้อจาก <code>docs/HANDOFF_BACKEND.md</code> หัวข้อ 8 · เน้น 3 ข้อ: ตำแหน่งคนรายเฟรมจาก Cogniser · แอร์ Wi-Fi หรือ IR · entity id จริงใน HA</li>
+        <li>ได้คำตอบข้อไหน ปรับ dashboard, ป้าย จำลอง/บางส่วน/จริง และ docs ให้ตรงทันที</li>
+      </ul>
+      <h4>3. ระหว่างรอคำตอบ (งานที่ไม่ต้องรอข้อมูล)</h4>
+      <ul>
+        <li>ชุดทดสอบต่อข้อมูล: server จำลองที่ตอบ API ตาม <code>HANDOFF_BACKEND.md</code> + เปิด dashboard ด้วย <code>village_data_source.example.js</code> → ทีมหลังบ้านเห็นว่าค่าจริงไหลเข้าแต่ละหน้าอย่างไร ก่อนต่อ Edge จริง</li>
+        <li>อัปเดตสคริปต์นำเสนอให้มีงาน 16 ธ.ค. (ปิดเองตามจำนวนคน, Signage, กล้อง 2 ตัว, Today overview)</li>
+        <li>ถ้ามีเวลา: หน้าจอฉาก (Scenes) แบบโครง รอ entity id มาใส่</li>
+      </ul>
+      <h4>4. Repo housekeeping</h4>
+      <ul>
+        <li>ตรวจ .blend หลักที่ Blender บันทึกซ้ำก่อน commit · ลบไฟล์ v85 .embed.js/.raw.glb, <code>.perf_tmp/</code> และ <code>.git/stale-*</code> (เมื่อผู้ใช้อนุญาต)</li>
+      </ul>
+      <div class="next-box"><b>หมายเหตุ:</b> งานค่าไฟ TOU และหน้ารีโมต IR รอคำตอบทีมหลังบ้านก่อน · ยังไม่ต่อ Home Assistant เอง</div>
+    </article>
+  </section>
+
 </main>
