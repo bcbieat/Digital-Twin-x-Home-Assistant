@@ -100,13 +100,15 @@ body.kiosk{cursor:none}
   </aside>
 </main>
 <div class="src" id="src"></div>
+<script src="../config/houses/a3-4.js"></script>
 <script>
 (function(){
 'use strict';
 const q=new URLSearchParams(location.search);
 const LANG=q.get('lang')==='en'?'en':'th';
 const T=(th,en)=>LANG==='en'?en:th;
-const CAP=Math.max(1,parseInt(q.get('capacity'),10)||8); // A3-4 meeting room: 8 seats (Miro revenue sheet)
+const HOUSE=window.IV_HOUSE||{capacity:8,climate:{warm:27.5},name:{th:'A3 – A4',en:'A3 – A4'}}; // config/houses/<id>.js
+const CAP=Math.max(1,parseInt(q.get('capacity'),10)||HOUSE.capacity); // seats (A3-4: 8, Miro revenue sheet)
 if(q.has('kiosk'))document.body.classList.add('kiosk');
 document.documentElement.lang=LANG;
 const $=id=>document.getElementById(id);
@@ -176,7 +178,7 @@ function render(){
   $('seats-h').textContent=free===0?T('เต็มแล้ว','Full'):T(`ว่าง ${free} จาก ${CAP} ที่นั่ง`,`${free} of ${CAP} seats free`);
   $('seats-p').textContent=T(`ในห้องตอนนี้ ${people} คน · นับจากกล้อง`,`${people} people inside · counted by camera`);
   /* rooms */
-  $('rooms').innerHTML=['A3','A4'].map(r=>{const v=reading(r)||{t:0,hum:0};const c=v.t>=27.5?'t-hot':v.t<=25?'t-cool':'';
+  $('rooms').innerHTML=['A3','A4'].map(r=>{const v=reading(r)||{t:0,hum:0};const c=v.t>=HOUSE.climate.warm?'t-hot':v.t<=25?'t-cool':'';
     return`<div class="card room"><h3>${T('ห้อง','Room')} ${r}<em class="${n[r]?'busy':''}">${n[r]?T('มีคน','in use'):T('ว่าง','empty')}</em></h3>
       <div class="big">${n[r]}<small>${T('คน','people')}</small></div>
       <div class="row"><span class="${c}">${ICON.therm}${Number(v.t).toFixed(1)}°C</span><span>${ICON.drop}${v.hum}%</span></div></div>`}).join('');

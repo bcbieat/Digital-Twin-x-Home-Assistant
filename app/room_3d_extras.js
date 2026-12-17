@@ -12,8 +12,10 @@ const TH=()=>typeof currentLang!=='undefined'&&currentLang==='TH';
 const T=(en,th)=>TH()?th:en;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-const RATE=4.18; // ฿ per kWh, demo flat rate
-const ROOMS=['A4','TRANSITION','A3'];
+/* house facts: config/houses/<id>.js (window.IV_HOUSE), loaded before the dashboard */
+const HOUSE=window.IV_HOUSE;
+const RATE=HOUSE.tariff.bahtPerKwh; // ฿ per kWh (tariff.confirmed=false → still the demo flat rate)
+const ROOMS=HOUSE.rooms.map(r=>r.id);
 const roomName=r=>r==='TRANSITION'?T('Transition','ทางเชื่อม'):T('Room ','ห้อง ')+r;
 
 /* ---------- settings (11: remembered in this browser) ---------- */
@@ -55,7 +57,8 @@ const I={
  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>'
 };
 
-const LIGHTS=['lightA3','lightMiddle','lightA4'],ACS=['acA3','acA4'];
+const _rank=k=>{const d=HOUSE.devices.find(x=>x.key===k);return -ROOMS.indexOf(d.space)},_kind=k=>HOUSE.devices.filter(d=>d.kind===k).map(d=>d.key).sort((a,b)=>_rank(a)-_rank(b));
+const LIGHTS=_kind('light'),ACS=_kind('ac');
 const devName=k=>({lightA3:T('Light A3','ไฟ A3'),lightMiddle:T('Transition light','ไฟทางเชื่อม'),lightA4:T('Light A4','ไฟ A4'),acA3:T('AC A3','แอร์ A3'),acA4:T('AC A4','แอร์ A4'),tv:T('TV','ทีวี'),cctv:'CCTV'})[k]||(typeof keyLabel!=='undefined'&&keyLabel[k])||k;
 /* ---------- simulated day model (shared by energy panel + replay) ---------- */
 function hashDay(d){const k=d.getFullYear()*372+d.getMonth()*31+d.getDate();let x=Math.sin(k*12.9898)*43758.5453;return x-Math.floor(x)}
@@ -595,7 +598,7 @@ const hwOf=k=>HW[k]||{s:'sim',en:'Simulated',th:'จำลอง'};
 const Sim={acFail:{acA3:false,acA4:false},meterOff:{A3:false,A4:false},highLoad:{A3:false,A4:false},afterHours:false,sensorOff:{A3:false,A4:false},hot:{A3:false,A4:false},edgeOff:false,camOff:{1:false,2:false},lightFail:{lightA3:false,lightMiddle:false,lightA4:false}};
 const AC_CONFIRM_MS=6000;
 /* lights: confirmed by the board's clamp 1 (on/off Zigbee switches without neutral can stick, a lamp can fail) */
-const LIGHT_W=36,LIGHT_CONFIRM_MS=5000,lightOnAt={},lastLight={};
+const LIGHT_W=HOUSE.power.lightW,LIGHT_CONFIRM_MS=5000,lightOnAt={},lastLight={};
 const lightRoom=k=>k==='lightA3'?'A3':'A4';
 function trackLights(){LIGHTS.forEach(k=>{const a=active(k);if(a&&!lastLight[k])lightOnAt[k]=lastLight[k]===undefined?Date.now()-60000:Date.now();if(!a)delete lightOnAt[k];lastLight[k]=a})}
 function demo_lightStatus(k){if(!active(k))return{st:'off',w:0};const ms=Date.now()-(lightOnAt[k]||Date.now());if(ms<LIGHT_CONFIRM_MS)return{st:'wait',w:0};if(Sim.lightFail[k])return{st:'fail',w:0};return{st:'ok',w:LIGHT_W}}
@@ -874,7 +877,7 @@ const EDGE_FEED=()=>{const e=edge(),d=k=>{const v=roomReading(k);return v.offlin
 /* --- maintenance: AC filters by compressor hours, sensor batteries, microSD, backups, weak Zigbee links --- */
 if(!S.maint||typeof S.maint!=='object')S.maint={};
 S.maint=Object.assign({acA3:Date.now()-88*864e5,acA4:Date.now()-28*864e5,sd:Date.now()-210*864e5},S.maint);
-const MAINT_AC_H=400,MAINT_BAT=20,MAINT_SD_DAYS=730;
+const MAINT_AC_H=HOUSE.maintenance.acFilterHours,MAINT_BAT=HOUSE.maintenance.batteryPct,MAINT_SD_DAYS=HOUSE.maintenance.sdCardDays;
 const acHoursCache={};
 function demo_acRunHours(k,since){/* compressor hours since a date, from the day model (real: clamp-2 statistics) */
   const key=k+Math.floor(since/36e5)+ymd(dayAt(0))+Math.floor(nowMin()/30);if(acHoursCache[key]!=null)return acHoursCache[key];
@@ -986,7 +989,7 @@ const Sched={open(){Modal.open('<div id="xs-sched"></div>','xs-sched-card');this
 /* ====================== ROOM SENSORS: temperature + humidity (Zigbee, one per room · backend plan 16 Dec) ======================
    roomReading(room) → {t, hum, bat?, lqi?, seen? (s), offline?, est? (transition = estimate from both rooms)}
    roomHistory(room) → [{m (minute of today), t, hum}] — today so far, every 10 min. */
-const CL_COMFORT=[24,27],CL_HOT=28.5,CL_WARM=27.5,CL_COLD=23,CL_HUMID=70,CL_C={A3:'#4fb3ff',A4:'#ff9f5a'};
+const CL_COMFORT=HOUSE.climate.comfort.slice(),CL_HOT=HOUSE.climate.hot,CL_WARM=HOUSE.climate.warm,CL_COLD=HOUSE.climate.cold,CL_HUMID=HOUSE.climate.humid,CL_C={A3:'#4fb3ff',A4:'#ff9f5a'};
 const clHistCache={};
 function demo_roomHistory(r){if(r==='TRANSITION')return[];
   const d=dayAt(0),now=nowMin(),key=r+ymd(d)+Math.floor(now/10)+(Sim.sensorOff[r]?'x':'');let pts=clHistCache[key];
@@ -1038,7 +1041,7 @@ const Climate={tab:'t',
    A4 SW corner (diagonal to camera 1) counts A4. One zone per camera.
    occupancyHistory(room) → [{h, avg, max}] for each hour of today so far. */
 /* positions match the model (v86): DEV_A3_CAMERA_01 and DEV_A4_CAMERA_01, Blender (x, y, z) → web (x, z, -y) */
-const CAM_DEF=[{id:1,room:'A3',pos:[6.655,1.99,-3.3],dir:[-1.05,1.5],x:[4.46,6.74],c:'#4fb3ff'},{id:2,room:'A4',pos:[0.145,1.99,-0.2],dir:[1.05,-1.5],x:[0.06,2.34],c:'#ff9f5a'}];
+const CAM_DEF=HOUSE.cameras.map(c=>({id:c.id,room:c.room,pos:c.pos.slice(),dir:c.dir.slice(),x:c.x.slice(),c:c.color}));
 const camName=c=>c.id===1?T('Counting camera 1 · A3 (NE corner)','กล้องนับคน 1 · A3 (มุม NE)'):T('Counting camera 2 · A4 (SW corner)','กล้องนับคน 2 · A4 (มุม SW)');
 if(S.occZones===undefined)S.occZones=true;
 if(S.occDots===undefined)S.occDots=false; /* people dots on the floor: off until real positions arrive */
@@ -1113,8 +1116,9 @@ function peopleChart(){const p=peopleDay(),cap=8,mx=Math.max(cap,...p.a.map((o,h
    Rules from the plan: no one for 5 min → lights off · no one for 30 min → AC off · 17:00 AC off · 17:15 lights off.
    Bypass (per room) stops the automation so people can use the room by hand. The real rules will run on the Edge;
    this demo runs them in the browser so the flow can be shown and tested. */
-const AUTO_LIGHT_MIN=5,AUTO_AC_MIN=30,AUTO_FAST=60;
-const AUTO_ROOMS={A3:{lights:['lightA3'],ac:'acA3'},A4:{lights:['lightA4'],ac:'acA4'}};
+const AUTO_LIGHT_MIN=HOUSE.autoOff.lightsAfterEmptyMin,AUTO_AC_MIN=HOUSE.autoOff.acAfterEmptyMin,AUTO_FAST=60;
+const AUTO_AC_AT=HOUSE.autoOff.acOffAt,AUTO_LIGHTS_AT=HOUSE.autoOff.lightsOffAt,AUTO_SHARED=HOUSE.autoOff.sharedLights||[];
+const AUTO_ROOMS=JSON.parse(JSON.stringify(HOUSE.autoOff.rooms));
 if(!S.auto||typeof S.auto!=='object')S.auto={};
 S.auto=Object.assign({on:true,fast:false,ran:{}},S.auto);S.auto.bypass=Object.assign({A3:false,A4:false},S.auto.bypass||{});
 const Occ={n:occNow()?{A3:3,A4:1,TRANSITION:0}:{A3:0,A4:0,TRANSITION:0},empty:{},done:{A3:{},A4:{}},mid:0,log:[]};
@@ -1151,7 +1155,7 @@ function demo_detections(){simSync();const on=id=>(cams().find(x=>x.id===id)||{o
   return{at:Date.now(),cams:raw,people}}
 function detections(){try{return DataSource.detections()}catch(e){return null}}
 function detTick(){detCache=detections()}
-const OCC_CAP=8;
+const OCC_CAP=HOUSE.capacity;
 const camOffAt={};
 function demo_cameras(){const t=Math.floor(Date.now()/1000);return CAM_DEF.map(c=>{const off=!!Sim.camOff[c.id];if(off&&!camOffAt[c.id])camOffAt[c.id]=Date.now();if(!off)delete camOffAt[c.id];
   return{id:c.id,room:c.room,online:!off,seen:off?45+Math.floor((Date.now()-camOffAt[c.id])/1000):1+(t%3),fps:off?0:5,conf:off?null:(c.id===1?.93:.89)}})}
@@ -1202,10 +1206,10 @@ function autoTick(){
   /* fixed times (every day): 17:00 AC off · 17:15 lights off — skipped for rooms on bypass */
   const now=nowMin(),key=ymd(dayAt(0));
   Object.keys(S.auto.ran).forEach(k=>{if(!k.endsWith(key))delete S.auto.ran[k]});
-  [[hm(17),'ac'],[hm(17,15),'lights']].forEach(([t,w])=>{const id=w+'@'+key;if(!live||now<t||now>=t+3||S.auto.ran[id])return;S.auto.ran[id]=1;save();
-    const rs=['A3','A4'].filter(r=>!S.auto.bypass[r]);
-    const ks=w==='ac'?rs.map(r=>AUTO_ROOMS[r].ac):[...rs.flatMap(r=>AUTO_ROOMS[r].lights),...(rs.length===2?['lightMiddle']:[])];
-    const on=ks.filter(active);if(on.length)autoDo(()=>on.forEach(k=>state.devices[k]=false),w==='ac'?T('17:00 → AC off','17:00 → ปิดแอร์'):T('17:15 → lights off','17:15 → ปิดไฟ'))});
+  [[toMin(AUTO_AC_AT),'ac'],[toMin(AUTO_LIGHTS_AT),'lights']].forEach(([t,w])=>{const id=w+'@'+key;if(!live||now<t||now>=t+3||S.auto.ran[id])return;S.auto.ran[id]=1;save();
+    const AR=Object.keys(AUTO_ROOMS),rs=AR.filter(r=>!S.auto.bypass[r]);
+    const ks=w==='ac'?rs.map(r=>AUTO_ROOMS[r].ac):[...rs.flatMap(r=>AUTO_ROOMS[r].lights),...(rs.length===AR.length?AUTO_SHARED:[])];
+    const on=ks.filter(active);if(on.length)autoDo(()=>on.forEach(k=>state.devices[k]=false),w==='ac'?T(`${AUTO_AC_AT} → AC off`,`${AUTO_AC_AT} → ปิดแอร์`):T(`${AUTO_LIGHTS_AT} → lights off`,`${AUTO_LIGHTS_AT} → ปิดไฟ`))});
   sampleOcc();try{const tp=typeof activeCameraMode!=='undefined'&&activeCameraMode==='topOverview';Zones.update(tp);People3D.sync(tp)}catch(e){}renderAutoChip();if($('#xs-auto-m'))Auto.update();
   /* share people + room readings with the signage page open in this browser (signage.html) */
   try{if(!autoTick.bc&&'BroadcastChannel' in window)autoTick.bc=new BroadcastChannel('iv-twin');if(autoTick.bc)autoTick.bc.postMessage({type:'state',occ:{A3:occN('A3'),A4:occN('A4')},rd:{A3:roomReading('A3'),A4:roomReading('A4')}})}catch(e){}
@@ -1241,7 +1245,7 @@ const Auto={tab:'room',
       <div class="xs-occ-grid">${card('A3')}${card('A4')}</div>
       <div class="xs-occ-rules"><b>${T('Rules (backend plan)','กฎจากแผนทีมหลังบ้าน')}</b><ul>
         <li>${T(`No one for ${AUTO_LIGHT_MIN} min → lights off`,`ไม่มีคน ${AUTO_LIGHT_MIN} นาที → ปิดไฟ`)}</li><li>${T(`No one for ${AUTO_AC_MIN} min → AC off`,`ไม่มีคน ${AUTO_AC_MIN} นาที → ปิดแอร์`)}</li>
-        <li>${T('17:00 → AC off · 17:15 → lights off','17:00 → ปิดแอร์ · 17:15 → ปิดไฟ')}</li><li>${T('Bypass = the room is used by hand; nothing is switched','Bypass = ใช้ห้องเอง ระบบไม่สั่งปิด')}</li></ul></div>
+        <li>${T(`${AUTO_AC_AT} → AC off · ${AUTO_LIGHTS_AT} → lights off`,`${AUTO_AC_AT} → ปิดแอร์ · ${AUTO_LIGHTS_AT} → ปิดไฟ`)}</li><li>${T('Bypass = the room is used by hand; nothing is switched','Bypass = ใช้ห้องเอง ระบบไม่สั่งปิด')}</li></ul></div>
       <div class="xs-occ-log"><b>${T('Recent automatic actions','สั่งอัตโนมัติล่าสุด')}</b><div data-log></div></div>
       </div>
       <div class="xs-pane" data-pane="cam">
@@ -1346,7 +1350,7 @@ function pushState(p){if(!p)return;const before={};powerDeviceKeys.forEach(k=>be
 
 /* ---------- wrap existing functions ---------- */
 /* base deviceDefinitions has Thai-only detail lines; give English ones in EN mode so the browser's auto-translate has nothing to rewrite (that rewrite + our 2 s re-render made the rows flicker) */
-const DETAIL_EN={plugA3SE:'SE wall outlet',plugA3NE:'NE wall outlet',plugA3TransitionSouth:'Transition south outlet, beside the A3 door',acA3:'A3 air conditioner',lightA3:'A3 ceiling light switch',plugA4TransitionNorth:'Outlet beside the TV / transition north',plugA4SW:'SW wall outlet',plugA4NW:'NW wall outlet · digital clock',acA4:'A4 air conditioner',lightA4:'A4 ceiling light switch',lightMiddle:'Transition light switch',cctv:'CCTV camera',tv:'Transition TV'};
+const DETAIL_EN=Object.fromEntries(HOUSE.devices.map(d=>[d.key,d.detail.en]));
 function syncDetailLang(){try{const D=deviceDefinitions,en=currentLang!=='TH';Object.values(D).forEach(list=>list.forEach(r=>{if(r._th==null)r._th=r[2];r[2]=en&&DETAIL_EN[r[0]]?DETAIL_EN[r[0]]:r._th}))}catch(e){}}
 function prewrap(name,before){const f=window[name];if(typeof f!=='function')return;window[name]=function(){try{before()}catch(e){}return f.apply(this,arguments)}}
 function wrap(name,after){const f=window[name];if(typeof f!=='function')return;window[name]=function(){const r=f.apply(this,arguments);try{after.apply(this,arguments)}catch(e){console.warn('extras',name,e)}return r}}

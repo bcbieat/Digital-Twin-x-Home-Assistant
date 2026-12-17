@@ -104,6 +104,8 @@ dashboard มีเดโมของกฎนี้ (ชิป 👤 → "เร
 ใส่ `window.VillageSignageSource = { bookingsToday(), occupancy(room), reading(room) }` ก่อน script ของหน้า หรือเปิดคู่กับ dashboard ในเบราว์เซอร์เดียวกัน (รับค่าผ่าน BroadcastChannel `iv-twin`)
 ตัวเลือก URL: `?capacity=8` `?lang=en` `?kiosk`
 
+> ข้อมูลเฉพาะของบ้าน (ห้อง, อุปกรณ์, กล้อง, ความจุ, ค่าไฟ, เกณฑ์ปิดเอง/อุณหภูมิ, ช่อง `entity`) อยู่ใน `config/houses/a3-4.js` ดู `docs/HOUSE_CONFIG.md`
+
 ## 8 · คำถามที่ยังค้าง
 
 รวมคำถามวันที่ 15–16 ธ.ค. 2569 · ข้อที่ทำให้งานติดมากที่สุด: **2, 7, 14**
