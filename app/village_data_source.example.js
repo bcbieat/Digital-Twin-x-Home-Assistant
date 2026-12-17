@@ -58,11 +58,11 @@
   const HIST={};         // room -> [{m, t, hum}] from your backend (optional)
   let CAMS=null,BOOKINGS=null,DETS=null; // fill from your backend (optional)
   const HIST_PEOPLE={};  // room -> [{h, avg, max}] from your backend (optional)
-  let lastOk=0,EDGE=null;  // EDGE: last heartbeat from GET /api/edge/status?house=a3-4
+  let lastOk=0,lastErr='',EDGE=null,edgeAt=0,camsAt=0;  // EDGE: last heartbeat from GET /api/edge/status?house=a3-4
   async function poll(){
     try{
       const r=await fetch(api('/api/ha/states'),{cache:'no-store'});
-      if(!r.ok)throw new Error(r.status);
+      if(!r.ok)throw new Error('HTTP '+r.status);
       (await r.json()).forEach(e=>S[e.entity_id]=e);
       lastOk=Date.now();
       // push on/off and AC states into the dashboard so the model and controls follow reality
@@ -71,10 +71,11 @@
       Object.entries(ENTITY.ac).forEach(([k,id])=>{const e=S[id];if(!e)return;devices[k]=e.state!=='off';
         ac[k]={set:+e.attributes.temperature||25,mode:e.state==='off'?'cool':e.state,room:+e.attributes.current_temperature||undefined}});
       window.VillageExtras&&window.VillageExtras.pushState({house:HOUSE_ID,devices,ac});
-    }catch(e){console.warn('village data source: poll failed',e)}
+      lastErr='';
+    }catch(e){lastErr=String(e&&e.message||e);console.warn('village data source: poll failed',e)}
   }
   setInterval(poll,5000);poll();
-  async function pollEdge(){try{const r=await fetch(api('/api/edge/status'),{cache:'no-store'});if(r.ok)EDGE=await r.json()}catch(e){}}
+  async function pollEdge(){try{const r=await fetch(api('/api/edge/status'),{cache:'no-store'});if(r.ok){EDGE=await r.json();edgeAt=Date.now()}}catch(e){}}
   setInterval(pollEdge,30000);pollEdge();
   // history, cameras and bookings (API v1: docs/API_V1.md); anything that fails keeps the demo values
   const getJSON=async p=>{try{const r=await fetch(api(p),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}};
@@ -84,7 +85,7 @@
       const p=await getJSON(`/api/history?room=${r}&kind=people`);if(Array.isArray(p))HIST_PEOPLE[r]=p}
     const b=await getJSON('/api/bookings/today');if(Array.isArray(b))BOOKINGS=b;
   }
-  async function pollCams(){const c=await getJSON('/api/cameras');if(Array.isArray(c))CAMS=c}
+  async function pollCams(){const c=await getJSON('/api/cameras');if(Array.isArray(c)){CAMS=c;camsAt=Date.now()}}
   setInterval(pollSlow,5*60000);pollSlow();setInterval(pollCams,15000);pollCams();
   const num=id=>id&&S[id]&&!isNaN(+S[id].state)?+S[id].state:null;
   const demo=()=>window.VillageExtras&&window.VillageExtras.DEMO_SOURCE;
@@ -100,10 +101,13 @@
                                   :{domain:'climate',service:'turn_off',data:{entity_id:ENTITY.ac[key]}};
     if(!body)return;
     body.house=HOUSE_ID;
-    try{await fetch(api('/api/ha/service'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const tell=(name,error)=>window.dispatchEvent(new CustomEvent(name,{detail:{house:HOUSE_ID,key,on,error}}));
+    try{const r=await fetch(api('/api/ha/service'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error||m}catch(_){}throw new Error(m)}
       if(ENTITY.ac[key]&&on&&setpoint)await fetch(api('/api/ha/service'),{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({house:HOUSE_ID,domain:'climate',service:'set_temperature',data:{entity_id:ENTITY.ac[key],temperature:setpoint}})});
-    }catch(err){console.warn('village data source: command failed',err)}
+      tell('village:command-ok');setTimeout(poll,800);   // read the real state back soon
+    }catch(err){console.warn('village data source: command failed',err);tell('village:command-failed',String(err&&err.message||err))}
   });
 
   /* ---- 4. readings the dashboard asks for ---- */
@@ -111,18 +115,19 @@
     meter(room){
       const m=ENTITY.meter[room];if(Date.now()-lastOk>60000)return{offline:true};
       const V=num(m.voltage),A=num(m.current),W=num(m.power),PF=num(m.pf)??.95,acW=num(m.acPower)??0;
-      if(V==null||W==null)return demo().meter(room);
+      if(V==null||W==null)return{offline:true};          // sensor unavailable: show it, never a demo value
       if(V<20)return{V:0,A:0,W:0,PF:0,acW:0,other:0,pct:0,outage:true};
       return{V,A:A??W/(V*PF),W,PF,acW,other:W-acW,pct:(A??W/(V*PF))/63*100};
     },
     acStatus(k){
       // IR has no feedback: trust the AC clamp. 'wait' for the first 3 min after a command is up to you.
-      const room=k==='acA3'?'A3':'A4',w=num(ENTITY.meter[room].acPower);
+      if(!S[ENTITY.ac[k]])return{st:'nodata',w:0};        // AC state never received
+      const room=(HOUSE.devices.find(d=>d.key===k)||{}).room||(k==='acA3'?'A3':'A4'),w=num(ENTITY.meter[room].acPower);
       const on=S[ENTITY.ac[k]]&&S[ENTITY.ac[k]].state!=='off';
-      if(!on)return{st:'off',w:0};if(w==null)return demo().acStatus(k);
+      if(!on)return{st:'off',w:0};if(w==null||Date.now()-lastOk>60000)return{st:'nodata',w:0};
       return w>500?{st:'comp',w}:w>40?{st:'fan',w}:{st:'fail',w};
     },
-    weatherNow(){const e=S[ENTITY.weather];if(!e)return demo().weatherNow();
+    weatherNow(){const e=S[ENTITY.weather];if(!e)return Object.assign(demo().weatherNow(),{t:null,hum:null,label:'—'});
       const d=demo().weatherNow();return Object.assign(d,{t:+e.attributes.temperature,hum:+e.attributes.humidity})},
     health(){
       // every field the system-health panel shows; anything missing falls back to the demo value
@@ -132,14 +137,14 @@
       return Object.assign(d,{tmp:num(ENTITY.piCpuTemp)??d.tmp,cpu:num(ENTITY.piCpuLoad)??d.cpu,
         ram:mu!=null?+(mu/1024).toFixed(2):d.ram,ramTotal:mu!=null&&mf!=null?Math.round((mu+mf)/1024):d.ramTotal,
         sd:du??d.sd,sdTotal:du!=null&&df!=null?Math.round(du+df):d.sdTotal,
-        boot:t(ENTITY.piLastBoot)??d.boot,backup:t(ENTITY.backupLast)??d.backup,at:at||d.at});
+        boot:t(ENTITY.piLastBoot)??d.boot,backup:t(ENTITY.backupLast)??d.backup,at:at||lastOk||0});   // old 'at' → the panel marks every value as stale
     },
     // dayEnergy(date,upToMin) and simAt(date,minute): replace with HA history/statistics when ready.
     roomReading(room){
       // A3 / A4 have a sensor; the transition is estimated from both rooms (est:true)
       if(room==='TRANSITION'){const a=this.roomReading('A3'),b=this.roomReading('A4');
-        if(a.offline||b.offline)return demo().roomReading(room);return{t:+((a.t+b.t)/2+.4).toFixed(1),hum:Math.round((a.hum+b.hum)/2),est:true}}
-      const e=S[ENTITY.roomTemp[room]];if(!e)return demo().roomReading(room);
+        if(a.offline||b.offline)return{offline:true,est:true,t:null,hum:null};return{t:+((a.t+b.t)/2+.4).toFixed(1),hum:Math.round((a.hum+b.hum)/2),est:true}}
+      const e=S[ENTITY.roomTemp[room]];if(!e||num(ENTITY.roomTemp[room])==null)return{offline:true,t:null,hum:null};
       const seen=Math.round((Date.now()-Date.parse(e.last_updated))/1000);
       return{t:+num(ENTITY.roomTemp[room]),hum:Math.round(num(ENTITY.roomHum[room])??0),bat:num(ENTITY.roomBattery[room]),
              lqi:num(ENTITY.roomLqi[room]),seen,offline:e.state==='unavailable'||seen>15*60};
@@ -147,9 +152,9 @@
     roomHistory(room){
       // today so far, every 10 min: [{m, t, hum}] — fill HIST from your backend, e.g. GET /api/history?house=a3-4&room=A3
       // (Home Assistant history / long-term statistics, averaged per 10 min). Until then keep the demo curve.
-      return HIST[room]||demo().roomHistory(room);
+      return HIST[room]||[];
     },
-    occupancy(room){const n=num(ENTITY.people[room]);return n==null?demo().occupancy(room):{n:Math.max(0,Math.round(n))}},
+    occupancy(room){const n=num(ENTITY.people[room]);return n==null?{n:0,offline:true}:{n:Math.max(0,Math.round(n))}},   // offline: the camera status below freezes the count
     // lightStatus(k): compare the board's clamp-1 power before/after the switch command (+~36 W = 'ok').
     // activity(): HA logbook for the light/AC/TV entities today → [{at, key, on, src}] (src 'wall' when the
     //   context has no user and no automation, 'schedule'/'auto' for automations, 'device' for the dashboard).
@@ -161,22 +166,27 @@
     },
     cameras(){
       // status of the two counting cameras, e.g. GET /api/cameras?house=a3-4 → [{id, room, online, seen, fps, conf}]
-      return CAMS||demo().cameras();
+      // no fresh answer for 60 s → report every camera offline: the dashboard then freezes counts and pauses auto-off
+      const fresh=CAMS&&Date.now()-camsAt<60000;
+      return (HOUSE.cameras||[]).map(c=>{const r=fresh&&CAMS.find(x=>x.id===c.id);const pe=S[ENTITY.people[c.room]];
+        return r&&!(pe&&pe.state==='unavailable')?r:{id:c.id,room:c.room,online:false,seen:null,fps:0,conf:0}});
     },
     bookingsToday(){
       // from the booking portal, e.g. GET /api/bookings/today?house=a3-4 → [{title, start, end, seats}]
-      return BOOKINGS||demo().bookingsToday();
+      return BOOKINGS||[];
     },
     occupancyHistory(room){
       // today so far, one row per hour: [{h, avg, max}] — fill HIST_PEOPLE from your backend (HA statistics mean/max per hour)
-      return HIST_PEOPLE[room]||demo().occupancyHistory(room);
+      return HIST_PEOPLE[room]||[];
     },
     edge(){
       // heartbeat of Edge A3-4 as stored by the server — see config/edge_payload.example.json
-      if(!EDGE)return demo().edge();
+      if(!EDGE||Date.now()-edgeAt>120000)return{id:'edge-'+HOUSE_ID,house:HOUSE_ID,serverOk:false,lastSync:EDGE?Math.round((Date.now()-Date.parse(EDGE.sentAt))/1000):null,queue:0,latency:null,sw:'—',model:'Raspberry Pi 5',acLink:ENTITY.acLink};
       const age=Math.round((Date.now()-Date.parse(EDGE.sentAt))/1000);
       return{id:EDGE.edge,site:EDGE.site,serverOk:age<90,lastSync:age,queue:(EDGE.heartbeat&&EDGE.heartbeat.queue)||0,latency:null,sw:'Home Assistant · Zigbee2MQTT',model:'Raspberry Pi 5',acLink:ENTITY.acLink};
     },
     // zigbeeDevices(): read Zigbee2MQTT bridge/devices (linkquality, last_seen) through the backend.
+    // connection state for the red "no connection" banner: ok = a states poll succeeded in the last 30 s
+    status(){return{ok:lastOk>0&&Date.now()-lastOk<30000,lastOk,error:lastErr}},
   };
 })();

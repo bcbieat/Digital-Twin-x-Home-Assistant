@@ -5,7 +5,7 @@
    - Serves the site (repo root) and every endpoint in docs/API_V1.md, one simulated house per config/houses/<id>.js
    - Commands from the dashboard change the simulated devices; the meter, room temperature and people follow
    - Faults for testing:  POST /api/mock/fault?house=a3-4  {"fault":"edge-offline"|"meter-offline:A3"|"sensor-offline:A4"|
-                          "camera-offline:2"|"ac-fail:acA4"|"clear"}     GET /api/mock/fault?house=a3-4 lists them
+                          "camera-offline:2"|"ac-fail:acA4"|"api-down"|"clear"}     GET /api/mock/fault?house=a3-4 lists them
    NOT a real backend: no auth, no Home Assistant, values are made up. Never expose it to the internet. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm'), url = require('url');
@@ -138,6 +138,7 @@ http.createServer(async (req, res) => {
     const house = u.query.house, sim = SIMS[house];
     if (!house) return send(res, 400, { error: 'missing ?house=<id>', houses: Object.keys(SIMS) });
     if (!sim) return send(res, 404, { error: `unknown house "${house}"`, houses: Object.keys(SIMS) });
+    if (sim.faults.has('api-down') && p !== '/api/mock/fault') return send(res, 503, { error: 'mock: server down (fault api-down)' });
     if (p === '/api/ha/states' && req.method === 'GET') return send(res, 200, Object.values(sim.st));
     if (p === '/api/ha/service' && req.method === 'POST') {
       const body = await readBody(req);

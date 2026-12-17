@@ -409,7 +409,7 @@ function demo_weatherNow(){const m=nowMin(),t=outdoorTemp(m),h=m/60;const night=
   return{t,icon:I[cond],label:night?T('Clear night','ฟ้าโปร่ง'):cond==='cloudsun'?T('Partly cloudy','มีเมฆบางส่วน'):T('Sunny','แดดจัด'),hum:Math.round(70-(t-27)*3)}}
 function renderWx(){const b=$('#xs-wx');if(!b)return;const w=weatherNow(),n=new Date();
   const d=n.toLocaleDateString(TH()?'th-TH':'en-GB',{weekday:'short',day:'numeric',month:'short'});
-  b.innerHTML=`${w.icon}<span class="xs-wx-t">${w.t.toFixed(0)}°C</span><span class="xs-wx-c"><b>${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}</b><small>${d}</small></span>${S.dayMode==='auto'?`<em>${T('AUTO','อัตโนมัติ')}</em>`:''}`;
+  b.innerHTML=`${w.icon}<span class="xs-wx-t">${w.t==null?'—':w.t.toFixed(0)+'°C'}</span><span class="xs-wx-c"><b>${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}</b><small>${d}</small></span>${S.dayMode==='auto'?`<em>${T('AUTO','อัตโนมัติ')}</em>`:''}`;
   b.title=`${w.label} · ${w.t}°C · ${T('humidity','ความชื้น')} ${w.hum}% (demo)`}
 
 /* ---------- 3: energy panel ---------- */
@@ -530,7 +530,7 @@ const Ask={
     if(has('ไฟฟ้า','พลังงาน','วัตต์','กิน','power','watt','kw','energy'))L.push(T(`Using <b>${fmt(w.total)} W</b> now · <b>${e.total.toFixed(1)} kWh</b> today so far (≈ ฿${fmt(e.total*RATE)}).`,`ตอนนี้ใช้ไฟ <b>${fmt(w.total)} W</b> · วันนี้ใช้ไปแล้ว <b>${e.total.toFixed(1)} หน่วย</b> (≈ ฿${fmt(e.total*RATE)})`));
     else if(has('ค่าไฟ','บาท','cost','bill','price','เงิน'))L.push(T(`About <b>฿${fmt(e.total*RATE)}</b> today so far (${e.total.toFixed(1)} kWh at ฿${RATE}).`,`ค่าไฟวันนี้ถึงตอนนี้ประมาณ <b>฿${fmt(e.total*RATE)}</b> (${e.total.toFixed(1)} หน่วย × ฿${RATE})`));
     else if(has('แอร์','ac','air','cool','เย็น'))L.push(acOn.length?T(`<b>${acOn.length} AC on</b>: `,`<b>แอร์เปิดอยู่ ${acOn.length} เครื่อง</b>: `)+acOn.map(k=>`${lab(k)} · ${state.ac[k].mode} ${state.ac[k].set}°C (${T('room','ห้อง')} ${(+state.ac[k].room).toFixed(1)}°C)`).join(' · '):T('No AC is on.','ไม่มีแอร์เปิดอยู่'));
-    else if(has('ร้อน','อุณหภูมิ','กี่องศา','temp','hot','warm','ชื้น','humid'))L.push(['A3','TRANSITION','A4'].map(r=>{const v=roomReading(r);return`${roomName(r)} <b>${v.t.toFixed(1)}°C</b> · ${v.hum}%`}).join('<br>'));
+    else if(has('ร้อน','อุณหภูมิ','กี่องศา','temp','hot','warm','ชื้น','humid'))L.push(['A3','TRANSITION','A4'].map(r=>{const v=roomReading(r);return v.offline||v.t==null?`${roomName(r)} <b>—</b> ${T('no sensor data','ไม่มีข้อมูลเซนเซอร์')}`:`${roomName(r)} <b>${v.t.toFixed(1)}°C</b> · ${v.hum}%`}).join('<br>'));
     else if(has('ไฟ','light','lamp','สว่าง'))L.push(lightsOn.length?T(`<b>${lightsOn.length} of 3 lights on</b>: `,`<b>ไฟเปิดอยู่ ${lightsOn.length} จาก 3 ดวง</b>: `)+lightsOn.map(k=>`${lab(k)} ${state.dim[k]}%`).join(' · '):T('All lights are off.','ไฟปิดหมดแล้ว'));
     else if(has('เบรกเกอร์','breaker','ตัด','trip','main'))L.push((()=>{const off=Object.keys(state.breakers).filter(k=>!state.breakers[k]),mo=Object.keys(state.mains).filter(k=>!state.mains[k]);return off.length||mo.length?T('Off: ','ปิดอยู่: ')+[...mo.map(r=>'MAIN '+r),...off].join(', '):T('All breakers and mains are on.','เบรกเกอร์และเมนเปิดครบทุกตัว')})());
     else if(has('ปัญหา','แจ้งเตือน','offline','ออฟไลน์','alert','error','เสีย'))L.push((()=>{const n=$('#notif-badge')?.textContent||'0';return T(`<b>${n}</b> devices need attention · open the bell for the list.`,`มีอุปกรณ์ต้องดู <b>${n}</b> ชิ้น · กดกระดิ่งเพื่อดูรายการ`)})());
@@ -606,7 +606,10 @@ const LIGHT_W=HOUSE.power.lightW,LIGHT_CONFIRM_MS=5000,lightOnAt={},lastLight={}
 const lightRoom=k=>k==='lightA3'?'A3':'A4';
 function trackLights(){LIGHTS.forEach(k=>{const a=active(k);if(a&&!lastLight[k])lightOnAt[k]=lastLight[k]===undefined?Date.now()-60000:Date.now();if(!a)delete lightOnAt[k];lastLight[k]=a})}
 function demo_lightStatus(k){if(!active(k))return{st:'off',w:0};const ms=Date.now()-(lightOnAt[k]||Date.now());if(ms<LIGHT_CONFIRM_MS)return{st:'wait',w:0};if(Sim.lightFail[k])return{st:'fail',w:0};return{st:'ok',w:LIGHT_W}}
-function lightStatus(k){try{return DataSource.lightStatus(k)}catch(e){return demo_lightStatus(k)}}
+function lightStatus(k){
+  /* live meter but no reading for that room → cannot confirm (never a demo '✓') */
+  if(LIVE_KEYS.includes('meter')&&!LIVE_KEYS.includes('lightStatus')&&active(k)){const d=HOUSE.devices.find(x=>x.key===k);if(d&&meter(d.room).offline)return{st:'nodata',w:0}}
+  try{return DataSource.lightStatus(k)}catch(e){return demo_lightStatus(k)}}
 const acOnAt={},lastAct={};
 function trackAc(){ACS.forEach(k=>{const a=active(k);if(a&&!lastAct[k])acOnAt[k]=lastAct[k]===undefined?Date.now()-Math.max(20,nowMin()-540)*60000:Date.now();if(!a)delete acOnAt[k];lastAct[k]=a})}
 function demo_acStatus(k){
@@ -650,7 +653,7 @@ function renderMeters(){
     const m=meter(r),ak='ac'+r,st=acStatus(ak);
     if(m.offline)return`<div class="xs-meter off"><div class="xs-mt"><b>${T('Board','ตู้')} ${r}</b><span class="xs-pill warn">${T('Offline · last seen 12 min ago','ขาดการติดต่อ · เห็นล่าสุด 12 นาทีที่แล้ว')}</span></div><p class="xs-muted">${T('No readings. Check the meter Wi-Fi/Zigbee link and its breaker.','ไม่มีค่าจากมิเตอร์ ตรวจการเชื่อมต่อ Wi-Fi/Zigbee และเบรกเกอร์ที่จ่ายไฟให้มิเตอร์')}</p></div>`;
     const lvl=m.outage||m.pct>=80?'bad':m.pct>=60?'warn':'ok';
-    const acTxt={off:T('off','ปิด'),wait:T('waiting for meter…','รอมิเตอร์ยืนยัน…'),fail:T('⚠ not responding','⚠ ไม่ตอบสนอง'),comp:T('compressor running','คอมเพรสเซอร์ทำงาน'),fan:T('fan only (compressor resting)','พัดลมอย่างเดียว (คอมเพรสเซอร์พัก)')}[st.st];
+    const acTxt={off:T('off','ปิด'),wait:T('waiting for meter…','รอมิเตอร์ยืนยัน…'),fail:T('⚠ not responding','⚠ ไม่ตอบสนอง'),comp:T('compressor running','คอมเพรสเซอร์ทำงาน'),fan:T('fan only (compressor resting)','พัดลมอย่างเดียว (คอมเพรสเซอร์พัก)'),nodata:T('no meter data','ไม่มีข้อมูลมิเตอร์')}[st.st];
     return`<div class="xs-meter ${lvl}"><div class="xs-mt"><b>${T('Board','ตู้')} ${r}</b><span class="xs-pill ${m.outage?'bad':'ok'}">${m.outage?T('No power · 0 V','ไม่มีไฟ · 0 V'):T('Online','ออนไลน์')}</span></div>
       <div class="xs-mv"><span><small>V</small>${m.V.toFixed(1)}</span><span><small>A</small>${m.A.toFixed(2)}</span><span><small>W</small>${fmt(m.W)}</span><span><small>PF</small>${m.PF.toFixed(2)}</span></div>
       <div class="xs-mload"><div class="xs-bar"><i style="width:${Math.min(100,m.pct).toFixed(1)}%"></i></div><small>${m.pct.toFixed(0)}% ${T('of MAIN 63 A','ของเมน 63 A')}</small></div>
@@ -667,7 +670,7 @@ function decorateRows(){
     const h=isBr?{s:'sim',en:'Simulated event · real breakers are manual',th:'จำลองเหตุการณ์ · เบรกเกอร์จริงสั่งจากระบบไม่ได้'}:hwOf(k);
     const tag=el(`<span class="xs-hw ${h.s}" title="${esc(T(h.en,h.th))}">${h.s==='real'?T('Real','ของจริง'):h.s==='partial'?T('Partial','บางส่วน'):T('Simulated','จำลอง')}</span>`);
     info.querySelector('strong')?.appendChild(tag);
-    if(!isBr){row.classList.add('xs-hw-'+h.s);if(LIGHTS.includes(k)&&active(k)){const st=lightStatus(k);const sm=info.querySelector('small');if(sm)sm.innerHTML+=` · <span class="xs-acs ${st.st==='ok'?'comp':st.st}">${st.st==='wait'?T('sent · waiting for meter','สั่งแล้ว · รอมิเตอร์'):st.st==='fail'?T('⚠ meter sees no light load','⚠ มิเตอร์ไม่พบไฟ'):T(`meter ✓ +${st.w} W`,`มิเตอร์ยืนยัน ✓ +${st.w} W`)}</span>`}if(ACS.includes(k)&&active(k)){const st=acStatus(k);const sm=info.querySelector('small');if(sm)sm.innerHTML+=` · <span class="xs-acs ${st.st}">${st.st==='wait'?T('IR sent · waiting for meter','ส่ง IR แล้ว · รอมิเตอร์'):st.st==='fail'?T('⚠ meter sees no load','⚠ มิเตอร์ไม่พบการใช้ไฟ'):T(`meter ✓ ${fmt(st.w)} W`,`มิเตอร์ยืนยัน ✓ ${fmt(st.w)} W`)}</span>`}}
+    if(!isBr){row.classList.add('xs-hw-'+h.s);if(LIGHTS.includes(k)&&active(k)){const st=lightStatus(k);const sm=info.querySelector('small');if(sm)sm.innerHTML+=` · <span class="xs-acs ${st.st==='ok'?'comp':st.st}">${st.st==='nodata'?T('no meter data','ไม่มีข้อมูลมิเตอร์'):st.st==='wait'?T('sent · waiting for meter','สั่งแล้ว · รอมิเตอร์'):st.st==='fail'?T('⚠ meter sees no light load','⚠ มิเตอร์ไม่พบไฟ'):T(`meter ✓ +${st.w} W`,`มิเตอร์ยืนยัน ✓ +${st.w} W`)}</span>`}if(ACS.includes(k)&&active(k)){const st=acStatus(k);const sm=info.querySelector('small');if(sm)sm.innerHTML+=` · <span class="xs-acs ${st.st}">${st.st==='nodata'?T('no meter data','ไม่มีข้อมูลมิเตอร์'):st.st==='wait'?T('IR sent · waiting for meter','ส่ง IR แล้ว · รอมิเตอร์'):st.st==='fail'?T('⚠ meter sees no load','⚠ มิเตอร์ไม่พบการใช้ไฟ'):T(`meter ✓ ${fmt(st.w)} W`,`มิเตอร์ยืนยัน ✓ ${fmt(st.w)} W`)}</span>`}}
   });
   document.body.classList.toggle('xs-hw-only',!!S.hwOnly);
 }
@@ -676,7 +679,7 @@ function decorateSelected(key){
   const card=$('#selected-card');if(!card)return;
   if(key&&key.startsWith('light')){$$('*',card).filter(n=>!n.children.length&&n.textContent.trim()==='Dimming').forEach(n=>{n.textContent=T('Control','การสั่งงาน');const v=n.nextElementSibling||n.parentElement.querySelector('b,strong,span:last-child');if(v&&v!==n)v.textContent=T('Zigbee · on/off','Zigbee · เปิด/ปิด')});const r=$('.dash-range',card);if(r){const prev=r.previousElementSibling;if(prev&&prev.classList.contains('dash-control-label'))prev.remove();r.replaceWith(el(`<div class="xs-hwnote">${I.bulb}<span><b>${T('On / off only','เปิด/ปิดเท่านั้น')}</b><small>${esc(T(hwOf(key).en,hwOf(key).th))} · ${T('no-neutral switches cannot dim','สวิตช์แบบไม่ต่อ N หรี่ไฟไม่ได้')}</small></span></div>`))}}
   if(ACS.includes(key)){let n=$('.xs-hwnote',card);if(!n){n=el('<div class="xs-hwnote"></div>');const c=$('.dash-controls',card)||card;c.insertBefore(n,c.firstChild)}const st=acStatus(key),m=meter(key.slice(2));
-    n.className='xs-hwnote ac-'+st.st;n.innerHTML=`${I.snow}<span><b>${T('IR command · confirmed by the AC clamp','สั่งผ่าน IR · ยืนยันด้วยแค้มป์แอร์')}</b><small>${{off:T('Off','ปิดอยู่'),wait:T('IR sent · waiting for the meter…','ส่ง IR แล้ว · รอมิเตอร์ยืนยัน…'),fail:T('⚠ Not responding: no load on the AC clamp. Check the remote faces the AC.','⚠ ไม่ตอบสนอง: แค้มป์แอร์ไม่พบการใช้ไฟ ตรวจว่า IR หันไปทางแอร์'),comp:T('Running · compressor on','ทำงาน · คอมเพรสเซอร์ทำงาน'),fan:T('Running · fan only, compressor resting','ทำงาน · พัดลมอย่างเดียว คอมเพรสเซอร์พัก')}[st.st]} · ${m.offline?'—':fmt(m.acW)+' W'}</small>${hwOf(key).s==='partial'?`<small class="xs-warnt">${esc(T(hwOf(key).en,hwOf(key).th))}</small>`:''}</span>`}
+    n.className='xs-hwnote ac-'+st.st;n.innerHTML=`${I.snow}<span><b>${T('IR command · confirmed by the AC clamp','สั่งผ่าน IR · ยืนยันด้วยแค้มป์แอร์')}</b><small>${{off:T('Off','ปิดอยู่'),wait:T('IR sent · waiting for the meter…','ส่ง IR แล้ว · รอมิเตอร์ยืนยัน…'),fail:T('⚠ Not responding: no load on the AC clamp. Check the remote faces the AC.','⚠ ไม่ตอบสนอง: แค้มป์แอร์ไม่พบการใช้ไฟ ตรวจว่า IR หันไปทางแอร์'),comp:T('Running · compressor on','ทำงาน · คอมเพรสเซอร์ทำงาน'),fan:T('Running · fan only, compressor resting','ทำงาน · พัดลมอย่างเดียว คอมเพรสเซอร์พัก'),nodata:T('No meter data — cannot confirm the AC is running','ไม่มีข้อมูลมิเตอร์ — ยืนยันไม่ได้ว่าแอร์ทำงาน')}[st.st]} · ${m.offline?'—':fmt(m.acW)+' W'}</small>${hwOf(key).s==='partial'?`<small class="xs-warnt">${esc(T(hwOf(key).en,hwOf(key).th))}</small>`:''}</span>`}
 }
 
 /* --- alerts from the meters (group 2) --- */
@@ -685,10 +688,12 @@ const isAcked=id=>!!(S.ack&&S.ack[id]&&S.ack[id]>Date.now());
 let alertFilter='all';const alertFirst={};
 const CAT_IC={people:()=>I.person,climate:()=>I.therm,power:()=>I.bolt,system:()=>I.chip,maint:()=>I.wrench,usage:()=>I.clock};
 const CAT_LBL={people:()=>T('People','คน · กล้อง'),climate:()=>T('Climate','อุณหภูมิ'),power:()=>T('Power','ไฟฟ้า'),system:()=>T('System','ระบบ'),maint:()=>T('Maintenance','บำรุงรักษา'),usage:()=>T('Usage','การใช้งาน')};
-function alertCatKey(a){const id=a.id;return /^(camoff|camall|overcap|noshow|walkin)/.test(id)?'people':/^(hot|humid|sensoroff)/.test(id)?'climate':id==='edge'?'system':/^maint/.test(id)?'maint':id==='after'?'usage':'power'}
-function alertCat(a){const id=a.id;if(/^maint/.test(id))return T('Maintenance','บำรุงรักษา');return /^(camoff|camall|overcap|noshow|walkin)/.test(id)?T('People','คน · กล้อง'):/^(hot|humid|sensoroff)/.test(id)?T('Climate','อุณหภูมิ'):id==='edge'?T('System','ระบบ'):id==='after'?T('Usage','การใช้งาน'):T('Power','ไฟฟ้า')}
+function alertCatKey(a){const id=a.id;return /^(camoff|camall|overcap|noshow|walkin)/.test(id)?'people':/^(hot|humid|sensoroff)/.test(id)?'climate':/^(edge|link|cmdfail)/.test(id)?'system':/^maint/.test(id)?'maint':id==='after'?'usage':'power'}
+function alertCat(a){const id=a.id;if(/^maint/.test(id))return T('Maintenance','บำรุงรักษา');return /^(camoff|camall|overcap|noshow|walkin)/.test(id)?T('People','คน · กล้อง'):/^(hot|humid|sensoroff)/.test(id)?T('Climate','อุณหภูมิ'):/^(edge|link|cmdfail)/.test(id)?T('System','ระบบ'):id==='after'?T('Usage','การใช้งาน'):T('Power','ไฟฟ้า')}
 function computeAlerts(){
   const A=[],t=meterTotals();
+  {const L=linkStatus();if(L&&!L.ok)A.push({id:'link',lvl:'bad',t:T('No connection to the server','ขาดการติดต่อกับ Server'),d:T(`Values are from ${L.lastOk?hhmmOf(L.lastOk):'—'} and may be out of date. Commands may not reach the devices.`,`ค่าที่เห็นเป็นของเวลา ${L.lastOk?hhmmOf(L.lastOk):'—'} อาจไม่ตรงปัจจุบัน และคำสั่งอาจไม่ถึงอุปกรณ์`)})}
+  Object.entries(cmdFails).forEach(([k,f])=>{if(Date.now()-f.at<10*60e3)A.push({id:'cmdfail-'+k,lvl:'bad',k,t:T(`Command not delivered: ${f.on?'turn on':'turn off'} ${devName(k)}`,`สั่งไม่สำเร็จ: ${f.on?'เปิด':'ปิด'} ${devName(k)}`),d:T(`At ${hhmmOf(f.at)} · ${f.error||'server did not accept the command'}. The switch shows the real state again on the next update.`,`เวลา ${hhmmOf(f.at)} · ${f.error||'Server ไม่รับคำสั่ง'} · ปุ่มจะกลับไปตามสถานะจริงในรอบอัปเดตถัดไป`)})});
   ACS.forEach(k=>{if(acStatus(k).st==='fail')A.push({id:'acfail-'+k,lvl:'bad',k,t:T(`${k==='acA3'?'AC A3':'AC A4'} is not responding`,`แอร์ ${k==='acA3'?'A3':'A4'} ไม่ตอบสนอง`),d:T('IR command sent, but the AC clamp sees no load.','ส่งคำสั่ง IR แล้ว แต่แค้มป์แอร์ไม่พบการใช้ไฟ'),act:'retry'})});
   [['A3',t.a],['A4',t.b]].forEach(([r,m])=>{
     if(m.offline)A.push({id:'meteroff-'+r,lvl:'warn',t:T(`Meter ${r} offline`,`มิเตอร์ตู้ ${r} ขาดการติดต่อ`),d:T('No reading for 12 min. Energy totals for this board are paused.','ไม่มีค่ามา 12 นาที ยอดพลังงานของตู้นี้หยุดนับชั่วคราว')});
@@ -844,7 +849,7 @@ function meterTick(){if(typeof camera==='undefined')return;try{renderSysChip()}c
 /* --- system health (Raspberry Pi 5 + SONOFF Dongle-E + Zigbee devices) — demo readings --- */
 const BOOT=(()=>{const d=new Date();d.setDate(d.getDate()-6);d.setHours(2,10,0,0);return d})();
 function demo_zigbeeDevices(){
-  const ago=s=>s<60?T(`${s}s ago`,`${s} วินาทีที่แล้ว`):T(`${Math.round(s/60)} min ago`,`${Math.round(s/60)} นาทีที่แล้ว`);
+  const ago=s=>s==null?'—':s<60?T(`${s}s ago`,`${s} วินาทีที่แล้ว`):T(`${Math.round(s/60)} min ago`,`${Math.round(s/60)} นาทีที่แล้ว`);
   const t=Math.floor(Date.now()/1000);
   return[
     {n:T('Coordinator · SONOFF Dongle-E','ตัวประสาน · SONOFF Dongle-E'),r:'—',type:T('Coordinator','ตัวประสาน'),lqi:255,seen:T('USB on the Pi','USB ที่ Pi'),ok:true},
@@ -1021,17 +1026,17 @@ const Climate={tab:'t',
       <div class="xs-axis xs-cl-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`},
   render(){const box=$('#xs-climate');if(!box)return;const live='roomReading' in (window.VillageDataSource||{});
     const card=r=>{const v=roomReading(r),c=comfortOf(v),h=roomHistory(r),ts=h.map(p=>p.t),n=occN(r),ak='ac'+r,on=active(ak);
-      const st=ts.length?`${T('Today','วันนี้')} ${T('min','ต่ำสุด')} <b>${Math.min(...ts).toFixed(1)}°</b> · ${T('max','สูงสุด')} <b>${Math.max(...ts).toFixed(1)}°</b> · ${T('avg','เฉลี่ย')} <b>${(ts.reduce((a,b)=>a+b,0)/ts.length).toFixed(1)}°</b>`:'';
+      const st=ts.length?`${T('Today','วันนี้')} ${T('min','ต่ำสุด')} <b>${ts.length?Math.min(...ts).toFixed(1)+'°':'—'}</b> · ${T('max','สูงสุด')} <b>${ts.length?Math.max(...ts).toFixed(1)+'°':'—'}</b> · ${T('avg','เฉลี่ย')} <b>${(ts.reduce((a,b)=>a+b,0)/ts.length).toFixed(1)}°</b>`:'';
       return`<div class="xs-cl-room ${c.cls}"><div class="xs-cl-h"><b><i style="background:${CL_C[r]}"></i>${roomName(r)}</b><span class="xs-pill ${c.pill}">${c.txt}</span></div>
         <div class="xs-cl-v"><span>${I.therm}<b>${v.offline?'—':v.t.toFixed(1)}</b><em>°C</em></span><span>${I.drop}<b>${v.offline?'—':v.hum}</b><em>%</em></span></div>
-        ${v.offline?`<div class="xs-cl-meta">${T(`Last value ${v.t.toFixed(1)}°C · ${v.hum}% (19 min ago)`,`ค่าล่าสุด ${v.t.toFixed(1)}°C · ${v.hum}% (19 นาทีที่แล้ว)`)}</div>`:''}
+        ${v.offline&&v.t!=null?`<div class="xs-cl-meta">${T(`Last value ${v.t.toFixed(1)}°C · ${v.hum}% (19 min ago)`,`ค่าล่าสุด ${v.t.toFixed(1)}°C · ${v.hum}% (19 นาทีที่แล้ว)`)}</div>`:''}
         <div class="xs-cl-meta">${T('AC','แอร์')} ${on?T(`on · set ${state.ac[ak].set}°C`,`เปิด · ตั้ง ${state.ac[ak].set}°C`):T('off','ปิด')} · ${T('people','คน')} ${n}</div>
         <div class="xs-cl-meta">${st}</div>
         <div class="xs-cl-sensor">${I.chip}<span>${T('Zigbee temp/humidity sensor','เซนเซอร์อุณหภูมิ/ความชื้น Zigbee')} · ${v.offline?T('no data','ไม่มีข้อมูล'):`${T('battery','แบต')} ${v.bat}% · LQI ${v.lqi} · ${agoS(v.seen)}`}</span></div></div>`};
     const tr=roomReading('TRANSITION');
     box.innerHTML=`<div class="xs-mh"><div><small>${T('Room sensors','เซนเซอร์ในห้อง')} · ${srcBadge(['roomReading','roomHistory'])}</small><h3>${T('Temperature & humidity','อุณหภูมิและความชื้น')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
       <div class="xs-cl-grid">${card('A3')}${card('A4')}</div>
-      <p class="xs-note">${T(`Transition: no sensor · estimated ${tr.t.toFixed(1)}°C from both rooms`,`ทางเชื่อม: ไม่มีเซนเซอร์ · ประมาณ ${tr.t.toFixed(1)}°C จาก 2 ห้อง`)}</p>
+      <p class="xs-note">${T(`Transition: no sensor · estimated ${tr.t==null?'—':tr.t.toFixed(1)}°C from both rooms`,`ทางเชื่อม: ไม่มีเซนเซอร์ · ประมาณ ${tr.t==null?'—':tr.t.toFixed(1)}°C จาก 2 ห้อง`)}</p>
       <div class="xs-chart-h"><b>${T('Last 24 h · today','24 ชม. · วันนี้')}</b><div class="xs-tabs sm">${[['t',T('Temperature','อุณหภูมิ')],['h',T('Humidity','ความชื้น')]].map(([k,l])=>`<button type="button" data-t="${k}" class="${this.tab===k?'active':''}">${l}</button>`).join('')}</div>
         <span><i class="sw" style="background:${CL_C.A3}"></i>A3 <i class="sw" style="background:${CL_C.A4}"></i>A4 <i class="sw band"></i>${T('comfort','ช่วงสบาย')} <i class="sw lim"></i>${T('alert','แจ้งเตือน')}</span></div>
       ${this.chart()}
@@ -1320,6 +1325,23 @@ Object.entries((typeof window!=='undefined'&&window.VillageDataSource)||{}).forE
     catch(e){if(!DS_WARNED[k]){DS_WARNED[k]=1;console.warn(`VillageDataSource.${k} failed, using demo value:`,e)}return DEMO_SOURCE[k].apply(DataSource,arguments)}}});
 DataSource.house=HOUSE.id; /* overrides written as methods can read this.house; or read window.IV_HOUSE.id */
 const LIVE_KEYS=Object.keys(window.VillageDataSource||{}).filter(k=>k in DEMO_SOURCE);
+/* --- live connection (step 4, production): a data source may expose status() → {ok, lastOk (ms), error}.
+   Down → red chip + banner over the 3D view + a 'System' alert; values stay the last known ones, never demo. --- */
+const hhmmOf=t=>{const d=new Date(t);return`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+function linkStatus(){const f=window.VillageDataSource&&window.VillageDataSource.status;if(typeof f!=='function')return null;try{return f()||null}catch(e){return{ok:false,error:'status() failed'}}}
+const cmdFails={};
+window.addEventListener('village:command-failed',e=>{const d=e.detail||{};if(d.house&&d.house!==HOUSE.id)return;if(!d.key)return;
+  cmdFails[d.key]={at:Date.now(),on:!!d.on,error:d.error||''};toast(T(`⚠ Not delivered: ${d.on?'turn on':'turn off'} ${devName(d.key)}`,`⚠ สั่งไม่สำเร็จ: ${d.on?'เปิด':'ปิด'} ${devName(d.key)}`));try{renderAlerts()}catch(_){}});
+window.addEventListener('village:command-ok',e=>{const d=e.detail||{};if(d.key&&cmdFails[d.key]){delete cmdFails[d.key];try{renderAlerts()}catch(_){}}});
+function renderLink(){const L=linkStatus();if(!L)return;const d=$('.topbar-demo'),down=!L.ok;
+  if(d){d.classList.toggle('xs-link-down',down);d.innerHTML=down?`<i></i> ${T('NO CONNECTION','ขาดการติดต่อ')} · ${L.lastOk?hhmmOf(L.lastOk):'—'}`:`<i></i> LIVE · ${LIVE_KEYS.join(', ')}`}
+  let b=$('#xs-linkbar');if(down&&!b&&stage){b=document.createElement('div');b.id='xs-linkbar';b.setAttribute('role','alert');stage.appendChild(b)}
+  if(b){b.hidden=!down;if(down)b.innerHTML=`<b>${T('No connection to the server','ขาดการติดต่อกับ Server')}</b><span>${T(`Showing the last values from ${L.lastOk?hhmmOf(L.lastOk):'—'} · commands may not work`,`แสดงค่าล่าสุดเมื่อ ${L.lastOk?hhmmOf(L.lastOk):'—'} · สั่งงานอาจไม่สำเร็จ`)}</span>`}
+  /* device rows and the quick bar show the last known state: dim them and say so */
+  document.body.classList.toggle('xs-link-stale',down);
+  const ins=$('#quick-controls');if(ins){let n=$('#xs-stalenote');if(down&&!n){n=document.createElement('div');n.id='xs-stalenote';ins.parentNode.insertBefore(n,ins)}
+    if(n){n.hidden=!down;if(down)n.textContent=L.lastOk?T(`Last known state (${hhmmOf(L.lastOk)}) · the server is not answering`,`สถานะล่าสุดที่ทราบ (${hhmmOf(L.lastOk)}) · Server ไม่ตอบ`):T('Real state not received yet · the server is not answering','ยังไม่ได้รับสถานะจริง · Server ไม่ตอบ')}}
+  if(renderLink.was!==down){renderLink.was=down;try{renderAlerts()}catch(_){}}}
 /* per-panel badge: which of this panel's readings are real (from VillageDataSource) and which are still demo */
 function srcBadge(keys){const live=keys.filter(k=>LIVE_KEYS.includes(k)),cls=!live.length?'demo':live.length===keys.length?'live':'mix';
   const tip=keys.map(k=>`${k}: ${LIVE_KEYS.includes(k)?T('real','จริง'):T('demo','จำลอง')}`).join(' · ');
@@ -1358,7 +1380,9 @@ function pushState(p){if(!p)return;if(p.house&&p.house!==HOUSE.id){console.warn(
   if(p.mains)Object.assign(state.mains,p.mains);if(p.breakers)Object.assign(state.breakers,p.breakers);
   if(p.occupancy)Object.keys(p.occupancy).forEach(r=>{if(r in Occ.n)Occ.n[r]=Math.max(0,p.occupancy[r]|0)});
   trackAc();refresh();
-  powerDeviceKeys.forEach(k=>{if(before[k]!==active(k))logAct({at:Date.now(),key:k,on:active(k),src:p.source||'wall'})});}
+  /* the first state from a data source only syncs the page; a switch going back after a failed command is not a wall-switch press either */
+  const firstSync=!pushState.synced;pushState.synced=true;
+  powerDeviceKeys.forEach(k=>{if(firstSync||before[k]===active(k))return;const f=typeof cmdFails!=='undefined'&&cmdFails[k];if(f&&Date.now()-f.at<60000&&active(k)!==f.on)return;logAct({at:Date.now(),key:k,on:active(k),src:p.source||'wall'})});}
 
 /* ---------- wrap existing functions ---------- */
 /* base deviceDefinitions has Thai-only detail lines; give English ones in EN mode so the browser's auto-translate has nothing to rewrite (that rewrite + our 2 s re-render made the rows flicker) */
@@ -1396,7 +1420,7 @@ function boot(){
   applyPinClasses();renderQuickbar();renderWx();renderRoomTags();
   setInterval(()=>{renderWx();Day.auto()},20000);
   LIGHTS.forEach(k=>state.dim[k]=100);setInterval(meterTick,2000);
-  if(LIVE_KEYS.length){const d=$('.topbar-demo');if(d){d.classList.add('xs-live');d.innerHTML=`<i></i> LIVE · ${LIVE_KEYS.join(', ')}`;d.title=T('Real data for: ','ใช้ข้อมูลจริง: ')+LIVE_KEYS.join(', ')+T(' · everything else is demo',' · ส่วนอื่นยังเป็นข้อมูลจำลอง')}}setInterval(schedTick,20000);setTimeout(schedTick,1500);setInterval(autoTick,1000);
+  if(LIVE_KEYS.length){const d=$('.topbar-demo');if(d){d.classList.add('xs-live');d.innerHTML=`<i></i> LIVE · ${LIVE_KEYS.join(', ')}`;d.title=T('Real data for: ','ใช้ข้อมูลจริง: ')+LIVE_KEYS.join(', ')+T(' · everything else is demo',' · ส่วนอื่นยังเป็นข้อมูลจำลอง')}setInterval(renderLink,3000);setTimeout(renderLink,1500)}setInterval(schedTick,20000);setTimeout(schedTick,1500);setInterval(autoTick,1000);
   $$('small').filter(n=>/dimmed lights/.test(n.textContent)).forEach(n=>n.textContent=n.textContent.replace('dimmed lights','lights unchanged (on/off only)'));
   requestAnimationFrame(overlayLoop);
   const ready=()=>{

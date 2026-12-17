@@ -26,6 +26,13 @@ API ที่ dashboard ใช้คุยกับ Server กลาง (Server 
 
 entity id ที่ dashboard อ่าน: ใส่ใน `config/houses/<id>.js` (ช่อง `entity`) หรือใน `ENTITY` ของ `app/village_data_source.example.js`
 
+## สัญญาระหว่าง data source กับ dashboard (ฝั่งเบราว์เซอร์)
+
+- `VillageDataSource.status()` → `{ok, lastOk, error}` · `ok:false` = dashboard ขึ้น "ขาดการติดต่อ"
+- หลังส่งคำสั่ง: `window.dispatchEvent(new CustomEvent('village:command-ok'|'village:command-failed', {detail:{house, key, on, error}}))`
+- ค่าที่ไม่มี: คืน `{offline:true}` (มิเตอร์/อุณหภูมิ), `{st:'nodata'}` (แอร์), `[]` (ประวัติ/การจอง), กล้อง `online:false` — **ห้ามคืนค่าเดโม**
+- ดูพฤติกรรมทั้งหมดใน `docs/GO_LIVE_CHECKLIST.md`
+
 ## ลองต่อกับ server จำลอง (ไม่ต้องติดตั้งอะไร, Node 18+)
 
 ```
@@ -35,7 +42,7 @@ node tools/mock_server.js
 
 - `?source=api` = หน้าเว็บอ่านข้อมูลผ่าน `village_data_source.example.js` แทนข้อมูลจำลองในหน้า (แถบบนขึ้น `LIVE · …`)
 - กดเปิด/ปิดไฟหรือแอร์ใน dashboard → server จำลองเปลี่ยนสถานะ → มิเตอร์และอุณหภูมิห้องเปลี่ยนตาม
-- จำลองปัญหา: `POST /api/mock/fault?house=a3-4` body `{"fault":"edge-offline"}` · `"meter-offline:A3"` · `"sensor-offline:A4"` · `"camera-offline:2"` · `"ac-fail:acA4"` · `"clear"`
+- จำลองปัญหา: `POST /api/mock/fault?house=a3-4` body `{"fault":"edge-offline"}` · `"meter-offline:A3"` · `"sensor-offline:A4"` · `"camera-offline:2"` · `"ac-fail:acA4"` · `"api-down"` (ทุก endpoint ตอบ 503) · `"clear"`
 - หน้าเว็บบน Vercel ชี้มาที่ server ในเครื่องได้: `…/room_3d_preview_v2.html?source=api&api=http://localhost:8787`
 
 server จำลองไม่มีระบบยืนยันตัวตน ค่าทั้งหมดเป็นค่าสมมติ ใช้ในเครื่องเท่านั้น (ฟังที่ 127.0.0.1)
