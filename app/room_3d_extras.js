@@ -1075,7 +1075,9 @@ function renderCamPins(top){const layer=$('#xs-campins');if(!layer)return;
   const near=camera.position.distanceTo(new THREE.Vector3(...CAM_DEF[1].pos))<2.4; /* close up: show the camera model itself, not the pin */
   const b=$('.xs-campin',layer);b.classList.toggle('off',!(cams().find(x=>x.id===2)||{online:true}).online);const show=top&&!near&&(S.filter==='all'||S.filter==='sensor')&&S.groups.sensor&&!S.hwOnly&&(!Room.cur||Room.cur==='A4');b.style.display=show?'':'none';if(!show)return;
   const canvas=$('#scene'),cr=canvas.getBoundingClientRect(),sr=stage.getBoundingClientRect(),p=new THREE.Vector3(...CAM_DEF[1].pos).project(camera);
-  b.style.left=(cr.left-sr.left+(p.x*.5+.5)*cr.width)+'px';b.style.top=(cr.top-sr.top+(-p.y*.5+.5)*cr.height)+'px';
+  let px=cr.left+(p.x*.5+.5)*cr.width,py=cr.top+(-p.y*.5+.5)*cr.height; /* keep clear of device pins (A4 SW outlet sits right next to camera 2) */
+  for(let it=0;it<3;it++){let moved=false;$$('.equipment-pin').forEach(e=>{if(e.style.display==='none'||!e.offsetParent)return;const r=e.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=px-cx,dy=py-cy,d=Math.hypot(dx,dy);const need=Math.max(r.width,40)+6;if(d<need){if(d<1){dx=-.6;dy=-.8;d=1}px=cx+dx/d*need;py=cy+dy/d*need;moved=true}});if(!moved)break}
+  b.style.left=(px-sr.left)+'px';b.style.top=(py-sr.top)+'px';
   $('span',b).innerHTML=`<b>${esc(camName(CAM_DEF[1]))}</b>${(cams().find(x=>x.id===2)||{online:true}).online?`${T('Counts the whole house · sees','นับทั้งอาคาร · เห็น')} ${detCache?detCache.cams[2].length:'—'} ${T('people','คน')}`:T('Offline · camera 1 keeps counting','ขาดการติดต่อ · กล้อง 1 นับแทน')}`}
 /* live samples per hour (what the dashboard saw while open) + demo for the rest of the day */
 const occSamp={k:'',A3:{},A4:{}};
