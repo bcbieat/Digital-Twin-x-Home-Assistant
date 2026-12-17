@@ -1281,4 +1281,48 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
     </article>
   </section>
 
+  <section>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">17 ธันวาคม 2569 · A3-4 พร้อมใช้จริง + รองรับหลายบ้าน (โมเดล v86)</span></div>
+    <article class="daily">
+      <h3>ตรวจเว็บจริงผ่าน · A3-4 เป็นบ้านต้นแบบที่พร้อมต่อระบบจริง: แยกข้อมูลบ้านเป็น config, รหัสบ้านในทุกการส่งข้อมูล, API v1 + server จำลอง + ตัวตรวจ, หน้าจอบอกตรง ๆ เมื่อข้อมูลขาด · เก็บกวาด repo</h3>
+      <div class="readiness-grid" aria-label="ผลงานวันที่ 17 ธันวาคม">
+        <div class="readiness ready"><small>หลายบ้าน</small><strong>1 บ้าน = 1 config</strong><p><code>config/houses/a3-4.js</code> ห้อง, อุปกรณ์, กล้อง, ความจุ, ค่าไฟ, กฎปิดเอง, เกณฑ์ต่าง ๆ, ช่อง entity · รหัสบ้าน <code>a3-4</code> ในทุกการส่งข้อมูล</p></div>
+        <div class="readiness ready"><small>ต่อระบบ</small><strong>API v1 + server จำลอง</strong><p>schema 10 ไฟล์ · <code>node tools/mock_server.js</code> · <code>node tools/check_api.js</code> ตรวจ Server จริงได้ · dashboard <code>?source=api</code></p></div>
+        <div class="readiness ready"><small>ใช้จริง</small><strong>ไม่แสดงค่าปลอม</strong><p>Server ล่ม → แถบแดง + แจ้งเตือน + "สถานะล่าสุดที่ทราบ" · มิเตอร์/เซนเซอร์/กล้องหลุดแสดงตามจริง · สั่งไม่สำเร็จแจ้งทันที</p></div>
+        <div class="readiness ready"><small>Repo</small><strong>สะอาด</strong><p>.blend หลักตรวจแล้วเหมือนเดิมทุกวัตถุ → ย้อนกลับ · ลบ lock ค้าง 124, ไฟล์ v85, ไฟล์ทดสอบ</p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>Commits วันนี้</small><strong>10</strong></div>
+        <div class="week-meta-card"><small>ไฟล์ใหม่</small><strong>config/houses · tools · docs/api/v1</strong></div>
+        <div class="week-meta-card"><small>เอกสาร</small><strong>HOUSE_CONFIG · API_V1 · GO_LIVE_CHECKLIST</strong></div>
+      </div>
+      <h4>1. ตรวจเว็บจริง</h4>
+      <ul>
+        <li>✓ ผ่านทั้งคอมและ iPhone: Today overview, แถบเครื่องมือ, แผงขวาโหมด EN, กล้อง A4 · iPhone 41 FPS พร้อมใช้ 1.2 วิ</li>
+        <li>✓ แก้หมุดกล้อง A4 ทับหมุดเบรกเกอร์ A4 (หมุดขยับออกเองเมื่อใกล้กัน)</li>
+      </ul>
+      <h4>2. เตรียม A3-4 ให้พร้อมใช้จริง + รองรับหลายบ้าน</h4>
+      <ul>
+        <li>บริบท: Innovative Village มีบ้านลักษณะคล้ายกันหลายหลัง · A3-4 เป็นบ้านต้นแบบ → ต่อระบบกับทีมหลังบ้าน → อนาคตเพิ่มบ้านอื่น + ผังรวมทั้งพื้นที่</li>
+        <li>✓ ขั้น 1 แยกข้อมูลบ้านออกจากโค้ด + ตัวตรวจ <code>scripts/check_house_config.js</code> · เทียบโค้ดเก่า/ใหม่ ค่าและหน้าจอเหมือนเดิมทุกจุด</li>
+        <li>✓ ขั้น 2 รหัสบ้านในคำสั่ง, ข้อมูลเข้า (ข้ามข้อมูลบ้านอื่น), API, Edge payload, Signage, การตั้งค่าในเบราว์เซอร์แยกตามบ้าน</li>
+        <li>✓ ขั้น 3 API v1: schema + <code>docs/API_V1.md</code> + server จำลอง (คำสั่งเปลี่ยนสถานะจริง, จำลองปัญหาได้) + ตัวตรวจ API · แก้บั๊กหน้าเว็บพังเมื่อเปิดด้วย data source จริง</li>
+        <li>✓ ขั้น 4 พร้อมใช้จริง: ข้อมูลขาดไม่ใช้ค่าเดโมแทน · Server ล่ม/มิเตอร์/เซนเซอร์/กล้องหลุด/สั่งไม่สำเร็จ แสดงตามจริง · แก้หน้าอุณหภูมิพังเมื่อไม่มีค่า และบันทึกผิดว่ากดสวิตช์ผนัง · <code>docs/GO_LIVE_CHECKLIST.md</code></li>
+        <li>ขั้น 5 คู่มือเพิ่มบ้านใหม่: เก็บไว้ทำตอนมีบ้านหลังที่ 2 จริง (มีขั้นตอนสั้นใน <code>HOUSE_CONFIG.md</code> แล้ว) · ขั้น 6 ผังรวมทั้งพื้นที่: อนาคต</li>
+      </ul>
+      <h4>3. เก็บกวาด repo</h4>
+      <ul>
+        <li>✓ .blend หลักที่ถูกบันทึกซ้ำ: วัตถุ 2,597 · mesh 2,182 · วัสดุ 221 เหมือน commit ล่าสุด → ย้อนกลับเป็นไฟล์ใน git</li>
+        <li>✓ ลบ: lock ค้าง 124 ไฟล์, <code>.perf_tmp/</code>, export v85 (35 MB), <code>room_3d_preview_v2.html.bak</code> · เก็บไว้: .blend1 17 ไฟล์, .blend สำรอง 122 ไฟล์</li>
+      </ul>
+      <h4>รอ / งานถัดไป</h4>
+      <ul>
+        <li>ถามทีมหลังบ้าน 20 ข้อช่วงสัปดาห์หน้า (เน้น ตำแหน่งคนรายเฟรม · แอร์ Wi-Fi/IR · entity id) + ส่งชุดลองต่อ API ไปพร้อมกัน</li>
+        <li>ระหว่างรอ: อัปเดตสคริปต์นำเสนอ (งาน 16–17 ธ.ค.) · หน้าฉาก (Scenes) แบบโครง</li>
+        <li>ค่าไฟ TOU, หน้ารีโมต IR รอคำตอบ · รหัสบ้าน <code>a3-4</code> เปลี่ยนได้ถ้าทีมหลังบ้านมีรหัสกลาง</li>
+      </ul>
+      <div class="next-box"><b>สถานะท้ายวัน 17 ธ.ค.:</b> push + deploy ครบทุก commit ของวัน · งานต่อระบบจริงรอคำตอบทีมหลังบ้านสัปดาห์หน้า</div>
+    </article>
+  </section>
+
 </main>
