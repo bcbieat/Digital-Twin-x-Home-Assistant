@@ -1265,7 +1265,8 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <ul>
         <li>บริบท: Innovative Village มีบ้านลักษณะคล้ายกันหลายหลัง · A3-4 เป็นบ้านต้นแบบ → ต่อระบบกับทีมหลังบ้าน → อนาคตเพิ่มบ้านอื่น + ผังรวมทั้งพื้นที่</li>
         <li>✓ ขั้น 1: แยกข้อมูลบ้านออกจากโค้ด → <code>config/houses/a3-4.js</code> (ห้อง, อุปกรณ์ 13, เบรกเกอร์ 8, หมุด, กล้อง 2, ความจุ, ค่าไฟ, ปิดเอง, อุณหภูมิ, วัตต์, บำรุงรักษา, ช่อง entity) + ตัวตรวจ <code>scripts/check_house_config.js</code> + <code>docs/HOUSE_CONFIG.md</code> · ทดสอบแล้วค่าและหน้าจอเหมือนเดิมทุกจุด</li>
-        <li>ขั้นถัดไป: 2) รหัสบ้านในทุกการส่งข้อมูล · 3) schema v1 + server จำลอง · 4) พร้อมใช้จริง (ข้อมูลขาด/ล่ม) · 5) คู่มือเพิ่มบ้านใหม่ · 6) ผังรวมทั้งพื้นที่ (อนาคต)</li>
+        <li>✓ ขั้น 2: รหัสบ้าน <code>house: "a3-4"</code> ในทุกการส่งข้อมูล — คำสั่ง <code>village:command</code>, <code>pushState</code> (ข้ามข้อมูลบ้านอื่น), API ทุกตัว <code>?house=a3-4</code>, Edge payload, Signage, การตั้งค่าในเบราว์เซอร์แยกตามบ้าน · ทดสอบแล้ว</li>
+        <li>ขั้นถัดไป: 3) schema v1 + server จำลอง · 4) พร้อมใช้จริง (ข้อมูลขาด/ล่ม) · 5) คู่มือเพิ่มบ้านใหม่ · 6) ผังรวมทั้งพื้นที่ (อนาคต)</li>
       </ul>
       <h4>4. Repo housekeeping</h4>
       <ul>

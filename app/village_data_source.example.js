@@ -11,9 +11,16 @@
    Read states through your own backend (here: GET /api/ha/states, a proxy that adds the token
    server-side) and send commands through it too (POST /api/ha/service).
 
+   Many houses: every request carries the house id (?house=a3-4, from config/houses/<id>.js →
+   window.IV_HOUSE.id) and every command body has "house". One backend can serve every house;
+   it must answer only with that house's entities.
+
    Shapes (what each function must return) are listed in docs/DASHBOARD_EXTRAS.md → "Data source". */
 (function(){
   'use strict';
+  const HOUSE=window.IV_HOUSE||{id:'a3-4',devices:[],cameras:[]};
+  const HOUSE_ID=HOUSE.id;
+  const api=path=>path+(path.includes('?')?'&':'?')+'house='+encodeURIComponent(HOUSE_ID);   // every request names the house
 
   /* ---- 1. map dashboard fields → your entity ids (placeholders) ---- */
   const ENTITY={
@@ -38,16 +45,19 @@
     piLastBoot:'sensor.last_boot',backupLast:'sensor.backup_last_successful_automatic_backup',
     acLink:{acA3:null,acA4:null}   // 'ir' or 'wifi' once the backend team confirms how each AC is controlled
   };
+  // entity ids filled in config/houses/<id>.js win over the placeholders above
+  (HOUSE.devices||[]).forEach(d=>{if(!d.entity)return;if(d.kind==='light')ENTITY.lights[d.key]=d.entity;else if(d.kind==='ac')ENTITY.ac[d.key]=d.entity});
+  (HOUSE.cameras||[]).forEach(c=>{if(c.entity)ENTITY.people[c.room]=c.entity});
 
   /* ---- 2. poll states through the backend proxy ---- */
   const S={};            // entity_id -> {state, attributes, last_updated}
   const HIST={};         // room -> [{m, t, hum}] from your backend (optional)
   let CAMS=null,BOOKINGS=null,DETS=null; // fill from your backend (optional)
   const HIST_PEOPLE={};  // room -> [{h, avg, max}] from your backend (optional)
-  let lastOk=0,EDGE=null;  // EDGE: last heartbeat from GET /api/edge/status?id=edge-a34
+  let lastOk=0,EDGE=null;  // EDGE: last heartbeat from GET /api/edge/status?house=a3-4
   async function poll(){
     try{
-      const r=await fetch('/api/ha/states',{cache:'no-store'});
+      const r=await fetch(api('/api/ha/states'),{cache:'no-store'});
       if(!r.ok)throw new Error(r.status);
       (await r.json()).forEach(e=>S[e.entity_id]=e);
       lastOk=Date.now();
@@ -56,27 +66,29 @@
       Object.entries(ENTITY.lights).forEach(([k,id])=>{if(S[id])devices[k]=S[id].state==='on'});
       Object.entries(ENTITY.ac).forEach(([k,id])=>{const e=S[id];if(!e)return;devices[k]=e.state!=='off';
         ac[k]={set:+e.attributes.temperature||25,mode:e.state==='off'?'cool':e.state,room:+e.attributes.current_temperature||undefined}});
-      window.VillageExtras&&window.VillageExtras.pushState({devices,ac});
+      window.VillageExtras&&window.VillageExtras.pushState({house:HOUSE_ID,devices,ac});
     }catch(e){console.warn('village data source: poll failed',e)}
   }
   setInterval(poll,5000);poll();
-  async function pollEdge(){try{const r=await fetch('/api/edge/status?id=edge-a34',{cache:'no-store'});if(r.ok)EDGE=await r.json()}catch(e){}}
+  async function pollEdge(){try{const r=await fetch(api('/api/edge/status'),{cache:'no-store'});if(r.ok)EDGE=await r.json()}catch(e){}}
   setInterval(pollEdge,30000);pollEdge();
   const num=id=>id&&S[id]&&!isNaN(+S[id].state)?+S[id].state:null;
   const demo=()=>window.VillageExtras&&window.VillageExtras.DEMO_SOURCE;
 
   /* ---- 3. send dashboard commands to Home Assistant ---- */
   window.addEventListener('village:command',async e=>{
-    const {key,on,setpoint,mode,kind}=e.detail;
+    const {house,key,on,setpoint,mode,kind}=e.detail;
+    if(house&&house!==HOUSE_ID)return;                  // a command for another house
     if(kind)return;                                        // breaker/main switches are simulated events only
     let body=null;
     if(ENTITY.lights[key])body={domain:'switch',service:on?'turn_on':'turn_off',data:{entity_id:ENTITY.lights[key]}};
     else if(ENTITY.ac[key])body=on?{domain:'climate',service:'set_hvac_mode',data:{entity_id:ENTITY.ac[key],hvac_mode:mode||'cool'}}
                                   :{domain:'climate',service:'turn_off',data:{entity_id:ENTITY.ac[key]}};
     if(!body)return;
-    try{await fetch('/api/ha/service',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-      if(ENTITY.ac[key]&&on&&setpoint)await fetch('/api/ha/service',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({domain:'climate',service:'set_temperature',data:{entity_id:ENTITY.ac[key],temperature:setpoint}})});
+    body.house=HOUSE_ID;
+    try{await fetch(api('/api/ha/service'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(ENTITY.ac[key]&&on&&setpoint)await fetch(api('/api/ha/service'),{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({house:HOUSE_ID,domain:'climate',service:'set_temperature',data:{entity_id:ENTITY.ac[key],temperature:setpoint}})});
     }catch(err){console.warn('village data source: command failed',err)}
   });
 
@@ -119,7 +131,7 @@
              lqi:num(ENTITY.roomLqi[room]),seen,offline:e.state==='unavailable'||seen>15*60};
     },
     roomHistory(room){
-      // today so far, every 10 min: [{m, t, hum}] — fill HIST from your backend, e.g. GET /api/ha/history?room=A3
+      // today so far, every 10 min: [{m, t, hum}] — fill HIST from your backend, e.g. GET /api/history?house=a3-4&room=A3
       // (Home Assistant history / long-term statistics, averaged per 10 min). Until then keep the demo curve.
       return HIST[room]||demo().roomHistory(room);
     },
@@ -134,11 +146,11 @@
       return DETS||null;
     },
     cameras(){
-      // status of the two counting cameras, e.g. GET /api/cameras → [{id, room, online, seen, fps, conf}]
+      // status of the two counting cameras, e.g. GET /api/cameras?house=a3-4 → [{id, room, online, seen, fps, conf}]
       return CAMS||demo().cameras();
     },
     bookingsToday(){
-      // from the booking portal, e.g. GET /api/bookings/today?site=A3-4 → [{title, start, end, seats}]
+      // from the booking portal, e.g. GET /api/bookings/today?house=a3-4 → [{title, start, end, seats}]
       return BOOKINGS||demo().bookingsToday();
     },
     occupancyHistory(room){

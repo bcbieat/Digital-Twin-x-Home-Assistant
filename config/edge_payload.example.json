@@ -1,7 +1,8 @@
 {
   "_comment": "Suggested message from Edge A3-4 to the central IV server (16 Dec plan). Example only — field names can change. No tokens or passwords in this file.",
-  "edge": "edge-a34",
-  "site": "A3-4",
+  "house": "a3-4",
+  "site": "innovative-village",
+  "edge": "edge-a3-4",
   "sentAt": "2026-12-16T13:05:00+07:00",
   "heartbeat": { "uptimeS": 556200, "cpuTempC": 49.6, "cpuPct": 10, "ramGB": 1.42, "diskGB": 9.8, "queue": 0 },
   "people": {

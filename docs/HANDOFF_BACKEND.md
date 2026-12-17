@@ -61,7 +61,8 @@
 
 ```js
 window.addEventListener('village:command', e => {
-  const { key, on, source, setpoint, mode, kind, at } = e.detail;
+  const { house, key, on, source, setpoint, mode, kind, at } = e.detail;
+  // house: 'a3-4' (รหัสบ้านจาก config/houses/<id>.js)
   // key: lightA3 | lightMiddle | lightA4 | acA3 | acA4 | tv …
   // source: device | quick | leave | schedule | alert | auto
   // kind: 'breaker' | 'main' = เหตุการณ์จำลอง เบรกเกอร์จริงสั่งจากระบบไม่ได้ → ข้ามได้
@@ -73,13 +74,23 @@ window.addEventListener('village:command', e => {
 
 ## 5 · API ที่ dashboard คาดหวังจาก Server (ชื่อเป็นตัวอย่าง)
 
+**รหัสบ้าน (`house`) อยู่ในทุกการส่งข้อมูล** เพื่อให้ Server ตัวเดียวดูแลได้หลายบ้านในอนาคต (A3-4 = `a3-4`):
+
+- ทุก request จาก dashboard มี `?house=a3-4` · Server ตอบเฉพาะ entity ของบ้านนั้น
+- ทุกคำสั่ง (`village:command` และ body ของ `POST /api/ha/service`) มี `house`
+- `VillageExtras.pushState({house, …})`: ถ้า `house` ไม่ตรงกับหน้าที่เปิดอยู่จะถูกข้าม (กันข้อมูลบ้านอื่นเข้ามาผิดหน้า)
+- ข้อความ Edge → Server มี `house`, `site`, `edge` (`config/edge_payload.example.json`)
+- ในเบราว์เซอร์: อ่านได้จาก `window.IV_HOUSE.id` หรือ `VillageExtras.house` · การตั้งค่า/บันทึกในเครื่องเก็บแยกตามบ้าน (`iv-extras:a3-4`, `iv-activity:a3-4`)
+
+
 | Method · path | ใช้ทำอะไร |
 |---|---|
-| `GET /api/ha/states` | ค่าล่าสุดของทุก entity (Server ใส่ token ฝั่ง Server) |
-| `POST /api/ha/service` | ส่งคำสั่ง `{domain, service, data}` ไป Edge / HA |
-| `GET /api/history?room=A3&kind=climate\|people` | ประวัติวันนี้สำหรับกราฟ |
-| `GET /api/edge/status?id=edge-a34` | heartbeat ของ Edge → `edge()` |
-| `GET /api/bookings/today?site=A3-4` | การจองวันนี้สำหรับ Signage `[{title, host, start, end}]` |
+| `GET /api/ha/states?house=a3-4` | ค่าล่าสุดของทุก entity ของบ้านนี้ (Server ใส่ token ฝั่ง Server) |
+| `POST /api/ha/service?house=a3-4` | ส่งคำสั่ง `{house, domain, service, data}` ไป Edge / HA ของบ้านนี้ |
+| `GET /api/history?house=a3-4&room=A3&kind=climate\|people` | ประวัติวันนี้สำหรับกราฟ |
+| `GET /api/edge/status?house=a3-4` | heartbeat ของ Edge บ้านนี้ → `edge()` |
+| `GET /api/bookings/today?house=a3-4` | การจองวันนี้สำหรับ Signage `[{title, host, start, end, seats}]` |
+| `GET /api/cameras?house=a3-4` | สถานะกล้องนับคน `[{id, room, online, seen, fps, conf}]` |
 
 ข้อความที่แนะนำให้ Edge ส่งขึ้น Server: `config/edge_payload.example.json` (คน, อุณหภูมิ, มิเตอร์, สถานะอุปกรณ์, สถานะกฎปิดเอง, heartbeat)
 

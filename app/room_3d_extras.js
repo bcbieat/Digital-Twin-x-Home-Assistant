@@ -16,12 +16,16 @@ const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,max
 const HOUSE=window.IV_HOUSE;
 const RATE=HOUSE.tariff.bahtPerKwh; // ฿ per kWh (tariff.confirmed=false → still the demo flat rate)
 const ROOMS=HOUSE.rooms.map(r=>r.id);
+const HOUSE_TAG=HOUSE.id.toUpperCase(); // 'A3-4' in labels
 const roomName=r=>r==='TRANSITION'?T('Transition','ทางเชื่อม'):T('Room ','ห้อง ')+r;
 
 /* ---------- settings (11: remembered in this browser) ---------- */
 const DEF={hwOnly:false,filter:'all',labels:false,roomTags:true,groups:{light:true,device:true,sensor:true},dayMode:'manual',night:false,heat:false,quickbar:true,welcomed:false};
-let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('iv-extras')||'{}'));S.groups=Object.assign({},DEF.groups,S.groups||{})}catch(e){S=JSON.parse(JSON.stringify(DEF))}
-function save(){try{localStorage.setItem('iv-extras',JSON.stringify(S))}catch(e){}}
+/* stored per house, so two houses opened in one browser never mix settings; the old single key is read once for A3-4 */
+const KEY_S='iv-extras:'+HOUSE.id,KEY_ACT='iv-activity:'+HOUSE.id;
+const lsGet=(k,old)=>{try{const v=localStorage.getItem(k);if(v!=null)return v;if(HOUSE.id==='a3-4')return localStorage.getItem(old)}catch(e){}return null};
+let S;try{S=Object.assign({},DEF,JSON.parse(lsGet(KEY_S,'iv-extras')||'{}'));S.groups=Object.assign({},DEF.groups,S.groups||{})}catch(e){S=JSON.parse(JSON.stringify(DEF))}
+function save(){try{localStorage.setItem(KEY_S,JSON.stringify(S))}catch(e){}}
 
 /* ---------- icons ---------- */
 const I={
@@ -376,7 +380,7 @@ const Settings={
      ${chk('xs-s-hot',Sim.hot.A4,T('Room A4 too hot (AC can\'t keep up)','ห้อง A4 ร้อนเกิน (แอร์เย็นไม่ทัน)'))}
      ${chk('xs-s-lightfail',Sim.lightFail.lightA4,T('Light A4 switched on but stays dark','ไฟ A4 สั่งเปิดแล้วไม่ติด'))}
      ${chk('xs-s-camoff',Sim.camOff[2],T('Counting camera 2 (A4) goes offline','กล้องนับคน 2 (A4) ขาดการติดต่อ'))}
-     ${chk('xs-s-edgeoff',Sim.edgeOff,T('Edge A3-4 loses the server','Edge A3-4 ต่อ Server ไม่ได้'))}
+     ${chk('xs-s-edgeoff',Sim.edgeOff,T(`Edge ${HOUSE_TAG} loses the server`,`Edge ${HOUSE_TAG} ต่อ Server ไม่ได้`))}
      ${chk('xs-s-after',Sim.afterHours,T('Pretend it is after hours (19:00)','สมมติว่าเลยเวลาเลิกงาน (19:00)'))}
      <div class="xs-sf"><small>${T('Saved in this browser','จำไว้ในเบราว์เซอร์นี้')}</small><button type="button" class="xs-link" id="xs-reset">${T('Reset','คืนค่าเริ่มต้น')}</button></div>`;
     p.hidden=false;$('#xs-settings-btn')?.classList.add('active');
@@ -701,7 +705,7 @@ function computeAlerts(){
   {const b=bookingNow(),ns=mmMin(MM.ns),wi=mmMin(MM.wi);
     if(b&&MM.ns!=null&&ns>=15)A.push({id:'noshow',lvl:'warn',t:T(`Booked but nobody inside (${Math.floor(ns)} min)`,`จองแล้วแต่ยังไม่มีคน ${Math.floor(ns)} นาที`),d:`${b.title} · ${b.start}–${b.end} · ${T('release the room?','ปล่อยห้องให้คนอื่นจองไหม')}`});
     if(!b&&MM.wi!=null&&wi>=10)A.push({id:'walkin',lvl:'warn',t:T(`People inside with no booking (${Math.floor(wi)} min)`,`มีคนใช้ห้องแต่ไม่มีการจอง ${Math.floor(wi)} นาที`),d:T(`${occTotal()} people · check in at the Cafe kiosk`,`${occTotal()} คน · ให้ลงทะเบียนที่ Kiosk หน้า Cafe`)})}
-  {const e=edge();if(!e.serverOk)A.push({id:'edge',lvl:'bad',t:T('Edge A3-4 cannot reach the server','Edge A3-4 ส่งข้อมูลขึ้น Server ไม่ได้'),d:T(`${fmt(e.queue)} readings queued on the Edge · auto-off still runs on the Edge`,`ค้างบน Edge ${fmt(e.queue)} รายการ · กฎปิดเองยังทำงานบน Edge`)})}
+  {const e=edge();if(!e.serverOk)A.push({id:'edge',lvl:'bad',t:T(`Edge ${HOUSE_TAG} cannot reach the server`,`Edge ${HOUSE_TAG} ส่งข้อมูลขึ้น Server ไม่ได้`),d:T(`${fmt(e.queue)} readings queued on the Edge · auto-off still runs on the Edge`,`ค้างบน Edge ${fmt(e.queue)} รายการ · กฎปิดเองยังทำงานบน Edge`)})}
   ['A3','A4'].forEach(r=>{const v=roomReading(r),n=occN(r),ak='ac'+r,on=active(ak);
     if(v.offline){A.push({id:'sensoroff-'+r,lvl:'warn',t:T(`Room ${r} sensor offline`,`เซนเซอร์ห้อง ${r} ขาดการติดต่อ`),d:T('No temperature/humidity for 19 min · check the battery or signal','ไม่มีค่าอุณหภูมิ/ความชื้นมา 19 นาที · ตรวจแบตหรือสัญญาณ')});return}
     if(v.t>=CL_HOT&&n>0)A.push({id:'hot-'+r,lvl:'warn',k:ak,t:T(`Room ${r} is hot: ${v.t.toFixed(1)}°C`,`ห้อง ${r} ร้อน ${v.t.toFixed(1)}°C`),d:on?T(`${n} people inside · AC is on but not keeping up`,`มีคน ${n} คน · แอร์เปิดอยู่แต่เย็นไม่ทัน`):T(`${n} people inside · AC is off`,`มีคน ${n} คน · แอร์ปิดอยู่`),act:on?null:'cool'});
@@ -739,8 +743,8 @@ function renderAlerts(){
 /* --- activity log: who switched what (wall switch · dashboard · schedule · auto · alert) ---
    Every village:command is logged here; state that changes without a dashboard command (pushState) is logged
    as the wall switch / outside the dashboard. Real history: DataSource.activity() from the HA logbook. */
-const ACT_MAX=300;let actLog=[];try{actLog=JSON.parse(localStorage.getItem('iv-activity')||'[]').filter(e=>e&&e.at>Date.now()-7*864e5)}catch(e){actLog=[]}
-function logAct(e){actLog.unshift(e);if(actLog.length>ACT_MAX)actLog.length=ACT_MAX;try{localStorage.setItem('iv-activity',JSON.stringify(actLog))}catch(_){}if($('#xs-log'))Log.render()}
+const ACT_MAX=300;let actLog=[];try{actLog=JSON.parse(lsGet(KEY_ACT,'iv-activity')||'[]').filter(e=>e&&e.at>Date.now()-7*864e5)}catch(e){actLog=[]}
+function logAct(e){actLog.unshift(e);if(actLog.length>ACT_MAX)actLog.length=ACT_MAX;try{localStorage.setItem(KEY_ACT,JSON.stringify(actLog))}catch(_){}if($('#xs-log'))Log.render()}
 window.addEventListener('village:command',ev=>{const d=ev.detail||{};if(d.kind)return;logAct({at:Date.parse(d.at)||Date.now(),key:d.key,on:!!d.on,src:d.source||'device',set:d.setpoint})});
 const SRC_LBL=()=>({wall:T('Wall switch / outside','สวิตช์ผนัง / ภายนอก'),device:T('Dashboard','แดชบอร์ด'),quick:T('Quick bar','ปุ่มลัด'),leave:T('Leaving check','ก่อนออกจากห้อง'),schedule:T('Schedule','ตั้งเวลา'),auto:T('Auto-off','ปิดเองอัตโนมัติ'),alert:T('From an alert','จากแจ้งเตือน'),remote:T('IR remote','รีโมท')});
 function demo_activity(){/* today's demo history from the day model, before this page was opened */
@@ -829,7 +833,7 @@ function downloadCSV(days=30){
   const rows=[['date','weekday','A3_total_kWh','A3_ac_kWh','A3_other_kWh','A4_total_kWh','A4_ac_kWh','A4_other_kWh','total_kWh','ac_A3_compressor_h','ac_A4_compressor_h',`cost_THB@${RATE}`]];
   for(let i=days-1;i>=0;i--){const d=dayAt(-i),e=i===0?dayEnergy(d,nowMin()):dayEnergy(d);const f=x=>x.toFixed(2);
     rows.push([ymd(d),d.toLocaleDateString('en-GB',{weekday:'short'}),f(e.A3),f(e.acA3),f(e.otherA3),f(e.A4),f(e.acA4),f(e.otherA4),f(e.total),f(e.acRun.acA3),f(e.acRun.acA4),f(e.total*RATE)])}
-  const csv='﻿'+rows.map(r=>r.join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`village-twin-energy-${ymd(dayAt(0))}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  const csv='﻿'+rows.map(r=>r.join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`village-twin-${HOUSE.id}-energy-${ymd(dayAt(0))}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
   toast(T(`Downloaded ${days} days (demo data)`,`ดาวน์โหลด ${days} วันแล้ว (ข้อมูลจำลอง)`));
 }
 
@@ -865,7 +869,7 @@ function renderSysChip(){const b=$('#xs-sys');if(!b)return;const st=sysState();b
 const edgeSt={offAt:null};
 function demo_edge(){const s=Math.floor(Date.now()/1000);if(Sim.edgeOff&&!edgeSt.offAt)edgeSt.offAt=Date.now();if(!Sim.edgeOff)edgeSt.offAt=null;
   const down=edgeSt.offAt?Math.floor((Date.now()-edgeSt.offAt)/1000):0;
-  return{id:'edge-a34',site:'A3-4',serverOk:!Sim.edgeOff,lastSync:Sim.edgeOff?down+3:1+(s%4),queue:Sim.edgeOff?down*6:0,latency:Sim.edgeOff?null:38+(s%9)*3,sw:'Home Assistant · Zigbee2MQTT',model:'Raspberry Pi 5',acLink:{acA3:null,acA4:null}}}
+  return{id:'edge-'+HOUSE.id,house:HOUSE.id,site:HOUSE.site,serverOk:!Sim.edgeOff,lastSync:Sim.edgeOff?down+3:1+(s%4),queue:Sim.edgeOff?down*6:0,latency:Sim.edgeOff?null:38+(s%9)*3,sw:'Home Assistant · Zigbee2MQTT',model:'Raspberry Pi 5',acLink:{acA3:null,acA4:null}}}
 function edge(){try{return DataSource.edge()}catch(e){return demo_edge()}}
 const EDGE_FEED=()=>{const e=edge(),d=k=>{const v=roomReading(k);return v.offline?'—':`${v.t.toFixed(1)}° · ${v.hum}%`},m=meterTotals();
   return[[T('People per room','จำนวนคนต่อห้อง'),T('every 5 s','ทุก 5 วินาที'),`A3 ${occN('A3')} · A4 ${occN('A4')}`,T('cameras (Cogniser)','กล้อง (Cogniser)')],
@@ -908,20 +912,20 @@ const Health={tab:'net',open(tab){if(tab)this.tab=tab;Modal.open('<div id="xs-he
     const HEALTH_STALE=120;const hAge=h.at?Math.max(0,Math.round((Date.now()-h.at)/1000)):null,hStale=hAge!=null&&hAge>HEALTH_STALE;
     const e=edge(),zOk=h.z.every(d=>d.ok),ago=s=>s<60?T(`${s}s ago`,`${s} วินาทีที่แล้ว`):s<3600?T(`${Math.floor(s/60)} min ago`,`${Math.floor(s/60)} นาทีที่แล้ว`):T(`${Math.floor(s/3600)} h ago`,`${Math.floor(s/3600)} ชม.ที่แล้ว`);
     const node=(st,icon,t,sub)=>`<div class="xs-topo-n ${st}">${icon}<b>${t}</b><small>${sub}</small></div>`,link=(st,t)=>`<div class="xs-topo-l ${st}"><i></i><small>${t}</small></div>`;
-    box.innerHTML=`<div class="xs-mh"><div><small>${T('System health','สถานะระบบ')} · ${srcBadge(['edge','health','zigbeeDevices','cameras'])}</small><h3>${this.tab==='maint'?T('Maintenance','บำรุงรักษา'):T('Edge A3-4 and network','Edge A3-4 และเครือข่าย')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
+    box.innerHTML=`<div class="xs-mh"><div><small>${T('System health','สถานะระบบ')} · ${srcBadge(['edge','health','zigbeeDevices','cameras'])}</small><h3>${this.tab==='maint'?T('Maintenance','บำรุงรักษา'):T(`Edge ${HOUSE_TAG} and network`,`Edge ${HOUSE_TAG} และเครือข่าย`)}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
      <div class="xs-tabs">${[['net',T('Edge & network','Edge และเครือข่าย')],['maint',T('Maintenance','บำรุงรักษา')]].map(([k,l])=>`<button type="button" data-ht="${k}" class="${this.tab===k?'active':''}${k==='maint'&&maintItems().some(m=>m.st!=='ok')?' dot':''}">${l}<i></i></button>`).join('')}</div>
      ${this.tab==='maint'?maintHTML():`
      <div class="xs-topo">
       ${node(zOk?'ok':'warn',I.therm,T('Devices in the rooms','อุปกรณ์ในห้อง'),T(`Zigbee ${h.z.length-1} · cameras 2 · AC 2`,`Zigbee ${h.z.length-1} · กล้อง 2 · แอร์ 2`))}
       ${link(zOk?'ok':'warn','Zigbee · Wi-Fi')}
-      ${node(e.serverOk&&!hStale?'ok':'warn',I.chip,'Edge A3-4',e.model||'Raspberry Pi 5')}
+      ${node(e.serverOk&&!hStale?'ok':'warn',I.chip,`Edge ${HOUSE_TAG}`,e.model||'Raspberry Pi 5')}
       ${link(e.serverOk?'ok':'bad',e.serverOk?T(`sent ${ago(e.lastSync)}`,`ส่งล่าสุด ${ago(e.lastSync)}`):T(`down · queued ${fmt(e.queue)}`,`ส่งไม่ได้ · ค้าง ${fmt(e.queue)}`))}
       ${node('ok',I.bolt,T('Central server','Server กลาง'),'IV')}
       ${link('ok','API')}
       ${node('ok',I.sliders,'Dashboard',T('+ signage','+ ป้าย Signage'))}</div>
      <p class="xs-note">${T('Plan: one Edge per site, all talking to one central server. Rules (auto-off) run on the Edge so they keep working if the server is down. No Edge outdoors yet.','แผน: Edge 1 ตัวต่อ 1 จุด ส่งเข้า Server กลางตัวเดียว · กฎปิดเองรันบน Edge จึงยังทำงานแม้ Server ล่ม · ยังไม่มี Edge ด้านนอก')}</p>
      <div class="xs-hub ${hStale?'stale':''}">
-      <div class="xs-hub-h">${I.chip}<div><b>Edge A3-4 · ${esc(e.model||'Raspberry Pi 5')} · ${h.ramTotal||4} GB</b><small>${esc(e.sw||'')} · SONOFF Dongle-E · ${T('27 W USB-C PSU · active cooler','PSU USB-C 27 W · พัดลมระบายความร้อน')}</small><small class="xs-fresh ${hStale?'old':''}">${hAge==null?T('reading time unknown','ไม่ทราบเวลาของค่า'):hStale?T(`⚠ readings are ${ago(hAge)} old · check the Edge`,`⚠ ค่าเก่า ${ago(hAge)} · ตรวจ Edge`):T(`updated ${ago(hAge)}`,`อัปเดต ${ago(hAge)}`)}</small></div><span class="xs-pill ${!e.serverOk?'bad':hStale?'warn':'ok'}">${!e.serverOk?T('No server link','ต่อ Server ไม่ได้'):hStale?T('Stale','ค่าค้าง'):T('Online','ออนไลน์')}</span></div>
+      <div class="xs-hub-h">${I.chip}<div><b>Edge ${HOUSE_TAG} · ${esc(e.model||'Raspberry Pi 5')} · ${h.ramTotal||4} GB</b><small>${esc(e.sw||'')} · SONOFF Dongle-E · ${T('27 W USB-C PSU · active cooler','PSU USB-C 27 W · พัดลมระบายความร้อน')}</small><small class="xs-fresh ${hStale?'old':''}">${hAge==null?T('reading time unknown','ไม่ทราบเวลาของค่า'):hStale?T(`⚠ readings are ${ago(hAge)} old · check the Edge`,`⚠ ค่าเก่า ${ago(hAge)} · ตรวจ Edge`):T(`updated ${ago(hAge)}`,`อัปเดต ${ago(hAge)}`)}</small></div><span class="xs-pill ${!e.serverOk?'bad':hStale?'warn':'ok'}">${!e.serverOk?T('No server link','ต่อ Server ไม่ได้'):hStale?T('Stale','ค่าค้าง'):T('Online','ออนไลน์')}</span></div>
       <div class="xs-hub-g">
        <div><small>${T('CPU temperature','อุณหภูมิ CPU')}</small><b>${h.tmp}°C</b>${bar(h.tmp,85,65,75)}</div>
        <div><small>${T('CPU load','การใช้ CPU')}</small><b>${h.cpu}%</b>${bar(h.cpu,100,70,90)}</div>
@@ -1212,7 +1216,7 @@ function autoTick(){
     const on=ks.filter(active);if(on.length)autoDo(()=>on.forEach(k=>state.devices[k]=false),w==='ac'?T(`${AUTO_AC_AT} → AC off`,`${AUTO_AC_AT} → ปิดแอร์`):T(`${AUTO_LIGHTS_AT} → lights off`,`${AUTO_LIGHTS_AT} → ปิดไฟ`))});
   sampleOcc();try{const tp=typeof activeCameraMode!=='undefined'&&activeCameraMode==='topOverview';Zones.update(tp);People3D.sync(tp)}catch(e){}renderAutoChip();if($('#xs-auto-m'))Auto.update();
   /* share people + room readings with the signage page open in this browser (signage.html) */
-  try{if(!autoTick.bc&&'BroadcastChannel' in window)autoTick.bc=new BroadcastChannel('iv-twin');if(autoTick.bc)autoTick.bc.postMessage({type:'state',occ:{A3:occN('A3'),A4:occN('A4')},rd:{A3:roomReading('A3'),A4:roomReading('A4')}})}catch(e){}
+  try{if(!autoTick.bc&&'BroadcastChannel' in window)autoTick.bc=new BroadcastChannel('iv-twin');if(autoTick.bc)autoTick.bc.postMessage({type:'state',house:HOUSE.id,occ:{A3:occN('A3'),A4:occN('A4')},rd:{A3:roomReading('A3'),A4:roomReading('A4')}})}catch(e){}
 }
 /* what happens next in a room, for the chip and the panel */
 function autoState(r){
@@ -1307,6 +1311,7 @@ const Auto={tab:'room',
 const DEMO_SOURCE={meter:demo_meter,acStatus:demo_acStatus,roomReading:demo_roomReading,weatherNow:demo_weatherNow,
   dayEnergy:demo_dayEnergy,simAt:demo_simAt,health:demo_health,zigbeeDevices:demo_zigbeeDevices,occupancy:demo_occupancy,roomHistory:demo_roomHistory,occupancyHistory:demo_occupancyHistory,edge:demo_edge,cameras:demo_cameras,bookingsToday:demo_bookingsToday,detections:demo_detections,lightStatus:demo_lightStatus,activity:demo_activity,acRunHours:demo_acRunHours};
 const DataSource=Object.assign({},DEMO_SOURCE,(typeof window!=='undefined'&&window.VillageDataSource)||{});
+DataSource.house=HOUSE.id; /* overrides written as methods can read this.house; or read window.IV_HOUSE.id */
 const LIVE_KEYS=Object.keys(window.VillageDataSource||{}).filter(k=>k in DEMO_SOURCE);
 /* per-panel badge: which of this panel's readings are real (from VillageDataSource) and which are still demo */
 function srcBadge(keys){const live=keys.filter(k=>LIVE_KEYS.includes(k)),cls=!live.length?'demo':live.length===keys.length?'live':'mix';
@@ -1326,7 +1331,7 @@ function zigbeeDevices(){return DataSource.zigbeeDevices()}
    window.addEventListener('village:command', e => { const {key, on, source} = e.detail; ...call HA... })
    key: lightA3 | lightMiddle | lightA4 | acA3 | acA4 | tv | cctv | plug… | mainA3 | lightA3 (breaker) …
    source: 'device' | 'breaker' | 'quick' | 'schedule' | 'alert' | 'leave' */
-function emitCommand(key,on,source,extra){try{window.dispatchEvent(new CustomEvent('village:command',{detail:Object.assign({key,on,source,at:new Date().toISOString()},extra||{})}))}catch(e){}}
+function emitCommand(key,on,source,extra){try{window.dispatchEvent(new CustomEvent('village:command',{detail:Object.assign({house:HOUSE.id,key,on,source,at:new Date().toISOString()},extra||{})}))}catch(e){}}
 const snapAll=()=>JSON.parse(JSON.stringify({d:state.devices,b:state.breakers,m:state.mains,ac:state.ac}));
 function diffEmit(b,source){
   powerDeviceKeys.forEach(k=>{const acChg=ACS.includes(k)&&state.devices[k]&&(b.ac[k].set!==state.ac[k].set||b.ac[k].mode!==state.ac[k].mode||b.ac[k].fan!==state.ac[k].fan);
@@ -1341,7 +1346,7 @@ function wrapCmd(name,source){const f=window[name];if(typeof f!=='function')retu
 /* --- state in: push real states into the dashboard ---
    VillageExtras.pushState({devices:{lightA3:true,acA4:false}, ac:{acA3:{set:25,mode:'cool',room:26.8}}, mains:{A3:true}})
    Only the keys you pass change. The UI refreshes once. */
-function pushState(p){if(!p)return;const before={};powerDeviceKeys.forEach(k=>before[k]=active(k));if(p.devices)Object.keys(p.devices).forEach(k=>{if(k in state.devices)state.devices[k]=!!p.devices[k]});
+function pushState(p){if(!p)return;if(p.house&&p.house!==HOUSE.id){console.warn(`VillageExtras.pushState: state for house "${p.house}" ignored (this page is "${HOUSE.id}")`);return}const before={};powerDeviceKeys.forEach(k=>before[k]=active(k));if(p.devices)Object.keys(p.devices).forEach(k=>{if(k in state.devices)state.devices[k]=!!p.devices[k]});
   if(p.ac)Object.keys(p.ac).forEach(k=>{if(state.ac[k])Object.assign(state.ac[k],p.ac[k])});
   if(p.mains)Object.assign(state.mains,p.mains);if(p.breakers)Object.assign(state.breakers,p.breakers);
   if(p.occupancy)Object.keys(p.occupancy).forEach(r=>{if(r in Occ.n)Occ.n[r]=Math.max(0,p.occupancy[r]|0)});
@@ -1397,7 +1402,7 @@ function boot(){
   };
   if(document.body.classList.contains('model-ready'))ready();
   else{const mo=new MutationObserver(()=>{if(document.body.classList.contains('model-ready')){mo.disconnect();ready()}});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}
-  window.VillageExtras={pushState,emitCommand,DataSource,DEMO_SOURCE,liveKeys:LIVE_KEYS,Health,Sched,schedTick,nextRule,downloadCSV,meter,acStatus,Sim,computeAlerts,S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt,Auto,Occ,autoTick,autoState,Climate,roomHistory,Zones,occupancyHistory,peopleDay,edge,cams,occBase,occTotal,bookingNow,MM,simPeople,detTick,People3D:()=>People3D,Log,logAct,activity,maintItems,lightStatus};
+  window.VillageExtras={house:HOUSE.id,pushState,emitCommand,DataSource,DEMO_SOURCE,liveKeys:LIVE_KEYS,Health,Sched,schedTick,nextRule,downloadCSV,meter,acStatus,Sim,computeAlerts,S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt,Auto,Occ,autoTick,autoState,Climate,roomHistory,Zones,occupancyHistory,peopleDay,edge,cams,occBase,occTotal,bookingNow,MM,simPeople,detTick,People3D:()=>People3D,Log,logAct,activity,maintItems,lightStatus};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

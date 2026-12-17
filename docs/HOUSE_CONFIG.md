@@ -29,6 +29,15 @@ Innovative Village มีบ้านหน้าตาคล้ายกัน�
 
 พิกัดเว็บ: จาก Blender (x, y, z) → เว็บ (x, z, −y)
 
+## รหัสบ้านในการส่งข้อมูล (ขั้น 2)
+
+- ทุก request ของ `village_data_source.example.js` มี `?house=<id>` และทุกคำสั่งมี `house`
+- `village:command` → `detail.house` · `VillageExtras.pushState({house})` ข้ามข้อมูลของบ้านอื่น
+- ข้อความถึงหน้า Signage (BroadcastChannel `iv-twin`) มี `house` · Signage รับเฉพาะบ้านของตัวเอง
+- การตั้งค่า/บันทึกในเบราว์เซอร์เก็บแยกตามบ้าน: `iv-extras:<id>`, `iv-activity:<id>` (ค่าเก่าของ A3-4 ย้ายให้เอง)
+- Edge: `id` = `edge-<id>` · ไฟล์ CSV ชื่อ `village-twin-<id>-energy-…csv`
+- `entity` ที่ใส่ใน config ถูกใช้แทน entity ตัวอย่างใน `village_data_source.example.js`
+
 ## สิ่งที่ยังผูกกับ A3-4 (ทำในขั้นถัดไป)
 
 - **โมเดล 3D:** ชื่อวัตถุใน GLB (`DEV_A3_…`, `BREAKER_A4_…`) และการจับคู่วัตถุกับอุปกรณ์ในโค้ดหน้าเว็บ บ้านใหม่ต้องตั้งชื่อตามแบบเดียวกัน (ดู `docs/ASSET_IDENTITY_COORDINATE_CONTRACT.md`)
