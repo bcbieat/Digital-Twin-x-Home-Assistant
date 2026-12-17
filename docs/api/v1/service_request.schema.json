@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iv3diotproject.vercel.app/docs/api/v1/service_request.schema.json",
+  "title": "POST /api/ha/service?house=<id> — request body",
+  "type": "object",
+  "required": [
+    "house",
+    "domain",
+    "service",
+    "data"
+  ],
+  "properties": {
+    "house": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "switch",
+        "light",
+        "climate"
+      ]
+    },
+    "service": {
+      "type": "string",
+      "enum": [
+        "turn_on",
+        "turn_off",
+        "set_hvac_mode",
+        "set_temperature"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "entity_id"
+      ],
+      "properties": {
+        "entity_id": {
+          "type": "string"
+        },
+        "hvac_mode": {
+          "type": "string",
+          "enum": [
+            "off",
+            "cool",
+            "fan_only",
+            "dry",
+            "auto",
+            "heat"
+          ]
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 16,
+          "maximum": 32
+        }
+      }
+    }
+  }
+}

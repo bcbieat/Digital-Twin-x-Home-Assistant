@@ -1,6 +1,8 @@
 /* Village Twin · example data source (NOT loaded by default, NOT tested against a real Home Assistant)
 
    How to use
+   0. Try it first without copying anything: node tools/mock_server.js, then open
+      http://localhost:8787/app/room_3d_preview_v2.html?source=api  (this file, fed by the mock API)
    1. Copy this file to app/village_data_source.js and fill in ENTITY with your real entity ids.
    2. In app/room_3d_preview_v2.html, load it right BEFORE room_3d_extras.js:
         <script src="village_data_source.js"></script>
@@ -20,7 +22,9 @@
   'use strict';
   const HOUSE=window.IV_HOUSE||{id:'a3-4',devices:[],cameras:[]};
   const HOUSE_ID=HOUSE.id;
-  const api=path=>path+(path.includes('?')?'&':'?')+'house='+encodeURIComponent(HOUSE_ID);   // every request names the house
+  // API base: same site by default; ?api=http://localhost:8787 points the page at another server (e.g. tools/mock_server.js)
+  const BASE=(new URLSearchParams(location.search).get('api')||'').replace(/\/$/,'');
+  const api=path=>BASE+path+(path.includes('?')?'&':'?')+'house='+encodeURIComponent(HOUSE_ID);   // every request names the house
 
   /* ---- 1. map dashboard fields → your entity ids (placeholders) ---- */
   const ENTITY={
@@ -72,6 +76,16 @@
   setInterval(poll,5000);poll();
   async function pollEdge(){try{const r=await fetch(api('/api/edge/status'),{cache:'no-store'});if(r.ok)EDGE=await r.json()}catch(e){}}
   setInterval(pollEdge,30000);pollEdge();
+  // history, cameras and bookings (API v1: docs/API_V1.md); anything that fails keeps the demo values
+  const getJSON=async p=>{try{const r=await fetch(api(p),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}};
+  const ROOMS_WITH_SENSOR=(HOUSE.cameras||[]).map(c=>c.room);
+  async function pollSlow(){
+    for(const r of ROOMS_WITH_SENSOR){const c=await getJSON(`/api/history?room=${r}&kind=climate`);if(Array.isArray(c))HIST[r]=c;
+      const p=await getJSON(`/api/history?room=${r}&kind=people`);if(Array.isArray(p))HIST_PEOPLE[r]=p}
+    const b=await getJSON('/api/bookings/today');if(Array.isArray(b))BOOKINGS=b;
+  }
+  async function pollCams(){const c=await getJSON('/api/cameras');if(Array.isArray(c))CAMS=c}
+  setInterval(pollSlow,5*60000);pollSlow();setInterval(pollCams,15000);pollCams();
   const num=id=>id&&S[id]&&!isNaN(+S[id].state)?+S[id].state:null;
   const demo=()=>window.VillageExtras&&window.VillageExtras.DEMO_SOURCE;
 

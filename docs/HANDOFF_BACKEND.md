@@ -74,6 +74,8 @@ window.addEventListener('village:command', e => {
 
 ## 5 · API ที่ dashboard คาดหวังจาก Server (ชื่อเป็นตัวอย่าง)
 
+> รายละเอียดเต็ม + schema + server จำลอง + ตัวตรวจ: `docs/API_V1.md` · ลองเลย: `node tools/mock_server.js` แล้วเปิด `/app/room_3d_preview_v2.html?source=api`
+
 **รหัสบ้าน (`house`) อยู่ในทุกการส่งข้อมูล** เพื่อให้ Server ตัวเดียวดูแลได้หลายบ้านในอนาคต (A3-4 = `a3-4`):
 
 - ทุก request จาก dashboard มี `?house=a3-4` · Server ตอบเฉพาะ entity ของบ้านนั้น

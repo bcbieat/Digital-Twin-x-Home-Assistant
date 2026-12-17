@@ -1310,7 +1310,14 @@ const Auto={tab:'room',
    Shapes are documented in docs/DASHBOARD_EXTRAS.md → "Data source". */
 const DEMO_SOURCE={meter:demo_meter,acStatus:demo_acStatus,roomReading:demo_roomReading,weatherNow:demo_weatherNow,
   dayEnergy:demo_dayEnergy,simAt:demo_simAt,health:demo_health,zigbeeDevices:demo_zigbeeDevices,occupancy:demo_occupancy,roomHistory:demo_roomHistory,occupancyHistory:demo_occupancyHistory,edge:demo_edge,cameras:demo_cameras,bookingsToday:demo_bookingsToday,detections:demo_detections,lightStatus:demo_lightStatus,activity:demo_activity,acRunHours:demo_acRunHours};
-const DataSource=Object.assign({},DEMO_SOURCE,(typeof window!=='undefined'&&window.VillageDataSource)||{});
+/* a real data source overrides any of these; each override is guarded: if it throws, that call uses the demo value (warned once) instead of breaking the page */
+window.VillageExtras=Object.assign(window.VillageExtras||{},{house:HOUSE.id,DEMO_SOURCE}); // data sources may ask for demo values while the page starts
+const DS_WARNED={};
+const DataSource=Object.assign({},DEMO_SOURCE);
+Object.entries((typeof window!=='undefined'&&window.VillageDataSource)||{}).forEach(([k,f])=>{
+  if(typeof f!=='function'||!(k in DEMO_SOURCE)){DataSource[k]=f;return}
+  DataSource[k]=function(){try{const v=f.apply(DataSource,arguments);return v===undefined?DEMO_SOURCE[k].apply(DataSource,arguments):v}
+    catch(e){if(!DS_WARNED[k]){DS_WARNED[k]=1;console.warn(`VillageDataSource.${k} failed, using demo value:`,e)}return DEMO_SOURCE[k].apply(DataSource,arguments)}}});
 DataSource.house=HOUSE.id; /* overrides written as methods can read this.house; or read window.IV_HOUSE.id */
 const LIVE_KEYS=Object.keys(window.VillageDataSource||{}).filter(k=>k in DEMO_SOURCE);
 /* per-panel badge: which of this panel's readings are real (from VillageDataSource) and which are still demo */
@@ -1402,7 +1409,7 @@ function boot(){
   };
   if(document.body.classList.contains('model-ready'))ready();
   else{const mo=new MutationObserver(()=>{if(document.body.classList.contains('model-ready')){mo.disconnect();ready()}});mo.observe(document.body,{attributes:true,attributeFilter:['class']})}
-  window.VillageExtras={house:HOUSE.id,pushState,emitCommand,DataSource,DEMO_SOURCE,liveKeys:LIVE_KEYS,Health,Sched,schedTick,nextRule,downloadCSV,meter,acStatus,Sim,computeAlerts,S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt,Auto,Occ,autoTick,autoState,Climate,roomHistory,Zones,occupancyHistory,peopleDay,edge,cams,occBase,occTotal,bookingNow,MM,simPeople,detTick,People3D:()=>People3D,Log,logAct,activity,maintItems,lightStatus};
+  window.VillageExtras=Object.assign(window.VillageExtras||{},{house:HOUSE.id,pushState,emitCommand,DataSource,DEMO_SOURCE,liveKeys:LIVE_KEYS,Health,Sched,schedTick,nextRule,downloadCSV,meter,acStatus,Sim,computeAlerts,S,Room,Replay,Energy,Ask,Welcome,Quick,Leave,Settings,Day,dayEnergy,simAt,Auto,Occ,autoTick,autoState,Climate,roomHistory,Zones,occupancyHistory,peopleDay,edge,cams,occBase,occTotal,bookingNow,MM,simPeople,detTick,People3D:()=>People3D,Log,logAct,activity,maintItems,lightStatus});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

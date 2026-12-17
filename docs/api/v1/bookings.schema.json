@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iv3diotproject.vercel.app/docs/api/v1/bookings.schema.json",
+  "title": "GET /api/bookings/today?house=<id>",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "title",
+      "start",
+      "end"
+    ],
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "host": {
+        "type": "string"
+      },
+      "start": {
+        "type": "string",
+        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+      },
+      "end": {
+        "type": "string",
+        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+      },
+      "seats": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  }
+}

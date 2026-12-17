@@ -10,3 +10,4 @@ assets/
 *.raw.glb
 *.zip
 .perf_tmp/
+tools/

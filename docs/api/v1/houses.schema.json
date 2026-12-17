@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iv3diotproject.vercel.app/docs/api/v1/houses.schema.json",
+  "title": "GET /api/houses",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "site",
+      "name",
+      "rooms"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "site": {
+        "type": "string"
+      },
+      "name": {
+        "type": "object",
+        "required": [
+          "en",
+          "th"
+        ]
+      },
+      "rooms": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "capacity": {
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  }
+}

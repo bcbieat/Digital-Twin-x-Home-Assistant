@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iv3diotproject.vercel.app/docs/api/v1/states.schema.json",
+  "title": "GET /api/ha/states?house=<id> — Home Assistant states of this house only",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "entity_id",
+      "state",
+      "last_updated"
+    ],
+    "properties": {
+      "entity_id": {
+        "type": "string",
+        "pattern": "^[a-z_]+\\.[a-z0-9_]+$"
+      },
+      "state": {
+        "type": "string"
+      },
+      "attributes": {
+        "type": "object"
+      },
+      "last_updated": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  }
+}

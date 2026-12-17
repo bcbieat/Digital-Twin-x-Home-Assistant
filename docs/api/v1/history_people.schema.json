@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iv3diotproject.vercel.app/docs/api/v1/history_people.schema.json",
+  "title": "GET /api/history?house=<id>&room=<room>&kind=people — today, one row per hour",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "h",
+      "avg",
+      "max"
+    ],
+    "properties": {
+      "h": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 23
+      },
+      "avg": {
+        "type": "number",
+        "minimum": 0
+      },
+      "max": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  }
+}

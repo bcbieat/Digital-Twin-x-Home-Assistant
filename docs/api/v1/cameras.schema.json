@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iv3diotproject.vercel.app/docs/api/v1/cameras.schema.json",
+  "title": "GET /api/cameras?house=<id>",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "room",
+      "online"
+    ],
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "room": {
+        "type": "string",
+        "minLength": 1
+      },
+      "online": {
+        "type": "boolean"
+      },
+      "seen": {
+        "type": "number",
+        "minimum": 0
+      },
+      "fps": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "conf": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 1
+      }
+    }
+  }
+}

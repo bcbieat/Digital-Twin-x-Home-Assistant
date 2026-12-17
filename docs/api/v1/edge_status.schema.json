@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iv3diotproject.vercel.app/docs/api/v1/edge_status.schema.json",
+  "title": "GET /api/edge/status?house=<id> — last message from the house's Edge (also the Edge → Server payload)",
+  "type": "object",
+  "required": [
+    "house",
+    "edge",
+    "sentAt",
+    "heartbeat"
+  ],
+  "properties": {
+    "schema": {
+      "type": "integer",
+      "const": 1
+    },
+    "house": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "site": {
+      "type": "string"
+    },
+    "edge": {
+      "type": "string"
+    },
+    "sentAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "heartbeat": {
+      "type": "object",
+      "required": [
+        "uptimeS"
+      ],
+      "properties": {
+        "uptimeS": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cpuTempC": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cpuPct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ramGB": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "diskGB": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "queue": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "people": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "n"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "climate": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "t"
+        ],
+        "properties": {
+          "t": {
+            "type": "number"
+          },
+          "hum": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "bat": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lqi": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "meter": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iv3diotproject.vercel.app/docs/api/v1/service_response.schema.json",
+  "title": "POST /api/ha/service — response",
+  "type": "object",
+  "required": [
+    "ok"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "entity_id": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string"
+    }
+  }
+}
