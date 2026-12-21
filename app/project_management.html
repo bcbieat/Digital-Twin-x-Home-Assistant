@@ -1325,4 +1325,31 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
     </article>
   </section>
 
+  <section>
+    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">21 ธันวาคม 2569 · ส่งต่อทีมหลังบ้าน + เตรียมนำเสนอ (โมเดล v86)</span></div>
+    <article class="daily">
+      <h3>สัปดาห์นี้ถามคำถาม 20 ข้อพร้อมส่งชุดลองต่อ API ให้ทีมหลังบ้าน · อัปเดตสคริปต์นำเสนอให้มีงาน 16–17 ธ.ค. · ทำหน้าฉาก (Scenes) แบบโครงจาก config บ้าน</h3>
+      <div class="week-meta">
+        <div class="week-meta-card"><small>จุดเริ่มต้น</small><strong>v86 · push + deploy ครบ (9e293b1)</strong></div>
+        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>ส่งต่อ + นำเสนอ</strong></div>
+        <div class="week-meta-card"><small>รอ</small><strong>คำตอบ 20 ข้อจากทีมหลังบ้าน</strong></div>
+      </div>
+      <h4>1. ส่งต่อทีมหลังบ้าน</h4>
+      <ul>
+        <li>ถามคำถาม 20 ข้อ (<code>docs/HANDOFF_BACKEND.md</code> หัวข้อ 8) · เน้น ตำแหน่งคนรายเฟรมจาก Cogniser · แอร์ Wi-Fi หรือ IR · entity id จริงใน HA · รหัสบ้านกลาง (ใช้ <code>a3-4</code> ไปก่อน)</li>
+        <li>ส่งชุดลองต่อ API ไปพร้อมกัน: <code>docs/API_V1.md</code> · <code>node tools/mock_server.js</code> · <code>node tools/check_api.js</code> · <code>docs/GO_LIVE_CHECKLIST.md</code></li>
+        <li>ได้คำตอบข้อไหน ปรับ config บ้าน, dashboard และ docs ให้ตรงทันที</li>
+      </ul>
+      <h4>2. เตรียมนำเสนอ</h4>
+      <ul>
+        <li>อัปเดตสคริปต์นำเสนอ: ปิดเองตามจำนวนคน, Signage, กล้องนับคน 2 ตัว (v86), Today overview, รองรับหลายบ้าน, API + server จำลอง, หน้าจอเมื่อขาดการติดต่อ</li>
+      </ul>
+      <h4>3. ระหว่างรอคำตอบ</h4>
+      <ul>
+        <li>หน้าฉาก (Scenes) แบบโครง: กำหนดฉากใน <code>config/houses/a3-4.js</code> (เช่น ประชุม, นำเสนอ, ออกจากห้อง) · รอ entity id มาใส่</li>
+      </ul>
+      <div class="next-box"><b>หมายเหตุ:</b> ค่าไฟ TOU และหน้ารีโมต IR รอคำตอบทีมหลังบ้าน · คู่มือเพิ่มบ้านใหม่ทำเมื่อมีบ้านหลังที่ 2</div>
+    </article>
+  </section>
+
 </main>
