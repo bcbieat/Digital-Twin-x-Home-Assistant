@@ -91,6 +91,23 @@ The three areas are one open space, so one corner camera sees most of the buildi
 3. **Add a Raspberry Pi AI HAT (Hailo-8L, about US$70).** Frigate on the Pi 5 CPU alone gives only about 2–5 FPS. Frigate supports Hailo-8/8L through the Home Assistant add-on (HA 2025.5.3 or later).
 4. **RAM:** a guide for 2–4 cameras says 4 GB works but recommends 8 GB. If the Pi is not bought yet, choose 8 GB.
 
+### NVR chosen (22 Dec 2026): Dahua NVR5864-EI2 (WizSense, 64 channels)
+
+| | |
+|---|---|
+| Price | 29,600 baht (shop SKU DH-0563) · warranty 3 years |
+| Channels / bandwidth | 64 IP channels · 448 Mbps in/recording (200 Mbps with AI on) · cameras up to 32 MP |
+| Storage | 8 HDD bays, up to 20 TB each, 160 TB total · RAID 0/1/5/6/10 |
+| Decoding | 40 × 1080p@30 (32 with AI on) · playback 16 channels at once |
+| AI on the recorder | perimeter protection 8 ch · face 4 ch · people counting listed by Dahua for this series (by recorder or by camera, to check per channel) |
+| Outputs / network | HDMI ×2 (8K), VGA ×2 · 2 × 1 Gbps LAN |
+| Interop | ONVIF (third-party cameras), RTSP |
+| Size | 440 × 458 × 95 mm (2U rack) |
+
+- One NVR for the whole Innovative Village (64 channels), not per house; the A3-4 cameras are 2 of them.
+- People counts for the dashboard still come from the V1 box → IV server (`docs/SERVER_IV.md`). The NVR records; if its own people counting is used later, the count goes through the same `POST /api/v1/ingest`.
+- Still to set: RAID level and disks (sets the retention: 7 / 14 / 30 days), a view-only account, who may watch recordings (PDPA), NTP so all cameras share one clock.
+
 ### Recording with an NVR (backend team's plan, 15 Dec)
 
 The backend team plans to add an **NVR** (network video recorder) for the cameras:
