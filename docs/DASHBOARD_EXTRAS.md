@@ -87,7 +87,7 @@ The backend team's device list is in [`IOT_HARDWARE.md`](IOT_HARDWARE.md). The d
 ### 3 · System and automation
 
 - **System health** (the "System OK" chip in the top bar):
-  - **Pi 5:** CPU temperature and load, RAM, microSD, uptime and last backup.
+  - **Edge (IRIV SmartHub CM5):** CPU temperature and load, RAM, eMMC, uptime and last backup.
   - **Zigbee devices from the list:** coordinator, 2 switches, 2 meters and the IR remote, each with its role, LQI and last-seen time.
   - The chip turns amber or red when a device is offline or an alert is a problem.
 - **Schedules:**
@@ -199,10 +199,10 @@ The people panel (person chip) has a people-per-hour chart (A3 + A4 stacked, cap
 ### Lights confirmed by the meter · activity log · maintenance (16 Dec)
 - **Lights:** like the AC, a light switched on must raise its board's clamp-1 power by about 36 W within 5 s; otherwise the row shows "⚠ meter sees no light load" and the bell gets "on but dark" with "Send again" (no-neutral switches can stick, lamps fail). Simulate: "Light A4 switched on but stays dark".
 - **Activity log** (list button in the map toolbar): every switching today with time, device and source — wall switch / outside, dashboard, quick bar, leaving check, schedule, auto-off, alert, IR remote. Counts per source act as filters; device filter lights / AC / TV · other. State that changes through `pushState()` without a dashboard command is logged as the wall switch. Kept 7 days in this browser.
-- **Maintenance** (System health → Maintenance tab, and the bell): AC filter cleaning every 400 compressor hours (from clamp 2) with "Done today" to restart the count, sensor batteries (≤ 20 %), Edge microSD age (2 years) and fill (90 %), backup age (36 h), weak Zigbee links (LQI < 60).
+- **Maintenance** (System health → Maintenance tab, and the bell): AC filter cleaning every 400 compressor hours (from clamp 2) with "Done today" to restart the count, sensor batteries (≤ 20 %), Edge storage (eMMC on the IRIV SmartHub CM5) age (2 years) and fill (90 %), backup age (36 h), weak Zigbee links (LQI < 60).
 
 ### Edge A3-4 in System health
-The "System OK" chip opens: devices → Edge A3-4 (Raspberry Pi 5) → central server → dashboard, with the link state; the Edge card (CPU, RAM, disk, last sent, queue, round trip); what the Edge sends to the server, with the values right now; Wi-Fi/LAN devices (cameras, AC: Wi-Fi or IR still to confirm); Zigbee devices. Simulate event: "Edge A3-4 loses the server" (red link, growing queue, bell alert).
+The "System OK" chip opens: devices → Edge A3-4 (IRIV SmartHub CM5, from `config/houses/a3-4.js` → `edge`) → central server → dashboard, with the link state; the Edge card (CPU, RAM, disk, last sent, queue, round trip); what the Edge sends to the server, with the values right now; Wi-Fi/LAN devices (cameras, AC: Wi-Fi or IR still to confirm); Zigbee devices. Simulate event: "Edge A3-4 loses the server" (red link, growing queue, bell alert).
 
 Handoff for the backend team, in Thai: `docs/HANDOFF_BACKEND.md`.
 

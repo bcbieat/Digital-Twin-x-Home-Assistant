@@ -187,9 +187,9 @@
     },
     edge(){
       // heartbeat of Edge A3-4 as stored by the server — see config/edge_payload.example.json
-      if(!EDGE||Date.now()-edgeAt>120000)return{id:'edge-'+HOUSE_ID,house:HOUSE_ID,serverOk:false,lastSync:EDGE?Math.round((Date.now()-Date.parse(EDGE.sentAt))/1000):null,queue:0,latency:null,sw:'—',model:'Raspberry Pi 5',acLink:ENTITY.acLink};
+      if(!EDGE||Date.now()-edgeAt>120000)return{id:'edge-'+HOUSE_ID,house:HOUSE_ID,serverOk:false,lastSync:EDGE?Math.round((Date.now()-Date.parse(EDGE.sentAt))/1000):null,queue:0,latency:null,sw:'—',model:(HOUSE.edge&&HOUSE.edge.model)||'Edge',acLink:ENTITY.acLink};
       const age=Math.round((Date.now()-Date.parse(EDGE.sentAt))/1000);
-      return{id:EDGE.edge,site:EDGE.site,serverOk:age<90,lastSync:age,queue:(EDGE.heartbeat&&EDGE.heartbeat.queue)||0,latency:null,sw:'Home Assistant · Zigbee2MQTT',model:'Raspberry Pi 5',acLink:ENTITY.acLink};
+      return{id:EDGE.edge,site:EDGE.site,serverOk:age<90,lastSync:age,queue:(EDGE.heartbeat&&EDGE.heartbeat.queue)||0,latency:null,sw:'Home Assistant · Zigbee2MQTT',model:(HOUSE.edge&&HOUSE.edge.model)||'Edge',acLink:ENTITY.acLink};
     },
     // zigbeeDevices(): read Zigbee2MQTT bridge/devices (linkquality, last_seen) through the backend.
     // connection state for the red "no connection" banner: ok = a states poll succeeded in the last 30 s

@@ -586,7 +586,7 @@ const Welcome={isOpen:false,
 };
 
 /* ====================== REAL HARDWARE LAYER (14 Dec, from the backend team's IoT list) ======================
-   Pi 5 + SONOFF Dongle-E · Tuya Zigbee switch 2-gang + 1-gang (no neutral: on/off only) ·
+   IRIV SmartHub CM5 (Edge) + SONOFF Dongle-E · Tuya Zigbee switch 2-gang + 1-gang (no neutral: on/off only) ·
    2 × Tuya 2-clamp 80 A meters (one per breaker board: clamp 1 = board total, clamp 2 = room AC) · 1 × Zemismart Zigbee IR remote */
 const HW={
   lightA3:{s:'real',en:'Tuya Zigbee switch 2-gang · CH1 (on/off)',th:'สวิตช์ Tuya Zigbee 2 ช่อง · ช่อง 1 (เปิด/ปิด)'},
@@ -846,7 +846,8 @@ function downloadCSV(days=30){
 function meterTick(){if(typeof camera==='undefined')return;try{renderSysChip()}catch(e){}trackAc();trackLights();applyMeterToRail();renderMeters();decorateRows();renderAlerts();if(typeof selected!=='undefined'&&selected&&selected.key)decorateSelected(selected.key)}
 
 /* ====================== GROUP 3: system health · schedules ====================== */
-/* --- system health (Raspberry Pi 5 + SONOFF Dongle-E + Zigbee devices) — demo readings --- */
+/* --- system health (Edge from config/houses/<id>.js → edge: A3-4 = IRIV SmartHub CM5 + SONOFF Dongle-E) — demo readings --- */
+const EDGE_HW=Object.assign({model:'Edge',ramGB:4,storage:{kind:'sd',label:'microSD',gb:64},power:'',cooling:'',zigbee:''},HOUSE.edge||{});const STORE=EDGE_HW.storage.label||'storage';
 const BOOT=(()=>{const d=new Date();d.setDate(d.getDate()-6);d.setHours(2,10,0,0);return d})();
 function demo_zigbeeDevices(){
   const ago=s=>s==null?'—':s<60?T(`${s}s ago`,`${s} วินาทีที่แล้ว`):T(`${Math.round(s/60)} min ago`,`${Math.round(s/60)} นาทีที่แล้ว`);
@@ -865,16 +866,16 @@ function demo_health(){
   const up=Date.now()-BOOT,dd=Math.floor(up/864e5),hh=Math.floor(up%864e5/36e5);
   const bk=dayAt(0);bk.setHours(2,0,0,0);if(bk>Date.now())bk.setDate(bk.getDate()-1);
   /* shape: cpu %, tmp °C, ram / ramTotal GB, sd / sdTotal GB, boot (ms), backup (ms of the last good backup | null), at (ms of this reading), z (zigbee) */
-  return{cpu,tmp,ram:1.42,ramTotal:4,sd:9.8,sdTotal:64,boot:BOOT.getTime(),backup:bk.getTime(),at:Date.now()-((Math.floor(Date.now()/1000)%30)*1000),up:T(`${dd} d ${hh} h`,`${dd} วัน ${hh} ชม.`),z:zigbeeDevices()};
+  return{cpu,tmp,ram:1.42,ramTotal:EDGE_HW.ramGB,sd:9.8,sdTotal:EDGE_HW.storage.gb,boot:BOOT.getTime(),backup:bk.getTime(),at:Date.now()-((Math.floor(Date.now()/1000)%30)*1000),up:T(`${dd} d ${hh} h`,`${dd} วัน ${hh} ชม.`),z:zigbeeDevices()};
 }
 function sysState(){const z=zigbeeDevices().filter(d=>!d.ok).length,bad=alertsNow.filter(a=>a.lvl==='bad').length;return z||bad?(bad?'bad':'warn'):'ok'}
 function renderSysChip(){const b=$('#xs-sys');if(!b)return;const st=sysState();b.className='xs-sys '+st;b.innerHTML=`<i></i><span>${st==='ok'?T('System OK','ระบบปกติ'):st==='warn'?T('Check system','ตรวจระบบ'):T('Problem','มีปัญหา')}</span>`}
-/* --- Edge A3-4 (Raspberry Pi 5 + Zigbee gateway) → central IV server (backend plan 15–16 Dec: one Edge per site + a central server) ---
+/* --- Edge A3-4 (IRIV SmartHub CM5 + Zigbee gateway, confirmed 22 Dec) → central IV server (backend plan 15–16 Dec: one Edge per site + a central server) ---
    edge() → {id, site, serverOk, lastSync (s), queue, latency (ms|null), sw}. Real: the Edge's heartbeat, read from the server. */
 const edgeSt={offAt:null};
 function demo_edge(){const s=Math.floor(Date.now()/1000);if(Sim.edgeOff&&!edgeSt.offAt)edgeSt.offAt=Date.now();if(!Sim.edgeOff)edgeSt.offAt=null;
   const down=edgeSt.offAt?Math.floor((Date.now()-edgeSt.offAt)/1000):0;
-  return{id:'edge-'+HOUSE.id,house:HOUSE.id,site:HOUSE.site,serverOk:!Sim.edgeOff,lastSync:Sim.edgeOff?down+3:1+(s%4),queue:Sim.edgeOff?down*6:0,latency:Sim.edgeOff?null:38+(s%9)*3,sw:'Home Assistant · Zigbee2MQTT',model:'Raspberry Pi 5',acLink:{acA3:null,acA4:null}}}
+  return{id:'edge-'+HOUSE.id,house:HOUSE.id,site:HOUSE.site,serverOk:!Sim.edgeOff,lastSync:Sim.edgeOff?down+3:1+(s%4),queue:Sim.edgeOff?down*6:0,latency:Sim.edgeOff?null:38+(s%9)*3,sw:'Home Assistant · Zigbee2MQTT',model:EDGE_HW.model,acLink:{acA3:null,acA4:null}}}
 function edge(){try{return DataSource.edge()}catch(e){return demo_edge()}}
 const EDGE_FEED=()=>{const e=edge(),d=k=>{const v=roomReading(k);return v.offline?'—':`${v.t.toFixed(1)}° · ${v.hum}%`},m=meterTotals();
   return[[T('People per room','จำนวนคนต่อห้อง'),T('every 5 s','ทุก 5 วินาที'),`A3 ${occN('A3')} · A4 ${occN('A4')}`,T('cameras (Cogniser)','กล้อง (Cogniser)')],
@@ -882,11 +883,11 @@ const EDGE_FEED=()=>{const e=edge(),d=k=>{const v=roomReading(k);return v.offlin
     [T('Clamp meters','มิเตอร์แค้มป์'),T('every 10 s','ทุก 10 วินาที'),m.a.offline||m.b.offline?T('A4 offline','A4 ขาดการติดต่อ'):`A3 ${fmt(m.a.W||0)} W · A4 ${fmt(m.b.W||0)} W`,'Zigbee'],
     [T('Lights · AC on/off','ไฟ · แอร์ เปิด/ปิด'),T('on change','เมื่อเปลี่ยน'),`${T('lights','ไฟ')} ${LIGHTS.filter(active).length}/3 · ${T('AC','แอร์')} ${ACS.filter(active).length}/2`,T('switches · IR / Wi-Fi','สวิตช์ · IR / Wi-Fi')],
     [T('Commands from the dashboard','คำสั่งจาก dashboard'),T('on tap','เมื่อกด'),'Server → Edge',T('village:command','village:command')],
-    [T('Edge heartbeat','สัญญาณชีพ Edge'),T('every 30 s','ทุก 30 วินาที'),e.serverOk?`${e.latency} ms`:T('not reaching the server','ส่งไม่ถึง Server'),'Raspberry Pi']]};
-/* --- maintenance: AC filters by compressor hours, sensor batteries, microSD, backups, weak Zigbee links --- */
+    [T('Edge heartbeat','สัญญาณชีพ Edge'),T('every 30 s','ทุก 30 วินาที'),e.serverOk?`${e.latency} ms`:T('not reaching the server','ส่งไม่ถึง Server'),EDGE_HW.model]]};
+/* --- maintenance: AC filters by compressor hours, sensor batteries, Edge storage (eMMC/microSD), backups, weak Zigbee links --- */
 if(!S.maint||typeof S.maint!=='object')S.maint={};
 S.maint=Object.assign({acA3:Date.now()-88*864e5,acA4:Date.now()-28*864e5,sd:Date.now()-210*864e5},S.maint);
-const MAINT_AC_H=HOUSE.maintenance.acFilterHours,MAINT_BAT=HOUSE.maintenance.batteryPct,MAINT_SD_DAYS=HOUSE.maintenance.sdCardDays;
+const MAINT_AC_H=HOUSE.maintenance.acFilterHours,MAINT_BAT=HOUSE.maintenance.batteryPct,MAINT_SD_DAYS=HOUSE.maintenance.storageCheckDays||HOUSE.maintenance.sdCardDays||730;
 const acHoursCache={};
 function demo_acRunHours(k,since){/* compressor hours since a date, from the day model (real: clamp-2 statistics) */
   const key=k+Math.floor(since/36e5)+ymd(dayAt(0))+Math.floor(nowMin()/30);if(acHoursCache[key]!=null)return acHoursCache[key];
@@ -900,8 +901,8 @@ function maintItems(){const out=[],h=health();
     alert:T(`AC ${r}: filter cleaning due`,`แอร์ ${r} ถึงรอบล้างแผ่นกรอง`),detail:T(`${Math.round(hrs)} compressor hours since the last clean (every ${MAINT_AC_H} h)`,`คอมเพรสเซอร์ทำงาน ${Math.round(hrs)} ชม. ตั้งแต่ล้างครั้งก่อน (รอบละ ${MAINT_AC_H} ชม.)`),done:true})});
   ['A3','A4'].forEach(r=>{const v=roomReading(r);if(v.bat==null)return;const p=1-v.bat/100;out.push({id:'bat-'+r,kind:'bat',icon:I.therm,title:T(`Sensor ${r} · battery`,`เซนเซอร์ ${r} · แบตเตอรี่`),val:`${v.bat}%`,p,st:v.bat<=MAINT_BAT?'due':v.bat<=35?'soon':'ok',
     sub:T(`replace below ${MAINT_BAT}% (CR2032 / AAA as fitted)`,`เปลี่ยนเมื่อต่ำกว่า ${MAINT_BAT}% (ถ่านตามรุ่นที่ติด)`),alert:T(`Sensor ${r}: battery low (${v.bat}%)`,`เซนเซอร์ ${r} แบตใกล้หมด (${v.bat}%)`),detail:T('Replace soon so readings do not stop','เปลี่ยนก่อนเซนเซอร์หยุดส่งค่า')})});
-  {const days=(Date.now()-S.maint.sd)/864e5,use=h.sd/(h.sdTotal||64),p=Math.max(days/MAINT_SD_DAYS,use/.9);out.push({id:'sd',kind:'sd',icon:I.chip,title:T('Edge microSD card','microSD ของ Edge'),val:`${Math.round(days)} ${T('days','วัน')} · ${Math.round(use*100)}%`,p,st:p>=1?'due':p>=.8?'soon':'ok',
-    sub:T(`check or replace after ${MAINT_SD_DAYS/365} years, or above 90% full`,`ตรวจหรือเปลี่ยนเมื่อใช้ครบ ${MAINT_SD_DAYS/365} ปี หรือพื้นที่เกิน 90%`),alert:T('Edge microSD: check or replace','microSD ของ Edge ควรตรวจหรือเปลี่ยน'),detail:T('Cards wear out with constant writes; keep the backup current','การ์ดเสื่อมจากการเขียนตลอดเวลา · ให้มีสำรองข้อมูลล่าสุด'),done:true})}
+  {const days=(Date.now()-S.maint.sd)/864e5,use=h.sd/(h.sdTotal||EDGE_HW.storage.gb),p=Math.max(days/MAINT_SD_DAYS,use/.9);out.push({id:'sd',kind:'sd',icon:I.chip,title:T(`Edge storage (${STORE})`,`หน่วยความจำ Edge (${STORE})`),val:`${Math.round(days)} ${T('days','วัน')} · ${Math.round(use*100)}%`,p,st:p>=1?'due':p>=.8?'soon':'ok',
+    sub:T(`check or replace after ${MAINT_SD_DAYS/365} years, or above 90% full`,`ตรวจหรือเปลี่ยนเมื่อใช้ครบ ${MAINT_SD_DAYS/365} ปี หรือพื้นที่เกิน 90%`),alert:T(`Edge ${STORE}: check health or free space`,`${STORE} ของ Edge ควรตรวจสุขภาพหรือเคลียร์พื้นที่`),detail:EDGE_HW.storage.kind==='emmc'?T('Built-in eMMC cannot be swapped: it wears with constant writes, so keep the backup current and logs small','eMMC ฝังในเครื่อง เปลี่ยนเองไม่ได้ · เสื่อมจากการเขียนตลอดเวลา ให้มีสำรองข้อมูลล่าสุดและเก็บ log ให้น้อย'):T('Cards wear out with constant writes; keep the backup current','การ์ดเสื่อมจากการเขียนตลอดเวลา · ให้มีสำรองข้อมูลล่าสุด'),done:true})}
   {const age=h.backup?(Date.now()-h.backup)/36e5:1e9,p=age/36;out.push({id:'backup',kind:'backup',icon:I.down,title:T('Home Assistant backup','สำรองข้อมูล Home Assistant'),val:h.backup?T(`${Math.round(age)} h ago`,`${Math.round(age)} ชม.ที่แล้ว`):T('none','ไม่มี'),p:Math.min(1,p),st:p>=1?'due':'ok',
     sub:T('daily automatic backup expected','ควรมีสำรองอัตโนมัติทุกวัน'),alert:T('No recent backup','ไม่มีสำรองข้อมูลล่าสุด'),detail:T('Last good backup is older than 36 h','สำรองข้อมูลล่าสุดเก่ากว่า 36 ชม.')})}
   {const weak=(h.z||[]).filter(d=>d.ok&&d.lqi<60);out.push({id:'lqi',kind:'lqi',icon:I.chip,title:T('Zigbee signal','สัญญาณ Zigbee'),val:weak.length?T(`${weak.length} weak`,`อ่อน ${weak.length} ตัว`):T('all good','ดีทั้งหมด'),p:weak.length?1:0,st:weak.length?'soon':'ok',
@@ -923,19 +924,19 @@ const Health={tab:'net',open(tab){if(tab)this.tab=tab;Modal.open('<div id="xs-he
      <div class="xs-topo">
       ${node(zOk?'ok':'warn',I.therm,T('Devices in the rooms','อุปกรณ์ในห้อง'),T(`Zigbee ${h.z.length-1} · cameras 2 · AC 2`,`Zigbee ${h.z.length-1} · กล้อง 2 · แอร์ 2`))}
       ${link(zOk?'ok':'warn','Zigbee · Wi-Fi')}
-      ${node(e.serverOk&&!hStale?'ok':'warn',I.chip,`Edge ${HOUSE_TAG}`,e.model||'Raspberry Pi 5')}
+      ${node(e.serverOk&&!hStale?'ok':'warn',I.chip,`Edge ${HOUSE_TAG}`,e.model||EDGE_HW.model)}
       ${link(e.serverOk?'ok':'bad',e.serverOk?T(`sent ${ago(e.lastSync)}`,`ส่งล่าสุด ${ago(e.lastSync)}`):T(`down · queued ${fmt(e.queue)}`,`ส่งไม่ได้ · ค้าง ${fmt(e.queue)}`))}
       ${node('ok',I.bolt,T('Central server','Server กลาง'),'IV')}
       ${link('ok','API')}
       ${node('ok',I.sliders,'Dashboard',T('+ signage','+ ป้าย Signage'))}</div>
      <p class="xs-note">${T('Plan: one Edge per site, all talking to one central server. Rules (auto-off) run on the Edge so they keep working if the server is down. No Edge outdoors yet.','แผน: Edge 1 ตัวต่อ 1 จุด ส่งเข้า Server กลางตัวเดียว · กฎปิดเองรันบน Edge จึงยังทำงานแม้ Server ล่ม · ยังไม่มี Edge ด้านนอก')}</p>
      <div class="xs-hub ${hStale?'stale':''}">
-      <div class="xs-hub-h">${I.chip}<div><b>Edge ${HOUSE_TAG} · ${esc(e.model||'Raspberry Pi 5')} · ${h.ramTotal||4} GB</b><small>${esc(e.sw||'')} · SONOFF Dongle-E · ${T('27 W USB-C PSU · active cooler','PSU USB-C 27 W · พัดลมระบายความร้อน')}</small><small class="xs-fresh ${hStale?'old':''}">${hAge==null?T('reading time unknown','ไม่ทราบเวลาของค่า'):hStale?T(`⚠ readings are ${ago(hAge)} old · check the Edge`,`⚠ ค่าเก่า ${ago(hAge)} · ตรวจ Edge`):T(`updated ${ago(hAge)}`,`อัปเดต ${ago(hAge)}`)}</small></div><span class="xs-pill ${!e.serverOk?'bad':hStale?'warn':'ok'}">${!e.serverOk?T('No server link','ต่อ Server ไม่ได้'):hStale?T('Stale','ค่าค้าง'):T('Online','ออนไลน์')}</span></div>
+      <div class="xs-hub-h">${I.chip}<div><b>Edge ${HOUSE_TAG} · ${esc(e.model||EDGE_HW.model)} · ${h.ramTotal||EDGE_HW.ramGB} GB</b><small>${esc(e.sw||'')} · ${esc([EDGE_HW.zigbee,EDGE_HW.power,EDGE_HW.storage.gb+' GB '+STORE,EDGE_HW.cooling==='fanless'?T('fanless','ไม่มีพัดลม'):EDGE_HW.cooling].filter(Boolean).join(' · '))}</small><small class="xs-fresh ${hStale?'old':''}">${hAge==null?T('reading time unknown','ไม่ทราบเวลาของค่า'):hStale?T(`⚠ readings are ${ago(hAge)} old · check the Edge`,`⚠ ค่าเก่า ${ago(hAge)} · ตรวจ Edge`):T(`updated ${ago(hAge)}`,`อัปเดต ${ago(hAge)}`)}</small></div><span class="xs-pill ${!e.serverOk?'bad':hStale?'warn':'ok'}">${!e.serverOk?T('No server link','ต่อ Server ไม่ได้'):hStale?T('Stale','ค่าค้าง'):T('Online','ออนไลน์')}</span></div>
       <div class="xs-hub-g">
        <div><small>${T('CPU temperature','อุณหภูมิ CPU')}</small><b>${h.tmp}°C</b>${bar(h.tmp,85,65,75)}</div>
        <div><small>${T('CPU load','การใช้ CPU')}</small><b>${h.cpu}%</b>${bar(h.cpu,100,70,90)}</div>
        <div><small>RAM</small><b>${h.ram} / ${h.ramTotal||4} GB</b>${bar(h.ram,h.ramTotal||4,(h.ramTotal||4)*.75,(h.ramTotal||4)*.9)}</div>
-       <div><small>microSD</small><b>${h.sd} / ${h.sdTotal||64} GB</b>${bar(h.sd,h.sdTotal||64,(h.sdTotal||64)*.75,(h.sdTotal||64)*.9)}</div>
+       <div><small>${STORE}</small><b>${h.sd} / ${h.sdTotal||EDGE_HW.storage.gb} GB</b>${bar(h.sd,h.sdTotal||EDGE_HW.storage.gb,(h.sdTotal||EDGE_HW.storage.gb)*.75,(h.sdTotal||EDGE_HW.storage.gb)*.9)}</div>
        <div><small>${T('Uptime','เปิดเครื่องมาแล้ว')}</small><b>${h.boot?(()=>{const u=Date.now()-h.boot,dd=Math.floor(u/864e5),hh=Math.floor(u%864e5/36e5);return T(`${dd} d ${hh} h`,`${dd} วัน ${hh} ชม.`)})():esc(h.up||'—')}</b></div>
        <div class="${h.backup&&Date.now()-h.backup>36*3600e3?'warn':''}"><small>${T('Last backup','สำรองข้อมูลล่าสุด')}</small><b>${h.backup?(()=>{const d=new Date(h.backup),same=ymd(d)===ymd(new Date()),hm2=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;return same?T(`Today ${hm2}`,`วันนี้ ${hm2}`):d.toLocaleDateString(TH()?'th-TH':'en-GB',{day:'numeric',month:'short'})+' '+hm2})():T('none','ไม่มี')}</b></div>
        <div><small>${T('Sent to server','ส่งขึ้น Server ล่าสุด')}</small><b class="${e.serverOk?'':'xs-bad'}">${ago(e.lastSync)}</b></div>

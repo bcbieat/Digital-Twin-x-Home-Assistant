@@ -2,6 +2,25 @@
 
 A rough list of what will be installed. Prices are per unit in Thai baht.
 
+## Edge (confirmed 22 Dec 2026): IRIV SmartHub CM5 Wireless 4GB/32GB
+
+The team chose option D from Cytron. It replaces the Raspberry Pi 5, power supply, cooler and microSD in the list below.
+
+| | |
+|---|---|
+| CPU | BCM2712 Cortex-A76, 4 cores, 2.4 GHz · **ARM64** |
+| RAM / storage | 4 GB · **eMMC 32 GB** (built in, cannot be swapped) · M.2 NVMe slot |
+| Ports | USB 2.0 ×2, GbE ×1, RTC |
+| Power | DC 10–30 V, surge protection · fanless |
+| Price | 9,680 baht incl. VAT (Cytron) · budget about 11,373–11,453 baht with extras |
+
+- **Docker images must be ARM64.** The IV server stack (`server/`: node, postgres, nginx alpine images) has ARM64 builds; not yet run on this device.
+- **32 GB eMMC:** keep Home Assistant recorder history short (or on the server), keep logs small, and back up off the device. Recordings go to the NVR, never to the Edge.
+- Zigbee: the SONOFF Dongle-E (USB) stays.
+- Dashboard: model, RAM, storage come from `config/houses/a3-4.js` → `edge`; the Maintenance tab checks eMMC fill and age.
+
+### Original IoT list (before 22 Dec)
+
 | Item | Price | Qty | Total |
 |---|---:|---:|---:|
 | Raspberry Pi 5, 4 GB RAM | 4,600 | 1 | 4,600 |
@@ -17,7 +36,7 @@ A rough list of what will be installed. Prices are per unit in Thai baht.
 
 ## How it maps to the rooms
 
-- **Hub:** the Raspberry Pi 5 runs Home Assistant, and the SONOFF dongle connects the Zigbee devices.
+- **Hub:** the Edge (IRIV SmartHub CM5 since 22 Dec, Raspberry Pi 5 in the original list) runs Home Assistant, and the SONOFF dongle connects the Zigbee devices.
 - **Energy meters:** there are 2, one per breaker board (A3 and A4). Each meter has 2 clamps:
   - one clamp measures the room's total power;
   - the other measures that room's air conditioner.
@@ -65,7 +84,7 @@ Since 14 Dec the dashboard already behaves this way on demo data (meter cards, o
 
 The three areas are one open space, so one corner camera sees most of the building. The A4 end is 6–7 m away, and people sitting in line with the camera hide each other.
 
-### Recommended 2-camera setup
+### Recommended 2-camera setup (15 Dec — since 22 Dec the V1 camera box counts and sends to the IV server, see `docs/SERVER_IV.md`)
 
 1. **Camera 2 in the opposite corner (A4 SW).** Give each camera one counting zone so nobody is counted twice: camera 1 counts A3 + transition, camera 2 counts A4.
 2. **Frigate on the Raspberry Pi 5.** Its person detection per zone exposes a count sensor in Home Assistant.

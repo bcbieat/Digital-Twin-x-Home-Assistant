@@ -78,5 +78,18 @@ window.IV_HOUSE = {
 
   "climate": { "comfort": [24, 27], "cold": 23, "warm": 27.5, "hot": 28.5, "humid": 70 },
   "power": { "lightW": 36, "acModeW": { "cool": 1200, "fan": 45, "eco": 800, "dry": 950 } },
-  "maintenance": { "acFilterHours": 400, "batteryPct": 20, "sdCardDays": 730 }
+  "maintenance": { "acFilterHours": 400, "batteryPct": 20, "storageCheckDays": 730 },
+
+  "edge": {
+    "model": "IRIV SmartHub CM5 Wireless",
+    "vendor": "Cytron",
+    "confirmed": "2026-12-22",
+    "cpu": "BCM2712 Cortex-A76 4 cores 2.4 GHz",
+    "arch": "arm64",
+    "ramGB": 4,
+    "storage": { "kind": "emmc", "label": "eMMC", "gb": 32 },
+    "power": "DC 10–30 V",
+    "cooling": "fanless",
+    "zigbee": "SONOFF Dongle-E"
+  }
 };
