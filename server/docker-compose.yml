@@ -2,6 +2,7 @@
 #   cp .env.example .env   (set POSTGRES_PASSWORD, and READ_API_KEY if reads must be protected)
 #   docker compose up -d --build
 #   docker compose exec api node src/add_device.js v1-a3-4 a3-4 "camera box A3-4"   → key for the V1 box
+#   backups: server/backups (daily 02:30, 14 days) · restore: see db/backup.sh
 name: village-twin
 services:
   db:
@@ -31,6 +32,25 @@ services:
       STALE_S: ${STALE_S:-120}
     volumes:
       - ../config/houses:/srv/config/houses:ro
+    depends_on:
+      db: { condition: service_healthy }
+
+  backup:
+    # daily pg_dump → server/backups (gzip), old files removed after BACKUP_KEEP_DAYS · backup now: docker compose exec backup sh /backup.sh now
+    image: postgres:16-alpine
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/backup.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: iv
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: iv_twin
+      BACKUP_AT: ${BACKUP_AT:-02:30}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      TZ: ${BACKUP_TZ:-ICT-7}          # POSIX form of Asia/Bangkok (UTC+7), works without tzdata
+    volumes:
+      - ./db/backup.sh:/backup.sh:ro
+      - ${BACKUP_DIR:-./backups}:/backups
     depends_on:
       db: { condition: service_healthy }
 

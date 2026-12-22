@@ -57,3 +57,4 @@ assets/home assistant/
 # IV server (docker)
 server/.env
 server/api/node_modules/
+server/backups/

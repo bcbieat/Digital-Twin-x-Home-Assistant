@@ -25,7 +25,9 @@ docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 
 - เว็บ Digital Twin: `https://<sub domain>/` · หน้า Signage: `/app/signage.html`
 - อ่านข้อมูลจาก server นี้: `https://<sub domain>/app/room_3d_preview_v2.html?source=api`
 - อัปเดต: `git pull && docker compose up -d --build` · ข้อมูลอยู่ใน volume `pgdata` ไม่หายเมื่อ rebuild
-- สำรอง: `docker compose exec db pg_dump -U iv iv_twin > backup.sql`
+- **สำรองอัตโนมัติทุกวัน** (service `backup`): 02:30 น. + ครั้งแรกตอนเริ่มระบบ → `server/backups/iv_twin_YYYY-MM-DD_HHMM.sql.gz` เก็บ 14 วัน (ตั้งใน `.env`: `BACKUP_AT`, `BACKUP_KEEP_DAYS`, `BACKUP_DIR` — แนะนำชี้ไปดิสก์อีกลูกหรือ network share เผื่อเครื่องเสีย)
+- สำรองเดี๋ยวนี้: `docker compose exec backup sh /backup.sh now` · ดูผล: `docker compose logs backup`
+- กู้คืน: `gunzip -c backups/<ไฟล์>.sql.gz | docker compose exec -T db psql -U iv -d iv_twin`
 - กล่องหาย/key หลุด: `docker compose exec api node src/add_device.js --disable v1-a3-4` แล้วออก key ใหม่
 
 ## 2. กล่อง V1 ส่งข้อมูล (พี่อั๋น)
@@ -67,4 +69,4 @@ docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 
 
 - ค่าจาก Home Assistant (มิเตอร์, แอร์, ไฟ, อุณหภูมิ) = `/api/ha/states`, `/api/ha/service` ใน `docs/API_V1.md` · หน้า Digital Twin แสดงส่วนนั้นเป็น "ขาดการติดต่อ" จนกว่าจะต่อ
 - ระบบยืนยันตัวตนผู้ใช้เว็บ (ใครสั่งเปิด/ปิดได้) → ต้องมีก่อนเปิดให้สั่งอุปกรณ์จริง
-- ทดสอบแล้ว (22 ธ.ค.): API + PostgreSQL 16 จริง 15 กรณี (รูปแบบต่าง ๆ, key ผิด, บ้าน/ห้องผิด, เวลาล้ำอนาคต, ส่งเป็นชุด, ประวัติ, สถานะกล้อง) และ Digital Twin อ่านจำนวนคนจาก server นี้ได้ · `docker compose` ตรวจไฟล์ผ่าน แต่ยังไม่ได้รันจริงบน Docker (เครื่องทดสอบดึง image ไม่ได้) → รันครั้งแรกบน Server IV แล้วเช็ก `/api/health`
+- ทดสอบแล้ว (22 ธ.ค.): สำรอง/กู้คืน (ข้อมูลครบ), รอบเวลารายวัน, ลบไฟล์เกิน 14 วัน · API + PostgreSQL 16 จริง 15 กรณี (รูปแบบต่าง ๆ, key ผิด, บ้าน/ห้องผิด, เวลาล้ำอนาคต, ส่งเป็นชุด, ประวัติ, สถานะกล้อง) และ Digital Twin อ่านจำนวนคนจาก server นี้ได้ · `docker compose` ตรวจไฟล์ผ่าน แต่ยังไม่ได้รันจริงบน Docker (เครื่องทดสอบดึง image ไม่ได้) → รันครั้งแรกบน Server IV แล้วเช็ก `/api/health`
