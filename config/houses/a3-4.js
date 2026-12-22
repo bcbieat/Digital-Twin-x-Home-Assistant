@@ -65,7 +65,7 @@ window.IV_HOUSE = {
 
   "cameras": [
     { "id": 1, "room": "A3", "pos": [6.655, 1.99, -3.3], "dir": [-1.05, 1.5], "x": [4.46, 6.74], "color": "#4fb3ff", "entity": null,
-      "box": { "equipmentName": "A3-A4 1", "equipmentId": null, "confirmed": false } },
+      "box": { "equipmentName": "A3-A4", "equipmentId": null, "confirmed": true } },
     { "id": 2, "room": "A4", "pos": [0.145, 1.99, -0.2], "dir": [1.05, -1.5], "x": [0.06, 2.34], "color": "#ff9f5a", "entity": null,
       "box": { "equipmentName": "A3-A4 2", "equipmentId": "0A442E08D77448FC9F6CF44622432204", "confirmed": true } }
   ],
