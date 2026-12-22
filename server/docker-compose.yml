@@ -1,0 +1,51 @@
+# Village Twin on the IV server: Digital Twin site + API + PostgreSQL.   docs/SERVER_IV.md
+#   cp .env.example .env   (set POSTGRES_PASSWORD, and READ_API_KEY if reads must be protected)
+#   docker compose up -d --build
+#   docker compose exec api node src/add_device.js v1-a3-4 a3-4 "camera box A3-4"   → key for the V1 box
+name: village-twin
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: iv_twin
+      POSTGRES_USER: iv
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in server/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iv -d iv_twin"]
+      interval: 5s
+      retries: 20
+    # other IV systems (check-in) can read the database directly if needed: uncomment and firewall it
+    # ports: ["127.0.0.1:5432:5432"]
+
+  api:
+    build: { context: ., dockerfile: api/Dockerfile }
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://iv:${POSTGRES_PASSWORD}@db:5432/iv_twin
+      READ_API_KEY: ${READ_API_KEY:-}
+      RETAIN_RAW_DAYS: ${RETAIN_RAW_DAYS:-30}
+      STALE_S: ${STALE_S:-120}
+    volumes:
+      - ../config/houses:/srv/config/houses:ro
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - ./web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../app:/usr/share/nginx/html/app:ro
+      - ../config:/usr/share/nginx/html/config:ro
+      - ../blender/exports/digital_twin_master:/usr/share/nginx/html/blender/exports/digital_twin_master:ro
+      - ../docs/api:/usr/share/nginx/html/docs/api:ro
+    depends_on: [api]
+
+volumes:
+  pgdata:

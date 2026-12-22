@@ -86,6 +86,10 @@
     const b=await getJSON('/api/bookings/today');if(Array.isArray(b))BOOKINGS=b;
   }
   async function pollCams(){const c=await getJSON('/api/cameras');if(Array.isArray(c)){CAMS=c;camsAt=Date.now()}}
+  // people per room from the IV server database (server/: V1 camera box → POST /api/v1/ingest); wins over HA entities when present
+  let OCC=null,occAt=0;
+  async function pollOcc(){const o=await getJSON('/api/v1/occupancy');if(o&&Array.isArray(o.rooms)){OCC=o;occAt=Date.now();lastOk=Math.max(lastOk,occAt)}}
+  setInterval(pollOcc,5000);pollOcc();
   setInterval(pollSlow,5*60000);pollSlow();setInterval(pollCams,15000);pollCams();
   const num=id=>id&&S[id]&&!isNaN(+S[id].state)?+S[id].state:null;
   const demo=()=>window.VillageExtras&&window.VillageExtras.DEMO_SOURCE;
@@ -154,7 +158,9 @@
       // (Home Assistant history / long-term statistics, averaged per 10 min). Until then keep the demo curve.
       return HIST[room]||[];
     },
-    occupancy(room){const n=num(ENTITY.people[room]);return n==null?{n:0,offline:true}:{n:Math.max(0,Math.round(n))}},   // offline: the camera status below freezes the count
+    occupancy(room){
+      if(OCC&&Date.now()-occAt<30000){const r=OCC.rooms.find(x=>x.room===room);if(r&&r.n!=null&&!r.stale)return{n:r.n};if(r&&r.stale&&r.n!=null)return{n:r.n,offline:true}}
+      const n=num(ENTITY.people[room]);return n==null?{n:0,offline:true}:{n:Math.max(0,Math.round(n))}},   // offline: the camera status below freezes the count
     // lightStatus(k): compare the board's clamp-1 power before/after the switch command (+~36 W = 'ok').
     // activity(): HA logbook for the light/AC/TV entities today → [{at, key, on, src}] (src 'wall' when the
     //   context has no user and no automation, 'schedule'/'auto' for automations, 'device' for the dashboard).
@@ -187,6 +193,6 @@
     },
     // zigbeeDevices(): read Zigbee2MQTT bridge/devices (linkquality, last_seen) through the backend.
     // connection state for the red "no connection" banner: ok = a states poll succeeded in the last 30 s
-    status(){return{ok:lastOk>0&&Date.now()-lastOk<30000,lastOk,error:lastErr}},
+    status(){return{ok:lastOk>0&&Date.now()-lastOk<30000,lastOk,error:lastErr}},   // a states poll or an occupancy poll counts
   };
 })();

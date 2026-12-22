@@ -1353,6 +1353,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li><b>กล้อง:</b> นับคนได้แล้ว · รอพี่อั๋นส่ง API/path (URL) ที่กล่อง V1 จะส่งข้อมูลไป · ต้องมี database เก็บข้อมูลบน Server IV ให้พี่มิ้นต์ดึงไปใช้กับระบบเช็คอิน · สำคัญ: ทำ REST API (ผ่าน domain/sub domain) รับข้อมูลจากกล่อง V1</li>
         <li><b>Digital Twin:</b> ไป dev บน local server ของ IV (สร้าง server แล้วติดตั้งผ่าน sub domain) · รอ อ.ดอน ผูก sub domain</li>
         <li>✓ สคริปต์นำเสนอสั้น 4 นาที (Claude Doc) + ชุดคำถาม 20 ข้อ เตรียมไว้ก่อนประชุม</li>
+        <li>✓ (บ่าย) เราทำส่วนรับข้อมูลกล้อง: <code>server/</code> REST API <code>POST /api/v1/ingest</code> (key ต่อกล่อง, เก็บข้อความดิบเสมอ) + PostgreSQL + API ให้ระบบเช็คอินดึง (คนตอนนี้, ประวัติ, สถานะกล้อง) + Docker compose (เว็บ Twin + API + DB) · ทดสอบกับ PostgreSQL จริง 15 กรณีผ่าน + Twin อ่านจำนวนคนจาก server ได้ · <code>docs/SERVER_IV.md</code> · รอ: รูปแบบข้อมูลจริงจากพี่อั๋น, sub domain จาก อ.ดอน</li>
       </ul>
       <div class="next-box"><b>หมายเหตุ:</b> ค่าไฟ TOU และหน้ารีโมต IR รอคำตอบทีมหลังบ้าน · คู่มือเพิ่มบ้านใหม่ทำเมื่อมีบ้านหลังที่ 2</div>
     </article>

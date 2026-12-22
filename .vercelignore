@@ -11,3 +11,4 @@ assets/
 *.zip
 .perf_tmp/
 tools/
+server/

@@ -1,0 +1,14 @@
+{
+  "name": "village-twin-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Receives people counts from the V1 camera box, stores them in PostgreSQL and serves them to the check-in system and the Digital Twin (API v1).",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "add-device": "node src/add_device.js",
+    "test": "node src/selftest.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": { "pg": "^8.13.1" }
+}

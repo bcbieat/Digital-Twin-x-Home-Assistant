@@ -1,0 +1,169 @@
+/* Village Twin API (IV server) — receives people counts from the V1 camera box, keeps them in PostgreSQL,
+   and serves them to the check-in system and the Digital Twin.  Docs: docs/SERVER_IV.md
+   Env: DATABASE_URL (required) · PORT (3000) · READ_API_KEY (optional: required on read endpoints when set)
+        HOUSES_DIR (../../config/houses) · RETAIN_RAW_DAYS (30) · STALE_S (120) · TRUST_PROXY (1 behind nginx) */
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
+const { Pool } = require('pg');
+
+const PORT = +process.env.PORT || 3000, API_VERSION = 1;
+const READ_KEY = process.env.READ_API_KEY || '';
+const STALE_S = +process.env.STALE_S || 120, RETAIN_RAW_DAYS = +process.env.RETAIN_RAW_DAYS || 30;
+const HOUSES_DIR = process.env.HOUSES_DIR || path.resolve(__dirname, '../../../config/houses');
+if (!process.env.DATABASE_URL) { console.error('DATABASE_URL is required, e.g. postgres://iv:secret@db:5432/iv_twin'); process.exit(1); }
+const db = new Pool({ connectionString: process.env.DATABASE_URL, max: 8 });
+
+/* ---------- houses (rooms, cameras) from config/houses/<id>.js — data only ---------- */
+function loadHouses() {
+  const out = {};
+  try {
+    for (const f of fs.readdirSync(HOUSES_DIR).filter(f => f.endsWith('.js'))) {
+      const box = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(HOUSES_DIR, f), 'utf8'), box, { timeout: 1000 });
+      const H = box.window.IV_HOUSE; if (H && H.id) out[H.id] = H;
+    }
+  } catch (e) { console.warn('houses: cannot read', HOUSES_DIR, e.message); }
+  return out;
+}
+let HOUSES = loadHouses();
+const roomsOf = h => HOUSES[h] ? HOUSES[h].rooms.map(r => r.id) : null;
+const cameraRoom = (h, id) => { const c = HOUSES[h] && HOUSES[h].cameras.find(c => c.id === +id); return c ? c.room : null; };
+
+/* ---------- helpers ---------- */
+const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
+function send(res, code, body) {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-IV-API': String(API_VERSION), 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Api-Key' });
+  res.end(body === undefined ? '' : JSON.stringify(body));
+}
+const err = (res, code, msg, extra) => send(res, code, Object.assign({ error: msg }, extra || {}));
+function readBody(req, limit = 256 * 1024) {
+  return new Promise((resolve, reject) => { let size = 0; const chunks = [];
+    req.on('data', c => { size += c.length; if (size > limit) { reject(Object.assign(new Error('body too large'), { code: 413 })); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8'))); req.on('error', reject); });
+}
+const keyOf = req => { const a = req.headers.authorization || ''; return a.startsWith('Bearer ') ? a.slice(7).trim() : (req.headers['x-api-key'] || '').trim(); };
+const isTime = v => typeof v === 'string' && !isNaN(Date.parse(v));
+const houseOk = h => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(h || '');
+
+/* ---------- ingest: read what the V1 box sends (format to confirm with the box owner) ----------
+   Accepted shapes (any one):
+     {house, at, counts:[{room|camera, n|count}], cameras:[{id, online, fps, conf}]}     ← proposed
+     {house, at, room|camera, n|count}                                                  ← one value
+     {house, at, people:{A3:3, A4:1}}                                                   ← map per room
+   house may be left out: the device's house is used. at may be left out: time received is used. */
+function parseIngest(body, dev) {
+  const house = body.house || dev.house;
+  if (house !== dev.house) throw new Error(`device ${dev.id} belongs to house "${dev.house}", body says "${house}"`);
+  const at = isTime(body.at || body.time || body.timestamp) ? new Date(body.at || body.time || body.timestamp) : new Date();
+  if (at - Date.now() > 5 * 60e3) throw new Error('"at" is more than 5 min in the future — check the box clock (NTP)');
+  let items = [];
+  if (Array.isArray(body.counts)) items = body.counts;
+  else if (body.people && typeof body.people === 'object' && !Array.isArray(body.people)) items = Object.entries(body.people).map(([room, n]) => ({ room, n }));
+  else if ('n' in body || 'count' in body) items = [body];
+  const rooms = roomsOf(house), counts = [];
+  for (const it of items) {
+    const n = +(it.n ?? it.count ?? it.people);
+    const room = it.room || cameraRoom(house, it.camera ?? it.camera_id);
+    if (!room) throw new Error('each count needs "room" or a known "camera"');
+    if (rooms && !rooms.includes(room)) throw new Error(`room "${room}" is not in house ${house} (${rooms.join(', ')})`);
+    if (!Number.isFinite(n) || n < 0 || n > 500) throw new Error(`count for ${room} must be a number 0–500`);
+    counts.push({ room, n: Math.round(n), camera: it.camera ?? it.camera_id ?? null, at: isTime(it.at) ? new Date(it.at) : at });
+  }
+  const cams = (Array.isArray(body.cameras) ? body.cameras : []).filter(c => c && c.id != null).map(c => ({ id: +c.id, online: c.online !== false, fps: c.fps ?? null, conf: c.conf ?? null, room: c.room || cameraRoom(house, c.id) }));
+  if (!counts.length && !cams.length) throw new Error('no counts found (expected "counts", "people" or "n")');
+  return { house, at, counts, cams };
+}
+
+async function ingest(req, res) {
+  const key = keyOf(req); if (!key) return err(res, 401, 'missing key: send "Authorization: Bearer <device key>" or "X-Api-Key"');
+  const { rows: [dev] } = await db.query('SELECT id, house FROM devices WHERE key_sha256=$1 AND NOT disabled', [sha(key)]);
+  if (!dev) return err(res, 401, 'unknown or disabled device key');
+  let text, body; try { text = await readBody(req); body = JSON.parse(text || '{}'); } catch (e) { return err(res, e.code === 413 ? 413 : 400, e.code === 413 ? 'body too large (256 KB max)' : 'body is not JSON'); }
+  const batch = Array.isArray(body) ? body : [body], results = [];
+  for (const b of batch.slice(0, 500)) {
+    const { rows: [raw] } = await db.query('INSERT INTO ingest_raw (device_id, house, body) VALUES ($1,$2,$3) RETURNING id', [dev.id, (b && b.house) || dev.house, JSON.stringify(b)]);
+    try {
+      const p = parseIngest(b || {}, dev), c = await db.connect();
+      try {
+        await c.query('BEGIN');
+        for (const x of p.counts) await c.query('INSERT INTO people_counts (house, room, n, camera_id, measured_at, device_id, raw_id) VALUES ($1,$2,$3,$4,$5,$6,$7)', [p.house, x.room, x.n, x.camera, x.at, dev.id, raw.id]);
+        for (const k of p.cams) await c.query(`INSERT INTO camera_status (house, camera_id, room, online, fps, conf, reported_at, device_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+          ON CONFLICT (house, camera_id) DO UPDATE SET room=EXCLUDED.room, online=EXCLUDED.online, fps=EXCLUDED.fps, conf=EXCLUDED.conf, reported_at=EXCLUDED.reported_at, device_id=EXCLUDED.device_id`, [p.house, k.id, k.room, k.online, k.fps, k.conf, p.at, dev.id]);
+        await c.query('UPDATE ingest_raw SET parsed=true WHERE id=$1', [raw.id]);
+        await c.query('COMMIT');
+      } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
+      results.push({ id: raw.id, ok: true, counts: p.counts.length, cameras: p.cams.length });
+    } catch (e) {
+      await db.query('UPDATE ingest_raw SET error=$2 WHERE id=$1', [raw.id, String(e.message).slice(0, 500)]);
+      results.push({ id: raw.id, ok: false, error: e.message });
+    }
+  }
+  await db.query('UPDATE devices SET last_seen=now() WHERE id=$1', [dev.id]);
+  const allOk = results.every(r => r.ok);
+  // 202 even when a message cannot be read yet: it is stored (ingest_raw) and can be re-read later; the box should not retry it
+  return send(res, allOk ? 200 : 202, Array.isArray(body) ? { ok: allOk, results } : Object.assign({ ok: allOk }, results[0]));
+}
+
+/* ---------- reads (check-in system, Digital Twin, reports) ---------- */
+function needHouse(u, res) { const h = u.searchParams.get('house'); if (!h) { err(res, 400, 'missing ?house=<id>', { houses: Object.keys(HOUSES) }); return null; } if (!houseOk(h) || (Object.keys(HOUSES).length && !HOUSES[h])) { err(res, 404, `unknown house "${h}"`, { houses: Object.keys(HOUSES) }); return null; } return h; }
+
+async function occupancy(h) {
+  const { rows } = await db.query('SELECT room, n, camera_id, measured_at FROM people_now WHERE house=$1', [h]);
+  const rooms = (roomsOf(h) || rows.map(r => r.room)).map(room => { const r = rows.find(x => x.room === room);
+    return r ? { room, n: r.n, at: r.measured_at.toISOString(), stale: (Date.now() - r.measured_at) / 1000 > STALE_S } : { room, n: null, at: null, stale: true }; });
+  const fresh = rooms.filter(r => !r.stale && r.n != null);
+  return { house: h, at: new Date().toISOString(), total: fresh.reduce((s, r) => s + r.n, 0), rooms, staleAfterS: STALE_S };
+}
+async function history(h, room, from, to, bucket) {
+  const step = bucket === '10min' ? 600 : bucket === 'day' ? 86400 : 3600;
+  const { rows } = await db.query(`SELECT to_timestamp(floor(extract(epoch FROM measured_at)/$5)*$5) AS t, round(avg(n)::numeric,1)::float AS avg, max(n) AS max, count(*)::int AS samples
+     FROM people_counts WHERE house=$1 AND room=$2 AND measured_at >= $3 AND measured_at < $4 GROUP BY 1 ORDER BY 1`, [h, room, from, to, step]);
+  return rows.map(r => ({ t: r.t.toISOString(), avg: r.avg, max: r.max, samples: r.samples }));
+}
+async function cameras(h) {
+  const { rows } = await db.query('SELECT camera_id, room, online, fps, conf, reported_at FROM camera_status WHERE house=$1', [h]);
+  const want = HOUSES[h] ? HOUSES[h].cameras : rows.map(r => ({ id: r.camera_id, room: r.room }));
+  return want.map(c => { const r = rows.find(x => x.camera_id === c.id); const seen = r ? Math.round((Date.now() - r.reported_at) / 1000) : null;
+    return { id: c.id, room: c.room, online: !!r && r.online && seen <= STALE_S, seen, fps: r ? r.fps : null, conf: r ? r.conf : null }; });
+}
+const tzDay = (h) => { const tz = (HOUSES[h] && HOUSES[h].timezone) || 'Asia/Bangkok'; const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); const off = tz === 'Asia/Bangkok' ? '+07:00' : 'Z'; return new Date(p + 'T00:00:00' + off); };
+
+/* ---------- router ---------- */
+async function route(req, res) {
+  const u = new URL(req.url, 'http://x'), p = u.pathname.replace(/\/+$/, '') || '/';
+  if (req.method === 'OPTIONS') return send(res, 204);
+  if (p === '/api/health') { try { await db.query('SELECT 1'); return send(res, 200, { ok: true, db: true, api: API_VERSION, houses: Object.keys(HOUSES) }); } catch (e) { return send(res, 503, { ok: false, db: false, error: 'database unreachable' }); } }
+  if (p === '/api/v1/ingest') { if (req.method !== 'POST') return err(res, 405, 'POST only'); return ingest(req, res); }
+  if (req.method !== 'GET') return err(res, 405, 'GET only');
+  if (READ_KEY && keyOf(req) !== READ_KEY) return err(res, 401, 'read key required (Authorization: Bearer <READ_API_KEY>)');
+  if (p === '/api/houses') return send(res, 200, Object.values(HOUSES).map(H => ({ id: H.id, site: H.site, name: H.name, rooms: H.rooms.map(r => r.id), capacity: H.capacity })));
+  const h = needHouse(u, res); if (!h) return;
+  if (p === '/api/v1/occupancy') return send(res, 200, await occupancy(h));
+  if (p === '/api/v1/occupancy/history' || p === '/api/history') {
+    const room = u.searchParams.get('room'), kind = u.searchParams.get('kind') || 'people';
+    if (!room || (roomsOf(h) && !roomsOf(h).includes(room))) return err(res, 400, 'room must be one of ' + (roomsOf(h) || []).join(', '));
+    if (p === '/api/history') { // API v1 shape used by the Digital Twin: today, one row per hour {h, avg, max}
+      if (kind !== 'people') return err(res, 501, 'kind=climate is not stored on this server yet');
+      const rows = await history(h, room, tzDay(h), new Date(), 'hour'), tz = (HOUSES[h] && HOUSES[h].timezone) || 'Asia/Bangkok';
+      return send(res, 200, rows.map(r => ({ h: +new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(new Date(r.t)) % 24, avg: r.avg, max: r.max })));
+    }
+    const to = isTime(u.searchParams.get('to')) ? new Date(u.searchParams.get('to')) : new Date();
+    const from = isTime(u.searchParams.get('from')) ? new Date(u.searchParams.get('from')) : tzDay(h);
+    if (to - from > 93 * 864e5) return err(res, 400, 'at most 93 days per request');
+    return send(res, 200, { house: h, room, bucket: u.searchParams.get('bucket') || 'hour', rows: await history(h, room, from, to, u.searchParams.get('bucket')) });
+  }
+  if (p === '/api/v1/cameras' || p === '/api/cameras') return send(res, 200, await cameras(h));
+  return err(res, 404, 'no such endpoint — see docs/SERVER_IV.md');
+}
+
+async function migrate() { await db.query(fs.readFileSync(path.resolve(__dirname, '../../db/init.sql'), 'utf8')); }
+async function cleanup() { try { await db.query(`DELETE FROM ingest_raw WHERE received_at < now() - ($1 || ' days')::interval AND parsed`, [String(RETAIN_RAW_DAYS)]); } catch (e) { console.warn('cleanup', e.message); } }
+
+if (require.main === module) {
+  (async () => {
+    for (let i = 0; ; i++) { try { await migrate(); break; } catch (e) { if (i >= 20) throw e; console.log('waiting for database…', e.message); await new Promise(r => setTimeout(r, 2000)); } }
+    setInterval(cleanup, 6 * 3600e3); setInterval(() => { HOUSES = loadHouses(); }, 60e3);
+    http.createServer((req, res) => route(req, res).catch(e => { console.error(e); if (!res.headersSent) err(res, 500, 'server error'); })).listen(PORT, () =>
+      console.log(`Village Twin API v${API_VERSION} on :${PORT} · houses: ${Object.keys(HOUSES).join(', ') || '(none)'}${READ_KEY ? ' · read key on' : ''}`));
+  })().catch(e => { console.error(e); process.exit(1); });
+}
+module.exports = { parseIngest, route, migrate, db };

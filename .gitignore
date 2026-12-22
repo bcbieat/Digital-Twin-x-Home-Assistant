@@ -53,3 +53,7 @@ session-export.md
 
 # Home Assistant UI screenshots may show instance URLs or tokens: keep out of git
 assets/home assistant/
+
+# IV server (docker)
+server/.env
+server/api/node_modules/
