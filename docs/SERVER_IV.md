@@ -30,26 +30,30 @@ docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 
 - กู้คืน: `gunzip -c backups/<ไฟล์>.sql.gz | docker compose exec -T db psql -U iv -d iv_twin`
 - กล่องหาย/key หลุด: `docker compose exec api node src/add_device.js --disable v1-a3-4` แล้วออก key ใหม่
 
-## 2. กล่อง V1 ส่งข้อมูล (พี่อั๋น)
+## 2. กล่อง V1 ส่งข้อมูล (พี่อั๋น) — ตามรูปแบบจริงของกล่อง (ตอบ 22 ธ.ค.)
 
-`POST https://<sub domain>/api/v1/ingest` · header `Authorization: Bearer <key ของกล่อง>` · body JSON
+`POST https://<sub domain>/api/v1/ingest?key=<key ของกล่อง>` · body = JSON ของกล่องตามเดิม ไม่ต้องแก้
+
+กล่องใส่ header เองไม่ได้ → ส่ง key ทาง URL (`?key=`) · nginx ไม่บันทึก query string ลง log · ข้อความใหญ่ได้ถึง 6 MB
 
 ```json
-{
-  "house": "a3-4",
-  "at": "2026-12-22T13:00:05+07:00",
-  "counts": [ { "room": "A3", "n": 3, "camera": 1 }, { "room": "A4", "n": 1, "camera": 2 } ],
-  "cameras": [ { "id": 1, "online": true, "fps": 12, "conf": 0.91 }, { "id": 2, "online": true, "fps": 12 } ]
-}
+{ "id": "e1a27…", "boxCode": "BOX-001", "equipmentId": "0A442E08D77448FC9F6CF44622432204", "equipmentName": "A3-A4 2",
+  "taskName": "Density detection", "installationLocation": "A3-A4", "sendTime": 1797846604000, "strRes": "1", "imageUrl": "<base64 JPEG>" }
 ```
 
-- รูปแบบอื่นที่รับได้: `{"room":"A3","n":3}` · `{"camera":1,"count":3}` · `{"people":{"A3":3,"A4":1}}` · ส่งหลายข้อความเป็น array ได้
-- `house` ไม่ใส่ก็ได้ (ใช้บ้านของ key) · `at` ไม่ใส่ = เวลาที่รับ · เวลาต้องตรง (NTP) ล้ำอนาคตเกิน 5 นาทีไม่รับ
-- ห้อง A3-4: `A3`, `A4`, `TRANSITION` · กล้อง `1` = A3, `2` = A4 (`config/houses/a3-4.js`)
-- แนะนำส่งทุก 5–10 วินาที หรือเมื่อจำนวนเปลี่ยน · ไม่มีข้อมูลเกิน 120 วิ = ถือว่ากล้อง/ห้องขาดการติดต่อ
-- ตอบ `200 {"ok":true}` · `202 {"ok":false,"error":"…"}` = อ่านไม่ได้แต่**เก็บข้อความดิบไว้แล้ว** (ไม่ต้องส่งซ้ำ แจ้งเราแก้ตัวอ่าน) · `401` key ผิด
-- **ถ้ากล่องส่งรูปแบบอื่นอยู่แล้ว** ส่งตัวอย่างมา 1 ข้อความ เราปรับตัวอ่านให้ (ข้อความที่ส่งมาก่อนหน้าอ่านย้อนหลังได้จากตาราง `ingest_raw`)
-- ไม่ส่งภาพหรือข้อมูลระบุตัวคน (PDPA) ส่งแค่จำนวน
+| ช่อง | ใช้ทำอะไร |
+|---|---|
+| `strRes` | จำนวนคน (ข้อความ → แปลงเป็นตัวเลข) |
+| `equipmentName` / `equipmentId` | กล้องตัวไหน → จับคู่กับ `config/houses/a3-4.js` → `cameras[].box` (A3-A4 2 = กล้อง 2 ยืนยันแล้ว · A3-A4 1 = กล้อง 1 รอยืนยัน) |
+| `sendTime` | เวลา (epoch มิลลิวินาที) |
+| `imageUrl` | **ไม่เก็บ** (PDPA) — ระบบตัดภาพทิ้งก่อนบันทึก เหลือแค่ขนาด |
+
+- กล่องส่งเฉพาะตอนเจอคน → **ไม่มีข้อความเกิน 60 วิ (`EMPTY_AFTER_S`) = 0 คน**
+- จำนวนคนเป็นของ**แต่ละกล้อง** (กล้องแต่ละตัวเห็นเกือบทั้งบ้าน) → จำนวนคนทั้งบ้านโดยประมาณ = ค่ามากสุดของ 2 กล้อง (ไม่บวกกัน กันนับซ้ำ) · แยกรายห้องยังทำไม่ได้จนกว่าจะมีตำแหน่งคน
+- ตอบ `200 {"ok":true}` · `202 {"ok":false,"error":"…"}` = อ่านไม่ได้แต่เก็บข้อความ (ไม่มีภาพ) ไว้แล้ว · `401` key ผิด
+- รูปแบบเดิมที่เราเสนอ (`counts` / `room` / `n`) ยังรับได้เหมือนเดิม
+
+**ข้อจำกัด:** ตอนกล่องเงียบ ระบบแยกไม่ออกว่า "ห้องว่าง" หรือ "กล้อง/กล่องเสีย" → สถานะกล้องเป็น "ไม่ทราบ" (`online: null`) · ขอให้กล่องส่งข้อความ heartbeat ทุก 1–5 นาที (แม้ไม่มีคน หรือส่ง `strRes:"0"`) ถ้าทำได้
 
 ## 3. ระบบเช็คอินดึงข้อมูล (พี่มิ้นต์)
 
@@ -57,8 +61,8 @@ docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 
 
 | Method · path | ได้อะไร |
 |---|---|
-| `GET /api/v1/occupancy?house=a3-4` | คนตอนนี้ต่อห้อง `{total, rooms:[{room, n, at, stale}]}` · `stale:true` = ไม่มีข้อมูลใหม่เกิน 120 วิ |
-| `GET /api/v1/occupancy/history?house=a3-4&room=A3&from=…&to=…&bucket=hour` | ประวัติ `{rows:[{t, avg, max, samples}]}` · bucket `10min` / `hour` / `day` · ไม่เกิน 93 วันต่อครั้ง |
+| `GET /api/v1/occupancy?house=a3-4` | คนตอนนี้: `total`, `estimate` (ทั้งบ้าน = ค่ามากสุดของกล้อง), `cameras:[{id, n, lastSeenAt, inferredEmpty}]`, `rooms` (มีเมื่อแหล่งข้อมูลแยกรายห้อง) |
+| `GET /api/v1/occupancy/history?house=a3-4&camera=2` (หรือ `&room=A3`) `&from=…&to=…&bucket=hour` | ประวัติ `{rows:[{t, avg, max, samples}]}` · bucket `10min` / `hour` / `day` · ไม่เกิน 93 วันต่อครั้ง |
 | `GET /api/v1/cameras?house=a3-4` | สถานะกล้อง `[{id, room, online, seen, fps, conf}]` |
 | `GET /api/houses` | รายชื่อบ้าน |
 | `GET /api/health` | server + database ปกติไหม |

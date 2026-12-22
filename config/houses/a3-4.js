@@ -1,7 +1,8 @@
 /* House config · Innovative Village · A3-4 (prototype house)
    One file per house. DATA ONLY: no functions, no tokens, no Home Assistant URLs.
    Loaded before the dashboard script; read as window.IV_HOUSE. Fields: docs/HOUSE_CONFIG.md
-   Check after editing:  node scripts/check_house_config.js config/houses/a3-4.js */
+   Check after editing:  node scripts/check_house_config.js config/houses/a3-4.js
+   cameras[].box = how the V1 camera box names each camera (equipmentName / equipmentId in its messages, sample 22 Dec) */
 window.IV_HOUSE = {
   "schema": 1,
   "id": "a3-4",
@@ -63,8 +64,10 @@ window.IV_HOUSE = {
   ],
 
   "cameras": [
-    { "id": 1, "room": "A3", "pos": [6.655, 1.99, -3.3], "dir": [-1.05, 1.5], "x": [4.46, 6.74], "color": "#4fb3ff", "entity": null },
-    { "id": 2, "room": "A4", "pos": [0.145, 1.99, -0.2], "dir": [1.05, -1.5], "x": [0.06, 2.34], "color": "#ff9f5a", "entity": null }
+    { "id": 1, "room": "A3", "pos": [6.655, 1.99, -3.3], "dir": [-1.05, 1.5], "x": [4.46, 6.74], "color": "#4fb3ff", "entity": null,
+      "box": { "equipmentName": "A3-A4 1", "equipmentId": null, "confirmed": false } },
+    { "id": 2, "room": "A4", "pos": [0.145, 1.99, -0.2], "dir": [1.05, -1.5], "x": [0.06, 2.34], "color": "#ff9f5a", "entity": null,
+      "box": { "equipmentName": "A3-A4 2", "equipmentId": "0A442E08D77448FC9F6CF44622432204", "confirmed": true } }
   ],
 
   "autoOff": {

@@ -52,6 +52,19 @@ CREATE TABLE IF NOT EXISTS camera_status (
   PRIMARY KEY (house, camera_id)
 );
 
+-- people seen by each camera (the V1 box reports per camera, not per room: each camera sees most of the house)
+CREATE TABLE IF NOT EXISTS camera_counts (
+  id            bigserial PRIMARY KEY,
+  house         text NOT NULL,
+  camera_id     integer NOT NULL,
+  n             integer NOT NULL CHECK (n >= 0),
+  measured_at   timestamptz NOT NULL,
+  received_at   timestamptz NOT NULL DEFAULT now(),
+  device_id     text,
+  raw_id        bigint REFERENCES ingest_raw(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS camera_counts_lookup ON camera_counts (house, camera_id, measured_at DESC);
+
 -- latest count per room, for quick reads
 CREATE OR REPLACE VIEW people_now AS
   SELECT DISTINCT ON (house, room) house, room, n, camera_id, measured_at, device_id
