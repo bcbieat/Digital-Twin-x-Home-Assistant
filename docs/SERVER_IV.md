@@ -10,9 +10,9 @@
        Digital Twin (เว็บบน sub domain เดียวกัน) ◀──┘
 ```
 
-## 1. ติดตั้งบน Server IV (ผู้ดูแล server / อ.ดอน)
+## 1. ติดตั้งบน local server ของ IV (ทีมพี่อั๋นเตรียม server · อ.ดอน ผูก sub domain)
 
-ต้องมี Docker + Docker Compose และ sub domain ที่ชี้มาที่ server (HTTPS ทำที่ reverse proxy ของ IV)
+ระบบรันบน **local server ของ IV** (ตกลง 22 ธ.ค.) · ต้องมี Docker + Docker Compose และ sub domain ที่ชี้มาที่ server (HTTPS ทำที่ reverse proxy ของ IV)
 
 ```
 git clone <repo> iv_3d_iot_project && cd iv_3d_iot_project/server
