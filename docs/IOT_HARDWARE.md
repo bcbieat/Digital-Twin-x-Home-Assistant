@@ -106,7 +106,8 @@ The three areas are one open space, so one corner camera sees most of the buildi
 
 - One NVR for the whole Innovative Village (64 channels), not per house; the A3-4 cameras are 2 of them.
 - People counts for the dashboard still come from the V1 box → IV server (`docs/SERVER_IV.md`). The NVR records; if its own people counting is used later, the count goes through the same `POST /api/v1/ingest`.
-- Still to set: RAID level and disks (sets the retention: 7 / 14 / 30 days), a view-only account, who may watch recordings (PDPA), NTP so all cameras share one clock.
+- **Recording (decided 22 Dec):** on each camera's own memory, no disks in the NVR (no RAID). Retention = each camera's card size and bitrate; a broken or stolen camera loses its footage. The NVR is used for live view, AI and access.
+- **Who may watch recordings (PDPA, decided 22 Dec):** Innovative Village staff, and the teams that receive the assets in future. Give them view-only accounts; NTP so all cameras share one clock.
 
 ### Recording with an NVR (backend team's plan, 15 Dec)
 
