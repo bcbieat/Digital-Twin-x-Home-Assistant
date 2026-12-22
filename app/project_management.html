@@ -1367,4 +1367,49 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
     </article>
   </section>
 
+  <section>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">22 ธันวาคม 2569 · ประชุมทีม + ระบบรับข้อมูลกล้องบน Server IV (โมเดล v86)</span></div>
+    <article class="daily">
+      <h3>ประชุมตกลงทิศทาง: กล่อง V1 ส่งข้อมูลเข้า REST API + database บน local server ของ IV ให้ระบบเช็คอินและ Digital Twin ใช้ · เราทำระบบรับข้อมูลเสร็จ ทดสอบกับ database จริงแล้ว · ทีมยืนยัน Edge และ NVR</h3>
+      <div class="readiness-grid" aria-label="ผลงานวันที่ 22 ธันวาคม">
+        <div class="readiness ready"><small>ประชุม</small><strong>สคริปต์ + คำถาม</strong><p>สคริปต์นำเสนอสั้น 4 นาที (Claude Doc) + ชุดคำถาม 20 ข้อ · สรุปประชุม + ข้อมูล Miro 22 ธ.ค. ลงแผน</p></div>
+        <div class="readiness ready"><small>Server IV</small><strong>REST API + DB พร้อม</strong><p><code>POST /api/v1/ingest</code> (key ต่อกล่อง, เก็บข้อความดิบเสมอ) · PostgreSQL · API ให้เช็คอินดึง · Docker compose · สำรองอัตโนมัติรายวัน</p></div>
+        <div class="readiness ready"><small>ฮาร์ดแวร์</small><strong>Edge + NVR ยืนยันแล้ว</strong><p>Edge = IRIV SmartHub CM5 (Cytron, ARM64, eMMC 32 GB) อยู่ใน config บ้าน + หน้าระบบ · NVR = Dahua NVR5864-EI2</p></div>
+        <div class="readiness pending"><small>รอ</small><strong>server + ตัวอย่างข้อมูล</strong><p>local server IV (ทีมพี่อั๋น) · sub domain (อ.ดอน) · ตัวอย่างข้อความจากกล่อง V1</p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>Commits (21–22 ธ.ค.)</small><strong>11</strong></div>
+        <div class="week-meta-card"><small>ไฟล์ใหม่</small><strong>server/ (api, db, docker)</strong></div>
+        <div class="week-meta-card"><small>เอกสาร</small><strong>SERVER_IV.md · IOT_HARDWARE.md</strong></div>
+      </div>
+      <h4>1. ประชุม</h4>
+      <ul>
+        <li>✓ สคริปต์นำเสนอสั้น + ชุดคำถาม 20 ข้อ เตรียมก่อนประชุม</li>
+        <li>มติ: กล้องนับคนได้แล้ว · ทำ REST API (ผ่าน sub domain) รับข้อมูลจากกล่อง V1 + database บน Server IV ให้ระบบเช็คอิน (พี่มิ้นต์) ดึง · Digital Twin รันบน local server ของ IV (ทีมพี่อั๋นเตรียม server, อ.ดอน ผูก sub domain)</li>
+        <li>สรุปฉบับขยาย: ทดลองห้องนำร่อง 1 ห้องก่อนขยาย · ต้องมีแผนภาพ API/เส้นทางข้อมูล (งาน B — เก็บไว้ทำทีหลัง) · เรื่องบันทึกวิดีโอในเอกสารยังเปิด</li>
+      </ul>
+      <h4>2. ระบบรับข้อมูลกล้อง (เราทำ)</h4>
+      <ul>
+        <li>✓ <code>server/</code>: REST API รับข้อมูลกล่อง V1 รองรับหลายรูปแบบ · ข้อความที่อ่านไม่ได้ยังเก็บดิบไว้ ไม่หาย · PostgreSQL (จำนวนคน, สถานะกล้อง, ข้อความดิบ) · API ให้เช็คอินดึง (คนตอนนี้, ประวัติ, สถานะกล้อง)</li>
+        <li>✓ Docker compose: เว็บ Twin + API + database + สำรองอัตโนมัติ 02:30 น. เก็บ 14 วัน</li>
+        <li>✓ ทดสอบกับ PostgreSQL 16 จริง: 15 กรณีผ่าน · สำรอง → กู้คืนข้อมูลครบ · กล่องส่ง → database → Digital Twin ขึ้นจำนวนคน · Docker ยังไม่ได้รันจริง (เครื่องทดสอบดึง image ไม่ได้)</li>
+        <li>✓ <code>docs/SERVER_IV.md</code> แยกตามคน: ติดตั้ง (server) · ส่งข้อมูล (พี่อั๋น) · ดึงข้อมูล (พี่มิ้นต์) · ร่างข้อความส่งพี่อั๋น 2 ฉบับ</li>
+      </ul>
+      <h4>3. ฮาร์ดแวร์ที่ทีมยืนยัน</h4>
+      <ul>
+        <li>✓ Edge = IRIV SmartHub CM5 Wireless 4GB/32GB (Cytron) → <code>config/houses/a3-4.js</code> + หน้าระบบ/บำรุงรักษาแสดงรุ่นนี้ (eMMC แทน microSD) · Docker image ต้อง ARM64</li>
+        <li>✓ NVR = Dahua NVR5864-EI2 (64 ช่อง ใช้ร่วมทั้ง IV) · บันทึกภาพลง memory ของกล้อง ไม่มีดิสก์ · ผู้มีสิทธิ์ดูภาพ: เจ้าหน้าที่ IV และทีมที่จะรับ asset</li>
+        <li>จาก Miro: IV ซื้อจอสัมผัส (มีกล้อง) 32" · INN ซื้ออุปกรณ์ 5 ชุดสำหรับ Camping</li>
+      </ul>
+      <h4>รอ / งานถัดไป</h4>
+      <ul>
+        <li>รอทีมหลังบ้าน: local server IV + sub domain · ตัวอย่างข้อความจากกล่อง V1 (ได้แล้วปรับตัวรับ 1 วัน) · คำตอบชุดคำถาม</li>
+        <li>เมื่อ server พร้อม: <code>docker compose up</code> → เช็ก <code>/api/health</code> → ออก key ให้กล่อง → ส่ง URL + key ให้พี่อั๋น</li>
+        <li>ระหว่างรอ: ลองรัน Docker บนเครื่องตัวเอง · ปรับหน้าจอสำหรับจอสัมผัส 32" · ส่งรายการ API ให้พี่มิ้นต์ · แผนภาพงาน B (ทีหลัง)</li>
+        <li>ยืนยันกับทีม: เรื่องบันทึกวิดีโอ (ลง memory กล้อง vs ยังเปิดตามเอกสาร) · ห้องนำร่อง (เสนอ A3-4)</li>
+      </ul>
+      <div class="next-box"><b>สถานะท้ายวัน 22 ธ.ค.:</b> push ครบทุก commit · ระบบรับข้อมูลกล้องพร้อม รอขึ้น local server ของ IV · พรุ่งนี้อัปเดตตามคำตอบทีมหลังบ้าน</div>
+    </article>
+  </section>
+
 </main>
