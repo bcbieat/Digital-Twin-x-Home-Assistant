@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>A3–A4 Project Board</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -33,7 +34,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 16 ธันวาคม 2569 · แผนวันนี้ Smart Cowork ตามแผนทีมหลังบ้าน (โมเดล v85)</div>
+    <div class="date">อัปเดตล่าสุด: 23 ธันวาคม 2569 · นับคนระดับบ้าน + ขอเครื่องบน Server IV แล้ว (โมเดล v86)</div>
   </header>
 
   <div class="stats">
@@ -1453,6 +1454,52 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>✓ (10:14) รันระบบ <code>server/</code> ด้วย Docker จริงครั้งแรก บนเครื่อง Windows (Docker Desktop 29.10, WSL 3.0.5): build ผ่าน · db/api/backup/web ขึ้นครบ · <code>/api/health</code> ok · กล่องจำลองส่ง <code>strRes "3"</code> ด้วย <code>?key=</code> → occupancy ทั้งบ้าน = 3 · ไม่มี key → 401 · backup รอบแรกสร้างไฟล์ <code>.sql.gz</code> สำเร็จ · พร้อมติดตั้งบน server IV ด้วยคำสั่งชุดเดียวกัน</li>
       </ul>
       <div class="next-box"><b>หมายเหตุ:</b> โหมดรายห้องยังเก็บไว้ใน config เผื่อบ้านอื่นที่กล้องแยกห้องได้</div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">23 ธันวาคม 2569 · นับคนระดับบ้าน + ทดสอบระบบ + ขอเครื่องบน Server IV (โมเดล v86)</span></div>
+    <article class="daily">
+      <h3>งานตามแผนเสร็จครบ: Digital Twin นับคนทั้งบ้านตามกล่อง V1 จริง · รันระบบด้วย Docker จริงครั้งแรก · ทดสอบและแก้บัค 11 จุด · Server เครื่องที่ 2 ของ IV พร้อม และส่งคำขอใช้เครื่องแล้ว</h3>
+      <div class="readiness-grid" aria-label="ผลงานวันที่ 23 ธันวาคม">
+        <div class="readiness ready"><small>Digital Twin</small><strong>คนระดับบ้าน</strong><p>ใช้ค่ามากสุดของ 2 กล้องทุกหน้า · กฎปิดไฟ/แอร์เองแบบทั้งบ้าน · โหมดจอสัมผัส 32"</p></div>
+        <div class="readiness ready"><small>ทดสอบระบบ</small><strong>แก้บัค 11 จุด</strong><p>เมื่อต่อข้อมูลจริง ค่าที่ยังไม่มีแสดง "—" หรือ "ยังไม่ได้เชื่อมต่อ" ไม่เอาค่าเดโมมาแสดงปน</p></div>
+        <div class="readiness pending"><small>Server IV</small><strong>คำขอ #5 รออนุมัติ</strong><p>2 vCPU · RAM 4 GB · ดิสก์ 60 GB · Ubuntu 24.04</p></div>
+        <div class="readiness pending"><small>เว็บ demo (Vercel)</small><strong>ใช้ได้ · พื้นที่เต็ม 10 GB</strong><p>Demo เปิดได้และเป็นเวอร์ชันล่าสุด · การ deploy ครั้งต่อไปอาจติดจนกว่าพื้นที่จะลด</p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>Commits (23 ธ.ค.)</small><strong>14 (ไม่รวมสรุปนี้)</strong></div>
+        <div class="week-meta-card"><small>ระบบทดลอง</small><strong>Docker บนเครื่อง Windows</strong></div>
+        <div class="week-meta-card"><small>เอกสาร</small><strong>SERVER_IV.md · DASHBOARD_EXTRAS.md</strong></div>
+      </div>
+      <h4>1. ทดสอบระบบและแก้บัค</h4>
+      <ul>
+        <li>✓ อุปกรณ์ที่ยังไม่ต่อ (ไฟ, แอร์, ทีวี, มิเตอร์, เซนเซอร์, Edge) ไม่ขึ้นว่าออนไลน์ และไม่แจ้งเตือนผิด</li>
+        <li>✓ กล้องที่เงียบ = ว่าง กฎปิดเองจึงทำงานต่อ · เวลาในกล่องคลาดเคลื่อนไม่ทำให้นับคนผิด</li>
+        <li>✓ สำรองข้อมูลไม่สำเร็จจะแจ้งชัด เก็บไฟล์เก่าไว้ และลองใหม่ทุก 10 นาที</li>
+        <li>✓ หน้า Signage, heatmap, หน้าแอร์ และหน้าพลังงาน/ค่าไฟ แสดงเฉพาะค่าจริงเมื่อต่อ server · ปุ่มและแถบบนมือถือไม่ทับกัน</li>
+        <li>✓ API: ใช้รหัสสำหรับอ่านข้อมูล (<code>READ_API_KEY</code>) กับหน้าเว็บได้ · ข้อมูลที่ส่งมาผิดรูปแบบได้คำตอบ 400 พร้อมเหตุผล</li>
+        <li>✓ แก้หน้าเว็บขึ้น 502 หลังอัปเดต API (<code>nginx.conf</code>) · ไฟล์ server ใช้งานได้เมื่อ clone บน Windows</li>
+        <li>ยังไม่ได้ทดสอบ: แอร์/มิเตอร์จริง · จอสัมผัส 32" และจอ Signage เครื่องจริง</li>
+      </ul>
+      <h4>2. Server IV</h4>
+      <ul>
+        <li>✓ พี่อั๋นแจ้ง: Server เครื่องที่ 2 ติดตั้งเสร็จและเปิดใช้งานแล้ววันนี้</li>
+        <li>✓ ส่งคำขอเครื่องใหม่ (คำขอ #5 โครงการ IV Digital Twin A3-4) · ขอ IP คงที่, พอร์ต 8080, SSH และที่เก็บไฟล์สำรองบนอีกเครื่อง</li>
+      </ul>
+      <h4>3. เว็บ demo บน Vercel</h4>
+      <ul>
+        <li>✓ ลดขนาดต่อการ deploy จาก 15.3 เหลือ 12.3 MB (ตัด <code>reference_buildings/</code> ที่ไม่มีหน้าไหนใช้) · มีผลตั้งแต่ deploy ครั้งถัดไป</li>
+        <li>ต้องตั้งใน Vercel: Deployment Retention Policy เหลือ 7 วัน เพื่อลบเวอร์ชันเก่าและคืนพื้นที่</li>
+      </ul>
+      <h4>รอ / งานถัดไป</h4>
+      <ul>
+        <li>รออนุมัติคำขอ #5 → ติดตั้ง Docker → นำระบบขึ้น → เช็ก <code>/api/health</code> → สร้าง key ให้กล่อง → ส่ง URL + key ให้พี่อั๋น</li>
+        <li>รอคำตอบพี่อั๋น: กล่อง V1 ส่งข้อมูลทุกกี่วินาที (ถ้าห่างเกิน 60 วินาที จำนวนคนจะตกเป็น 0 ทั้งที่ยังมีคนอยู่)</li>
+        <li>พี่มิ้นต์: ส่งรายการ API · ถามว่าระบบเช็คอินอยู่ในเครือข่ายของ IV หรือไม่ (ถ้าอยู่นอก ต้องเปิดให้เข้าจากข้างนอกพร้อม HTTPS และรหัสอ่าน)</li>
+        <li>อ.ดอน ผูก sub domain หลัง server พร้อม · แผนภาพงาน B (ทีหลัง)</li>
+      </ul>
+      <div class="next-box"><b>สถานะท้ายวัน 23 ธ.ค.:</b> งานตามแผนเสร็จครบ · รออนุมัติเครื่องบน Server IV แล้วเริ่มติดตั้ง · push ครบทุก commit</div>
     </article>
   </section>
 
