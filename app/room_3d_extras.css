@@ -649,6 +649,28 @@ body.xs-touch .xs-filters button,body.xs-touch .xs-al-chips button{min-height:44
 body.xs-touch .itabs button{min-height:44px}
 body.xs-touch .panel-toggle{min-height:44px}
 
+/* temperature legend: clear of the quick bar */
+@media(min-width:861px){.stage .heat-legend{bottom:76px}body.xs-touch .stage .heat-legend{bottom:88px}}
+/* switches keep their look; an invisible edge makes the tap area ≥ 44 px */
+body.xs-touch .toggle{position:relative}
+body.xs-touch .toggle:after{content:'';position:absolute;inset:-7px -4px}
+body.xs-touch .xs-tog:after{content:'';position:absolute;inset:-12px -4px}
+body.xs-touch .xs-occ-byp{min-height:44px}
+body.xs-touch .xs-ib,body.xs-touch .xs-occ-n.sm .xs-ib{width:44px;height:44px}
+body.xs-touch .xs-ib svg{width:18px;height:18px}
+body.xs-touch .xs-rule{grid-template-columns:44px 126px 112px 1fr 44px 44px}
+body.xs-touch .xs-rule input[type=time],body.xs-touch .xs-rule select{height:44px;font-size:14px}
+body.xs-touch .xs-link{min-height:44px;padding:0 10px;font-size:13px}
+body.xs-touch .xs-td-link{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-size:13px}
+@media(max-width:860px){
+  body.xs-touch .xs-rule{grid-template-columns:44px 1fr 1fr 44px 44px}
+  /* phone: quick bar at the bottom, map toolbar right above it, room bar above both */
+  body.xs-touch .xs-quickbar{bottom:10px}
+  body.xs-touch .stage .map-toolbar{bottom:80px}
+  body.xs-touch .xs-roomnav{bottom:152px}
+  body.xs-touch .heat-legend{top:142px}
+}
+
 /* ---------- feeds that are not connected yet (village_data_source connected()) ---------- */
 .xs-sys.part{border-color:rgba(143,174,184,.45);background:rgba(143,174,184,.08);color:#c3d5db}.xs-sys.part i{background:#8faeb8;box-shadow:none}
 .xs-hw.nc{background:rgba(143,174,184,.14);color:#b6c9d0}
