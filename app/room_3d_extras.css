@@ -648,3 +648,10 @@ body.xs-touch button:active{filter:brightness(1.25)}
 body.xs-touch .xs-filters button,body.xs-touch .xs-al-chips button{min-height:44px;padding-left:14px;padding-right:14px;font-size:13px}
 body.xs-touch .itabs button{min-height:44px}
 body.xs-touch .panel-toggle{min-height:44px}
+
+/* ---------- feeds that are not connected yet (village_data_source connected()) ---------- */
+.xs-sys.part{border-color:rgba(143,174,184,.45);background:rgba(143,174,184,.08);color:#c3d5db}.xs-sys.part i{background:#8faeb8;box-shadow:none}
+.xs-hw.nc{background:rgba(143,174,184,.14);color:#b6c9d0}
+.device-row.xs-nc .toggle{opacity:.4;cursor:not-allowed}
+body.xs-nofeed .equipment-pin:is(.pin-light,.pin-ac,.pin-tv,.pin-breaker) i{color:#8a9ba3!important;filter:none!important}
+body.xs-nofeed .xs-quickbar [data-q]{opacity:.45}

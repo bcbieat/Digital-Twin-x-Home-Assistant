@@ -58,10 +58,15 @@
   const HIST={};         // room -> [{m, t, hum}] from your backend (optional)
   let CAMS=null,BOOKINGS=null,DETS=null; // fill from your backend (optional)
   const HIST_PEOPLE={};  // room -> [{h, avg, max}] from your backend (optional)
+  /* which feeds exist on this server. missing = never answered yet, or 404 (feature not installed): the page says "not connected yet".
+     A feed that worked before, or fails any other way (500, network), counts as connected, so its loss still raises an alert. */
+  const FEED={ha:{},edge:{},people:{},bookings:{}};
+  const note=(k,status)=>{const f=FEED[k];if(status>=200&&status<300)f.ok=true;f.status=status};
+  const connected=k=>{const f=FEED[k];return !!f.ok||(f.status!==undefined&&f.status!==404)};
   let lastOk=0,lastErr='',EDGE=null,edgeAt=0,camsAt=0;  // EDGE: last heartbeat from GET /api/edge/status?house=a3-4
   async function poll(){
     try{
-      const r=await fetch(api('/api/ha/states'),{cache:'no-store'});
+      const r=await fetch(api('/api/ha/states'),{cache:'no-store'}).catch(e=>{note('ha',0);throw e});note('ha',r.status);
       if(!r.ok)throw new Error('HTTP '+r.status);
       (await r.json()).forEach(e=>S[e.entity_id]=e);
       lastOk=Date.now();
@@ -72,25 +77,25 @@
         ac[k]={set:+e.attributes.temperature||25,mode:e.state==='off'?'cool':e.state,room:+e.attributes.current_temperature||undefined}});
       window.VillageExtras&&window.VillageExtras.pushState({house:HOUSE_ID,devices,ac});
       lastErr='';
-    }catch(e){lastErr=String(e&&e.message||e);console.warn('village data source: poll failed',e)}
+    }catch(e){lastErr=String(e&&e.message||e);if(connected('ha'))console.warn('village data source: poll failed',e)}
   }
   setInterval(poll,5000);poll();
-  async function pollEdge(){try{const r=await fetch(api('/api/edge/status'),{cache:'no-store'});if(r.ok){EDGE=await r.json();edgeAt=Date.now()}}catch(e){}}
+  async function pollEdge(){try{const r=await fetch(api('/api/edge/status'),{cache:'no-store'});note('edge',r.status);if(r.ok){EDGE=await r.json();edgeAt=Date.now()}}catch(e){note('edge',0)}}
   setInterval(pollEdge,30000);pollEdge();
   // history, cameras and bookings (API v1: docs/API_V1.md); anything that fails keeps the demo values
-  const getJSON=async p=>{try{const r=await fetch(api(p),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}};
+  const getJSON=async(p,feed)=>{try{const r=await fetch(api(p),{cache:'no-store'});if(feed)note(feed,r.status);return r.ok?await r.json():null}catch(e){if(feed)note(feed,0);return null}};
   const ROOMS_WITH_SENSOR=(HOUSE.cameras||[]).map(c=>c.room);
   const HOUSE_LEVEL=((HOUSE.occupancy||{}).mode)==='house';
   async function pollSlow(){
     for(const r of ROOMS_WITH_SENSOR){const c=await getJSON(`/api/history?room=${r}&kind=climate`);if(Array.isArray(c))HIST[r]=c;
       const p=await getJSON(`/api/history?room=${r}&kind=people`);if(Array.isArray(p))HIST_PEOPLE[r]=p}
     if(HOUSE_LEVEL){const p=await getJSON('/api/history?room=HOUSE&kind=people');if(Array.isArray(p))HIST_PEOPLE.HOUSE=p}
-    const b=await getJSON('/api/bookings/today');if(Array.isArray(b))BOOKINGS=b;
+    const b=await getJSON('/api/bookings/today','bookings');if(Array.isArray(b))BOOKINGS=b;
   }
   async function pollCams(){const c=await getJSON('/api/cameras');if(Array.isArray(c)){CAMS=c;camsAt=Date.now()}}
   // people per room from the IV server database (server/: V1 camera box → POST /api/v1/ingest); wins over HA entities when present
   let OCC=null,occAt=0;
-  async function pollOcc(){const o=await getJSON('/api/v1/occupancy');if(o&&Array.isArray(o.rooms)){OCC=o;occAt=Date.now();lastOk=Math.max(lastOk,occAt)}}
+  async function pollOcc(){const o=await getJSON('/api/v1/occupancy','people');if(o&&Array.isArray(o.rooms)){OCC=o;occAt=Date.now();lastOk=Math.max(lastOk,occAt)}}
   setInterval(pollOcc,5000);pollOcc();
   setInterval(pollSlow,5*60000);pollSlow();setInterval(pollCams,15000);pollCams();
   const num=id=>id&&S[id]&&!isNaN(+S[id].state)?+S[id].state:null;
@@ -196,6 +201,8 @@
       return{id:EDGE.edge,site:EDGE.site,serverOk:age<90,lastSync:age,queue:(EDGE.heartbeat&&EDGE.heartbeat.queue)||0,latency:null,sw:'Home Assistant · Zigbee2MQTT',model:(HOUSE.edge&&HOUSE.edge.model)||'Edge',acLink:ENTITY.acLink};
     },
     // zigbeeDevices(): read Zigbee2MQTT bridge/devices (linkquality, last_seen) through the backend.
+    // false = this server does not have the feed yet → panels say "not connected yet" instead of raising alerts
+    connected(){return{ha:connected('ha'),edge:connected('edge'),people:connected('people')||connected('ha'),bookings:connected('bookings'),detections:!!DETS}},
     // connection state for the red "no connection" banner: ok = a states poll succeeded in the last 30 s
     status(){return{ok:lastOk>0&&Date.now()-lastOk<30000,lastOk,error:lastErr}},   // a states poll or an occupancy poll counts
   };
