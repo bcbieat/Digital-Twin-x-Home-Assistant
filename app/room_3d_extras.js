@@ -20,12 +20,17 @@ const HOUSE_TAG=HOUSE.id.toUpperCase(); // 'A3-4' in labels
 const roomName=r=>r==='HOUSE'?T('Whole house','ทั้งบ้าน'):r==='TRANSITION'?T('Transition','ทางเชื่อม'):T('Room ','ห้อง ')+r;
 
 /* ---------- settings (11: remembered in this browser) ---------- */
-const DEF={hwOnly:false,filter:'all',labels:false,roomTags:true,groups:{light:true,device:true,sensor:true},dayMode:'manual',night:false,heat:false,quickbar:true,welcomed:false};
+const DEF={hwOnly:false,filter:'all',labels:false,roomTags:true,groups:{light:true,device:true,sensor:true},dayMode:'manual',night:false,heat:false,quickbar:true,welcomed:false,touch:'auto'};
 /* stored per house, so two houses opened in one browser never mix settings; the old single key is read once for A3-4 */
 const KEY_S='iv-extras:'+HOUSE.id,KEY_ACT='iv-activity:'+HOUSE.id;
 const lsGet=(k,old)=>{try{const v=localStorage.getItem(k);if(v!=null)return v;if(HOUSE.id==='a3-4')return localStorage.getItem(old)}catch(e){}return null};
 let S;try{S=Object.assign({},DEF,JSON.parse(lsGet(KEY_S,'iv-extras')||'{}'));S.groups=Object.assign({},DEF.groups,S.groups||{})}catch(e){S=JSON.parse(JSON.stringify(DEF))}
 function save(){try{localStorage.setItem(KEY_S,JSON.stringify(S))}catch(e){}}
+/* touch screen mode (32" touch screen at IV): bigger tap targets. ?touch=1 / ?touch=0 beats the saved choice; auto = finger is the main pointer */
+const TOUCH_Q=new URLSearchParams(location.search).get('touch');
+const touchOn=()=>TOUCH_Q==='1'?true:TOUCH_Q==='0'?false:S.touch==='on'?true:S.touch==='off'?false:matchMedia('(pointer:coarse)').matches;
+function applyTouch(){document.body.classList.toggle('xs-touch',touchOn());try{fitQuickbar()}catch(e){}}
+try{matchMedia('(pointer:coarse)').addEventListener('change',()=>applyTouch())}catch(e){}
 
 /* ---------- icons ---------- */
 const I={
@@ -170,7 +175,7 @@ function buildUI(){
   document.body.appendChild(el('<div id="xs-modal" class="xs-modal" hidden><div class="xs-modal-card" role="dialog" aria-modal="true"></div></div>'));
   $('#xs-modal').addEventListener('click',e=>{if(e.target.id==='xs-modal')Modal.close()});
   // settings popover
-  document.body.appendChild(el('<div id="xs-settings" class="xs-settings" hidden></div>'));
+  document.body.appendChild(el('<div id="xs-settings" class="xs-settings" hidden></div>'));applyTouch();
   document.addEventListener('click',e=>{if(!e.target.closest('#xs-settings,#xs-settings-btn,#xs-wx'))Settings.close()});
   // ask popover (8)
   const sb=$('.topbar-search');if(sb){sb.style.position='relative';sb.appendChild(el('<div id="xs-ask" class="xs-ask" hidden></div>'))}
@@ -364,6 +369,9 @@ const Settings={
      <div class="xs-sl">${T('Day / night','กลางวัน / กลางคืน')}</div>
      <div class="xs-seg">${['auto','day','night'].map(v=>`<button type="button" data-day="${v}" class="${dm===v?'active':''}">${v==='auto'?I.history+T('Auto','อัตโนมัติ'):v==='day'?I.sun+T('Day','กลางวัน'):I.moon+T('Night','กลางคืน')}</button>`).join('')}</div>
      <small class="xs-note">${T('Auto follows the real clock: night 18:00–06:00','อัตโนมัติเปลี่ยนตามเวลาจริง: กลางคืน 18:00–06:00')}</small>
+     <div class="xs-sl">${T('Touch screen','จอสัมผัส')}</div>
+     <div class="xs-seg">${['auto','on','off'].map(v=>`<button type="button" data-touch="${v}" class="${(S.touch||'auto')===v?'active':''}">${v==='auto'?T('Auto','อัตโนมัติ'):v==='on'?T('Big buttons','ปุ่มใหญ่'):T('Off','ปิด')}</button>`).join('')}</div>
+     <small class="xs-note">${TOUCH_Q?T('Set by ?touch= in the link','ตั้งจาก ?touch= ในลิงก์'):T('Bigger buttons for finger taps · auto turns on for touch screens','ปุ่มใหญ่ขึ้นสำหรับกดด้วยนิ้ว · อัตโนมัติจะเปิดเองเมื่อเป็นจอสัมผัส')}</small>
      <div class="xs-sl">${T('Labels','ป้ายชื่อ')}</div>
      ${chk('xs-o-labels',S.labels,T('Always show device names','แสดงชื่ออุปกรณ์ตลอด'),T('Otherwise on hover / tap','ถ้าปิด ชื่อขึ้นเมื่อชี้หรือแตะ'))}
      ${chk('xs-o-rooms',S.roomTags,T('Room names + temperature','ชื่อห้อง + อุณหภูมิ/ความชื้น'))}
@@ -386,12 +394,13 @@ const Settings={
     p.hidden=false;$('#xs-settings-btn')?.classList.add('active');
     $('#xs-set-x').onclick=()=>this.close();
     $$('[data-day]',p).forEach(b=>b.onclick=()=>{Day.set(b.dataset.day);this.open()});
+    $$('[data-touch]',p).forEach(b=>b.onclick=()=>{S.touch=b.dataset.touch;save();applyTouch();this.open()});
     const bind=(id,fn)=>{$('#'+id).onchange=e=>{fn(e.target.checked);save();applyPinClasses();renderQuickbar()}};
     bind('xs-o-labels',v=>S.labels=v);bind('xs-o-hw',v=>S.hwOnly=v);
     const sim=(id,fn)=>{$('#'+id).onchange=e=>{fn(e.target.checked);meterTick()}};
     sim('xs-s-acfail',v=>{Sim.acFail.acA4=v;if(active('acA4'))acOnAt.acA4=Date.now();else if(v){setDev('acA4',true);refresh()}});sim('xs-s-meteroff',v=>Sim.meterOff.A4=v);sim('xs-s-load',v=>Sim.highLoad.A3=v);sim('xs-s-after',v=>Sim.afterHours=v);sim('xs-s-sensoroff',v=>Sim.sensorOff.A4=v);sim('xs-s-hot',v=>Sim.hot.A4=v);sim('xs-s-edgeoff',v=>Sim.edgeOff=v);sim('xs-s-camoff',v=>Sim.camOff[2]=v);sim('xs-s-lightfail',v=>{Sim.lightFail.lightA4=v;if(v&&!active('lightA4'))act('device',()=>{setDev('lightA4',true);refresh()});lightOnAt.lightA4=Date.now()});bind('xs-o-rooms',v=>S.roomTags=v);bind('xs-o-quick',v=>S.quickbar=v);
     ['light','device','sensor'].forEach(g=>bind('xs-o-g-'+g,v=>S.groups[g]=v));
-    $('#xs-reset').onclick=()=>{const w=S.welcomed;S=JSON.parse(JSON.stringify(DEF));S.welcomed=w;save();Day.set('day');try{setHeatmap(false)}catch(e){}applyPinClasses();renderQuickbar();this.open();toast(T('Display settings reset','คืนค่าการแสดงผลแล้ว'))};
+    $('#xs-reset').onclick=()=>{const w=S.welcomed;S=JSON.parse(JSON.stringify(DEF));S.welcomed=w;save();applyTouch();Day.set('day');try{setHeatmap(false)}catch(e){}applyPinClasses();renderQuickbar();this.open();toast(T('Display settings reset','คืนค่าการแสดงผลแล้ว'))};
     // place under the button / weather chip
     const anchor=$('#xs-settings-btn');const r=anchor.getBoundingClientRect();const w=280;
     if(window.innerWidth<=860){p.style.left='8px';p.style.right='8px';p.style.top='auto';p.style.bottom='8px';p.style.width='auto'}

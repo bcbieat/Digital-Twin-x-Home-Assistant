@@ -615,3 +615,36 @@ a.xs-btn{text-decoration:none}
 
 /* house mode: one people card across the panel */
 .xs-occ-grid.one{grid-template-columns:1fr}
+
+/* ---------- touch screen mode (body.xs-touch): tap targets ≥ 44 px, 48 px for the main toolbar ---------- */
+body.xs-touch .topbar-action{height:44px;min-width:44px}
+body.xs-touch .topbar-action svg{width:18px;height:18px}
+body.xs-touch #xs-wx,body.xs-touch #xs-sys{min-height:44px}
+body.xs-touch .map-toolbar{gap:6px;padding:7px}
+body.xs-touch .map-toolbar button{width:48px;height:48px}
+body.xs-touch .map-toolbar button svg{width:20px;height:20px}
+body.xs-touch .map-toolbar.xs-tbs button{width:44px;height:44px}
+body.xs-touch .map-toolbar.xs-tbs2 button{width:44px;height:44px}
+body.xs-touch .equipment-pin,body.xs-touch .equipment-pin.selected{width:44px;height:44px}
+body.xs-touch .equipment-pin i,body.xs-touch .equipment-pin i svg{width:22px;height:22px}
+body.xs-touch .equipment-pin span strong{font-size:11px}
+body.xs-touch .equipment-pin span small{font-size:10px}
+body.xs-touch .xs-campin{width:48px;height:48px}
+body.xs-touch .xs-room{padding:7px 12px;min-height:48px}
+body.xs-touch .toggle{width:56px;height:32px;padding:3px}
+body.xs-touch .toggle:before{width:24px;height:24px}
+body.xs-touch .toggle[aria-pressed=true]:before{transform:translateX(24px)}
+body.xs-touch .xs-quickbar{padding:6px;gap:6px;bottom:16px}
+body.xs-touch .xs-quickbar button{height:48px;padding:0 16px;font-size:14px}
+body.xs-touch .view-tools button{min-height:44px;padding:10px 14px;font-size:12px}
+body.xs-touch .xs-btn,body.xs-touch .xs-x,body.xs-touch .xs-seg button,body.xs-touch .xs-tabs button{min-height:44px}
+body.xs-touch .xs-x{min-width:44px}
+body.xs-touch .xs-sw,body.xs-touch .xs-check{min-height:44px;align-items:center}
+body.xs-touch .xs-sw input,body.xs-touch .xs-check input{width:22px;height:22px}
+body.xs-touch .inspector .device-row{min-height:52px}
+body.xs-touch input[type=range]{height:32px}
+/* no hover on touch: keep pressed feedback instead */
+body.xs-touch button:active{filter:brightness(1.25)}
+body.xs-touch .xs-filters button,body.xs-touch .xs-al-chips button{min-height:44px;padding-left:14px;padding-right:14px;font-size:13px}
+body.xs-touch .itabs button{min-height:44px}
+body.xs-touch .panel-toggle{min-height:44px}
