@@ -158,7 +158,7 @@
   /* ---- 4. readings the dashboard asks for ---- */
   window.VillageDataSource={
     meter(room){
-      const m=ENTITY.meter[room];if(Date.now()-lastOk>60000)return{offline:true};
+      const m=ENTITY.meter[room];if(Date.now()-lastHa>60000)return{offline:true};
       const V=num(m.voltage),A=num(m.current),W=num(m.power),PF=num(m.pf)??.95,acW=num(m.acPower)??0;
       if(V==null||W==null)return{offline:true};          // sensor unavailable: show it, never a demo value
       if(V<20)return{V:0,A:0,W:0,PF:0,acW:0,other:0,pct:0,outage:true};
@@ -169,7 +169,7 @@
       if(!acEntity(k))return{st:'nodata',w:0};             // AC state never received, or unavailable
       const room=(HOUSE.devices.find(d=>d.key===k)||{}).room||(k==='acA3'?'A3':'A4'),w=num(ENTITY.meter[room].acPower);
       const on=acEntity(k).state!=='off';
-      if(!on)return{st:'off',w:0};if(w==null||Date.now()-lastOk>60000)return{st:'nodata',w:0};
+      if(!on)return{st:'off',w:0};if(w==null||Date.now()-lastHa>60000)return{st:'nodata',w:0};
       return w>500?{st:'comp',w}:w>40?{st:'fan',w}:{st:'fail',w};
     },
     // what the AC entity reports, for the AC card: null = not known. on/set/mode/fan are never filled in with a guess.

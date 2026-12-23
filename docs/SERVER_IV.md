@@ -24,7 +24,7 @@ docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 
 
 - เว็บ Digital Twin: `https://<sub domain>/` · หน้า Signage: `/app/signage.html?source=api&kiosk` (ต้องมี `?source=api` ไม่งั้นจอแสดงข้อมูลจำลอง · ค่าที่ยังไม่ได้ต่อขึ้น "—" หรือ "ยังไม่ได้เชื่อมต่อ")
 - อ่านข้อมูลจาก server นี้: `https://<sub domain>/app/room_3d_preview_v2.html?source=api`
-- อัปเดต: `git pull && docker compose up -d --build` · ข้อมูลอยู่ใน volume `pgdata` ไม่หายเมื่อ rebuild
+- อัปเดต: `git pull && docker compose up -d --build && docker compose restart web` (บรรทัดท้ายให้เว็บอ่านค่าตั้งใหม่) · ข้อมูลอยู่ใน volume `pgdata` ไม่หายเมื่อ rebuild
 - **สำรองอัตโนมัติทุกวัน** (service `backup`): 02:30 น. + ครั้งแรกตอนเริ่มระบบ → `server/backups/iv_twin_YYYY-MM-DD_HHMM.sql.gz` เก็บ 14 วัน (ตั้งใน `.env`: `BACKUP_AT`, `BACKUP_KEEP_DAYS`, `BACKUP_DIR` — แนะนำชี้ไปดิสก์อีกลูกหรือ network share เผื่อเครื่องเสีย)
 - สำรองเดี๋ยวนี้: `docker compose exec backup sh /backup.sh now` · ดูผล: `docker compose logs backup`
 - กู้คืน: `gunzip -c backups/<ไฟล์>.sql.gz | docker compose exec -T db psql -U iv -d iv_twin`

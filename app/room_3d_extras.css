@@ -683,3 +683,4 @@ body.xs-nofeed .xs-quickbar [data-q]{opacity:.45}
 #selected-card button:disabled{opacity:.45;cursor:not-allowed}
 body.xs-touch .dash-stepper-actions button{width:44px;height:44px}
 body.xs-touch .dash-pills button,body.xs-touch .dash-action,body.xs-touch .dash-link{min-height:44px}
+.xs-btn[hidden]{display:none}

@@ -425,9 +425,20 @@ function renderWx(){const b=$('#xs-wx');if(!b)return;const w=weatherNow(),n=new 
 
 /* ---------- 3: energy panel ---------- */
 const Energy={tab:'today',
-  open(tab){this.tab=tab||this.tab;Modal.open('<div id="xs-energy"></div>','xs-energy-card');this.render()},
+  open(tab){this.tab=tab||this.tab;Modal.open('<div id="xs-energy"></div>','xs-energy-card');this.render();clearInterval(this.iv);if(noKwh())this.iv=setInterval(()=>{if($('#xs-energy'))this.renderNow();else clearInterval(this.iv)},5000)},
+  /* real source without day totals: only what the meters report now. No kWh, cost, charts or CSV made from the demo day. */
+  renderNow(){
+    const box=$('#xs-energy');if(!box)return;const nc=!linked('ha'),R=['A3','A4'].map(r=>[r,meter(r)||{offline:true}]),ok=R.filter(([,m])=>!m.offline),W=ok.reduce((a,[,m])=>a+(m.W||0),0),miss=R.filter(([,m])=>m.offline).map(([r])=>r);
+    const kpi=(l,v,u,sub,c='')=>`<div class="xs-kpi ${c}"><small>${l}</small><b>${v}${v==='—'?'':`<em>${u}</em>`}</b><span>${sub}</span></div>`;
+    const html=`<div class="xs-mh"><div><small>${T('Energy & cost','พลังงานและค่าไฟ')} · ${srcBadge(['meter'])}</small><h3>${T('Room A3 / A4','ห้อง A3 / A4')}</h3></div><div class="xs-mh-r"><button class="xs-x" data-close aria-label="${T('Close','ปิด')}">${I.x}</button></div></div>
+      <div class="xs-kpis three">${kpi(T('Using now','ใช้อยู่ตอนนี้'),ok.length?fmt(W/1000,2):'—','kW',nc?T('meters not connected yet','ยังไม่ได้เชื่อมต่อมิเตอร์'):!ok.length?T('no meter data','ไม่มีข้อมูลมิเตอร์'):miss.length?T(`without board ${miss[0]} (no data)`,`ไม่รวมตู้ ${miss[0]} (ไม่มีข้อมูล)`):T('from the 2 meters','จากมิเตอร์ 2 ตัว'),'big')}
+       ${kpi(T('Used today','ใช้ไปวันนี้'),'—','',T('no daily total yet','ยังไม่มียอดรายวัน'))}${kpi(T('Cost today','ค่าไฟวันนี้'),'—','',T('needs the daily total','ต้องมียอดรายวันก่อน'))}</div>
+      <div class="xs-chart-h"><b>${T('By board, right now','แยกตามตู้ ตอนนี้')}</b></div>
+      ${R.map(([r,m])=>`<div class="xs-room-e"><span>${r==='A3'?T('Board A3','ตู้ A3'):T('Board A4 (A4 + transition)','ตู้ A4 (A4 + ทางเชื่อม)')}</span><b>${m.offline?'—':fmt(m.W)+' W'}</b><small>${m.offline?(nc?T('meter not connected yet','ยังไม่ได้เชื่อมต่อมิเตอร์'):T('no meter data','ไม่มีข้อมูลมิเตอร์')):m.outage?T('no power','ไม่มีไฟ'):`${T('AC','แอร์')} ${fmt(m.acW)} W · ${T('other','อื่น ๆ')} ${fmt(m.other)} W · ${m.A.toFixed(2)} A`}</small></div>`).join('')}
+      <p class="xs-tip">${T('Daily totals, cost, charts and the CSV file appear once the energy history from the meters is linked.','ยอดรายวัน ค่าไฟ กราฟ และไฟล์ CSV จะขึ้นเมื่อเชื่อมต่อประวัติพลังงานจากมิเตอร์แล้ว')}</p>`;
+    if(box._h===html)return;box._h=html;box.innerHTML=html;$$('[data-close]',box).forEach(b=>b.onclick=()=>Modal.close())},
   render(){
-    const box=$('#xs-energy');if(!box)return;
+    const box=$('#xs-energy');if(!box)return;if(noKwh())return this.renderNow();
     const today=dayAt(0),nm=nowMin(),e=dayEnergy(today,nm),ref=dayAt(-7),y=dayEnergy(ref,nm),yFull=dayEnergy(ref);const wd=ref.toLocaleDateString(TH()?'th-TH':'en-GB',{weekday:'long'});
     const live={total:meterTotals().W},diff=y.total?((e.total-y.total)/y.total*100):0;
     const cat=[['acA3',T('AC · A3 (clamp 2)','แอร์ A3 (สาย 2)'),'#3aa0ff'],['otherA3',T('Other · A3','อื่น ๆ A3'),'#8b9cff'],['acA4',T('AC · A4 (clamp 2)','แอร์ A4 (สาย 2)'),'#22c6dd'],['otherA4',T('Other · A4 + transition','อื่น ๆ A4 + ทางเชื่อม'),'#f5c542']];
@@ -678,7 +689,7 @@ function renderMeters(){
       <div class="xs-mv"><span><small>V</small>${m.V.toFixed(1)}</span><span><small>A</small>${m.A.toFixed(2)}</span><span><small>W</small>${fmt(m.W)}</span><span><small>PF</small>${m.PF.toFixed(2)}</span></div>
       <div class="xs-mload"><div class="xs-bar"><i style="width:${Math.min(100,m.pct).toFixed(1)}%"></i></div><small>${m.pct.toFixed(0)}% ${T('of MAIN 63 A','ของเมน 63 A')}</small></div>
       <div class="xs-mclamps"><div><small>${T('Clamp 1 · board total','สาย 1 · ไฟรวม')}</small><b>${fmt(m.W)} W</b></div><div class="ac-${st.st}"><small>${T('Clamp 2 · AC','สาย 2 · แอร์')}</small><b>${fmt(m.acW)} W</b><em>${acTxt}</em></div></div>
-      <div class="xs-mday">${T('Today','วันนี้')} <b>${e[r].toFixed(1)} kWh</b> · ${T('AC','แอร์')} ${e['ac'+r].toFixed(1)} kWh · ${T('compressor','คอมเพรสเซอร์')} ${e.acRun['ac'+r].toFixed(1)} ${T('h','ชม.')} · ฿${fmt(e[r]*RATE)}</div></div>`}).join('')+
+      <div class="xs-mday">${noKwh()?T('Today: no daily total yet','วันนี้: ยังไม่มียอดรายวัน'):`${T('Today','วันนี้')} <b>${e[r].toFixed(1)} kWh</b> · ${T('AC','แอร์')} ${e['ac'+r].toFixed(1)} kWh · ${T('compressor','คอมเพรสเซอร์')} ${e.acRun['ac'+r].toFixed(1)} ${T('h','ชม.')} · ฿${fmt(e[r]*RATE)}`}</div></div>`}).join('')+
     `<p class="xs-note">${T('Breaker switches below are simulated events. The real breakers are manual; the meters only report what happens.','สวิตช์เบรกเกอร์ด้านล่างเป็นการจำลองเหตุการณ์ เบรกเกอร์จริงสั่งจากระบบไม่ได้ มิเตอร์แค่รายงานสิ่งที่เกิดขึ้น')}</p>`;
 }
 
@@ -704,7 +715,7 @@ const acSent={};   // key → {at, on, st:'sent'|'ok'|'failed', error}
 window.addEventListener('village:command',e=>{const d=e.detail||{};if(ACS.includes(d.key)&&!d.kind){acSent[d.key]={at:Date.now(),on:!!d.on,st:'sent'};renderAcCard(d.key)}});
 ['ok','failed'].forEach(r=>window.addEventListener('village:command-'+r,e=>{const d=e.detail||{};if(acSent[d.key]&&(!d.house||d.house===HOUSE.id)){Object.assign(acSent[d.key],{st:r,error:d.error||''});renderAcCard(d.key)}}));
 /* a data source without dayEnergy(): the day totals would be demo figures */
-const noKwh=()=>acReal()&&!('dayEnergy' in window.VillageDataSource);
+const noKwh=()=>{const V=window.VillageDataSource;return !!V&&'acStatus' in V&&!('dayEnergy' in V)};
 const acReal=()=>'acStatus' in (window.VillageDataSource||{})&&!Replay.on;
 function acInfo(k){const V=window.VillageDataSource||{};if(!linked('ha'))return null;
   if(typeof V.acState==='function'){try{return V.acState(k)}catch(e){return null}}
@@ -720,7 +731,7 @@ function renderAcCard(k){
   const cell=(l,x)=>`<div class="dash-metric"><small>${l}</small><b>${x}</b></div>`,row=(l,x)=>`<div class="dash-detail-row"><span>${l}</span><b>${x}</b></div>`;
   const busy=!!c&&c.st==='sent'&&Date.now()-c.at<20000,can=!!i&&!busy,dis=can?'':'disabled',canSet=can&&i.on&&i.set!=null?'':'disabled';
   const cmd=!c||Date.now()-c.at>10*60e3?'':`<p class="dash-note" role="status">${hhmmOf(c.at)} · ${c.st==='failed'?T('⚠ Not delivered','⚠ สั่งไม่สำเร็จ')+(c.error?' · '+esc(c.error):''):c.st==='ok'?T('Accepted by the server','Server รับคำสั่งแล้ว'):busy?T('Sending…','กำลังส่งคำสั่ง…'):T('No answer from the server','Server ยังไม่ตอบ')}</p>`;
-  const log=('activity' in V?activity():actLog.filter(e=>e.at>=dayAt(0).getTime()).sort((a,b)=>b.at-a.at)).filter(e=>e.key===k).slice(0,4),L=SRC_LBL();
+  const log=activity().filter(e=>e.key===k).slice(0,4),L=SRC_LBL();
   const html=`<div class="dash-kicker">${T('AIR CONDITIONER','เครื่องปรับอากาศ')}</div><div class="dash-heading"><h4>${esc(devName(k))}</h4><span class="dash-status ${pill[0]}">${pill[1]}</span></div><p class="dash-sub">Mitsubishi MU-GK15VA · ${roomName(r)}</p>
     <div class="xs-hwnote ac-${nc||!i?'nodata':st.st}">${I.snow}<span><b>${T('Status','สถานะ')}</b><small>${run}</small></span></div>
     <div class="dash-grid">${cell(T('Room temperature','อุณหภูมิห้อง'),v.offline||v.t==null?D:v.t.toFixed(1)+'°C')}${cell(T('Humidity','ความชื้น'),v.offline||v.hum==null?D:v.hum+'%')}${cell(T('Power now (AC clamp)','ใช้ไฟตอนนี้ (แค้มป์แอร์)'),w==null?D:fmt(w)+' W')}${cell(T('Mode','โหมด'),!i||!i.on||!i.mode?D:esc(MODE[i.mode]||i.mode))}</div>
@@ -823,7 +834,8 @@ function demo_activity(){/* today's demo history from the day model, before this
   ['lightA3','lightA4','lightMiddle'].forEach(k=>{add(s[k][0],k,true,'wall');add(s[k][1],k,false,'wall')});
   add(s.acA3[0],'acA3',true,'schedule');add(s.acA3[1],'acA3',false,'schedule');add(s.acA4[0],'acA4',true,'schedule');add(s.acA4[1],'acA4',false,'auto');
   s.tv.forEach(r=>{add(r[0],'tv',true,'remote');add(r[1],'tv',false,'remote')});return out}
-function activity(){let base=[];try{base=DataSource.activity()||[]}catch(e){}const since=dayAt(0).getTime();const mine=actLog.filter(e=>e.at>=since);
+const noLog=()=>{const V=window.VillageDataSource;return !!V&&'acStatus' in V&&!('activity' in V)}; // the base list would be the demo day
+function activity(){let base=[];if(!noLog())try{base=DataSource.activity()||[]}catch(e){}const since=dayAt(0).getTime();const mine=actLog.filter(e=>e.at>=since);
   const first=mine.length?Math.min(...mine.map(e=>e.at)):Date.now();return [...mine,...base.filter(e=>e.at<first)].sort((a,b)=>b.at-a.at)}
 const LOG_GROUP={light:k=>LIGHTS.includes(k),ac:k=>ACS.includes(k),other:k=>!LIGHTS.includes(k)&&!ACS.includes(k)};
 const Log={f:'all',src:'all',
@@ -837,7 +849,7 @@ const Log={f:'all',src:'all',
       <div class="xs-log-sum">${Object.keys(L).filter(k=>cnt[k]).map(k=>`<button type="button" data-src="${k}" class="${this.src===k?'active':''}"><b>${cnt[k]}</b><small>${L[k]}</small></button>`).join('')}</div>
       <div class="xs-seg xs-log-f">${[['all',T('All','ทั้งหมด')],['light',T('Lights','ไฟ')],['ac',T('AC','แอร์')],['other',T('TV · other','ทีวี · อื่นๆ')]].map(([k,l])=>`<button type="button" data-f="${k}" class="${this.f===k?'active':''}">${l}</button>`).join('')}</div>
       <div class="xs-log-list">${list.length?list.map(e=>`<div class="xs-log-row ${e.on?'on':'off'}"><time>${hm2(e.at)}</time><span class="ic">${ic(e.key)}</span><b>${e.on?T('On','เปิด'):T('Off','ปิด')} ${esc(devName(e.key))}${e.set&&e.on&&ACS.includes(e.key)?` · ${e.set}°C`:''}</b><em class="src-${e.src}">${L[e.src]||e.src}</em></div>`).join(''):`<p class="xs-muted">${T('Nothing yet today.','ยังไม่มีการสั่งงานวันนี้')}</p>`}</div>
-      <div class="xs-mf"><small class="xs-muted">${T('Wall-switch presses come in from Home Assistant (state changed without a dashboard command). Before this page was opened the list is the demo day.','การกดสวิตช์ผนังมาจาก Home Assistant (สถานะเปลี่ยนโดยไม่ได้สั่งจาก dashboard) · ก่อนเปิดหน้านี้เป็นข้อมูลจำลองของวัน')}</small><button class="xs-btn" id="xs-log-wall">${T('Try: press the A3 wall switch','ลอง: กดสวิตช์ผนัง A3')}</button><button class="xs-btn primary" data-close>${T('Done','เสร็จ')}</button></div>`;
+      <div class="xs-mf"><small class="xs-muted">${T('Wall-switch presses come in from Home Assistant (state changed without a dashboard command).','การกดสวิตช์ผนังมาจาก Home Assistant (สถานะเปลี่ยนโดยไม่ได้สั่งจาก dashboard)')} ${noLog()?T('Only what happened while this page was open is listed.','แสดงเฉพาะที่เกิดขึ้นตอนเปิดหน้านี้อยู่'):T('Before this page was opened the list is the demo day.','ก่อนเปิดหน้านี้เป็นข้อมูลจำลองของวัน')}</small><button class="xs-btn" id="xs-log-wall" ${noLog()?'hidden':''}>${T('Try: press the A3 wall switch','ลอง: กดสวิตช์ผนัง A3')}</button><button class="xs-btn primary" data-close>${T('Done','เสร็จ')}</button></div>`;
     $$('[data-close]',box).forEach(b=>b.onclick=()=>Modal.close());
     $$('[data-f]',box).forEach(b=>b.onclick=()=>{this.f=b.dataset.f;this.render()});
     $$('[data-src]',box).forEach(b=>b.onclick=()=>{this.src=this.src===b.dataset.src?'all':b.dataset.src;this.render()});
@@ -849,7 +861,7 @@ const Today={
   render(){const box=$('#xs-today');if(!box)return;
     const nm=nowMin(),H=Math.floor(nm/60),hm=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.round(m%60)).padStart(2,'0')}`;
     const hm2=t=>{const d=new Date(t);return hm(d.getHours()*60+d.getMinutes())};
-    const e=dayEnergy(dayAt(0),nm),y=dayEnergy(dayAt(-7),nm),diff=Math.round(y.total?(e.total-y.total)/y.total*100:0)||0;
+    const noE=noKwh(),zero={total:0,hourly:Array(24).fill(0),acRun:{}},e=noE?zero:dayEnergy(dayAt(0),nm),y=noE?zero:dayEnergy(dayAt(-7),nm),diff=Math.round(y.total?(e.total-y.total)/y.total*100:0)||0;
     const nA=HOUSE_MODE?0:occN('A3')||0,nB=HOUSE_MODE?0:occN('A4')||0,n=HOUSE_MODE?occN('HOUSE')||0:nA+nB;
     const hA=occupancyHistory(HOUSE_MODE?'HOUSE':'A3'),hB=HOUSE_MODE?[]:occupancyHistory('A4'),ppl={},pk={};
     [...hA,...hB].forEach(o=>{ppl[o.h]=(ppl[o.h]||0)+(+o.avg||0);pk[o.h]=(pk[o.h]||0)+(+o.max||0)});
@@ -863,7 +875,7 @@ const Today={
     /* headline in one sentence */
     const parts=[n?T(`${n} ${n===1?'person':'people'} in the house`,`ในบ้านมี ${n} คน`):T('Nobody in the house','ไม่มีคนในบ้าน')];
     if(cur)parts.push(T(`${cur.title} until ${cur.end}`,`${cur.title} ถึง ${cur.end}`));else if(next)parts.push(T(`next: ${next.title} at ${next.start}`,`ถัดไป: ${next.title} ${next.start}`));else parts.push(T('no more bookings today','ไม่มีการจองแล้ววันนี้'));
-    parts.push(acOn.length?T(`AC on: ${acOn.map(k=>k.slice(2)).join(', ')}`,`แอร์เปิด: ${acOn.map(k=>k.slice(2)).join(', ')}`):T('all AC off','แอร์ปิดทั้งหมด'));
+    parts.push(acReal()&&ACS.some(k=>!acInfo(k))?T('AC state unknown','ไม่ทราบสถานะแอร์'):acOn.length?T(`AC on: ${acOn.map(k=>k.slice(2)).join(', ')}`,`แอร์เปิด: ${acOn.map(k=>k.slice(2)).join(', ')}`):T('all AC off','แอร์ปิดทั้งหมด'));
     /* timeline 06–22 */
     const h0=6,h1=22,W=640,HH=132,top=14,base=HH-18,cw=W/(h1-h0),x=h=>(h-h0)*cw;
     const maxE=Math.max(.5,...e.hourly.slice(h0,h1)),maxP=Math.max(OCC_CAP,...Object.values(ppl));
@@ -883,12 +895,12 @@ const Today={
     box.innerHTML=`<div class="xs-mh"><div><small>${T('Today','ภาพรวมวันนี้')} · ${esc(dateTxt)} · ${hm(nm)} · ${srcBadge(['occupancy','meter','roomReading','bookingsToday','activity'])}</small><h3>${esc(parts.join(' · '))}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
       <div class="xs-td-kpis">
         ${kpi('',I.person,T('People now','คนตอนนี้'),n,HOUSE_MODE?T(`whole house · peak ${peak} at ${String(peakH).padStart(2,'0')}:00`,`ทั้งบ้าน · สูงสุด ${peak} คน ${String(peakH).padStart(2,'0')}:00`):T(`A3 ${nA} · A4 ${nB} · peak ${peak} at ${String(peakH).padStart(2,'0')}:00`,`A3 ${nA} · A4 ${nB} · สูงสุด ${peak} คน ${String(peakH).padStart(2,'0')}:00`))}
-        ${kpi('energy',I.bolt,T('Energy today','ไฟฟ้าวันนี้'),`${fmt(e.total,1)}<i> kWh</i>`,`≈ ฿${fmt(e.total*RATE)} · <span class="${diff>5?'up':diff<-5?'down':''}">${diff>=0?'+':''}${fmt(diff)}%</span> ${T('vs last week','เทียบสัปดาห์ก่อน')}`)}
+        ${kpi('energy',I.bolt,T('Energy today','ไฟฟ้าวันนี้'),noE?'—':`${fmt(e.total,1)}<i> kWh</i>`,noE?T('no daily total yet','ยังไม่มียอดรายวัน'):`≈ ฿${fmt(e.total*RATE)} · <span class="${diff>5?'up':diff<-5?'down':''}">${diff>=0?'+':''}${fmt(diff)}%</span> ${T('vs last week','เทียบสัปดาห์ก่อน')}`)}
         ${kpi('climate',I.therm,T('Room temp.','อุณหภูมิห้อง'),`${tt(rA)}<i>·</i>${tt(rB)}`,T(`A3 / A4 · outside ${wx.t!=null?fmt(wx.t,1)+'°':'—'}`,`A3 / A4 · ข้างนอก ${wx.t!=null?fmt(wx.t,1)+'°':'—'}`))}
         ${kpi('alerts',I.bell,T('Open alerts','แจ้งเตือนค้าง'),al.length,bad?T(`${bad} urgent`,`ด่วน ${bad}`):al.length?T('none urgent','ไม่มีเรื่องด่วน'):T('all clear','ปกติทั้งหมด'),bad?'bad':al.length?'warn':'ok')}
-        ${kpi('log',I.snow,T('AC run time','แอร์ทำงาน'),`${fmt(acH,1)}<i> ${T('h','ชม.')}</i>`,T(`${act.length} switchings today`,`สั่งงานวันนี้ ${act.length} ครั้ง`))}
+        ${kpi('log',I.snow,T('AC run time','แอร์ทำงาน'),noE?'—':`${fmt(acH,1)}<i> ${T('h','ชม.')}</i>`,T(`${act.length} switchings today`,`สั่งงานวันนี้ ${act.length} ครั้ง`))}
       </div>
-      <div class="xs-td-sec"><div class="xs-td-h"><b>${T('Hour by hour','รายชั่วโมง')}</b><span class="xs-td-leg"><i class="e"></i>kWh <i class="p"></i>${T('people','คน')} <i class="bk"></i>${T('booking','การจอง')}</span></div>${chart}</div>
+      <div class="xs-td-sec"><div class="xs-td-h"><b>${T('Hour by hour','รายชั่วโมง')}</b><span class="xs-td-leg">${noE?'':'<i class="e"></i>kWh '}<i class="p"></i>${T('people','คน')} <i class="bk"></i>${T('booking','การจอง')}</span></div>${chart}</div>
       <div class="xs-td-grid">
         <div class="xs-td-sec"><div class="xs-td-h"><b>${T('Bookings','การจองวันนี้')}</b></div><ul class="xs-td-bk">${bkRows}</ul></div>
         <div class="xs-td-sec"><div class="xs-td-h"><b>${T('Needs attention','ต้องดูแล')}</b>${need.length?`<button type="button" class="xs-td-link" data-go="alerts">${T('All alerts','ดูทั้งหมด')}</button>`:''}</div><ul class="xs-td-need">${need.length?need.join(''):`<li class="ok"><span class="ic">${I.check}</span><span><b>${T('Nothing to do','ไม่มีอะไรต้องทำ')}</b><small>${T('No alerts, no maintenance due.','ไม่มีแจ้งเตือน ไม่มีงานบำรุงรักษาที่ถึงกำหนด')}</small></span></li>`}</ul></div>
@@ -900,6 +912,7 @@ const Today={
 /* --- CSV report (group 2) --- */
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function downloadCSV(days=30){
+  if(noKwh()){toast(T('No energy history to download yet','ยังไม่มีประวัติพลังงานให้ดาวน์โหลด'));return}
   const rows=[['date','weekday','A3_total_kWh','A3_ac_kWh','A3_other_kWh','A4_total_kWh','A4_ac_kWh','A4_other_kWh','total_kWh','ac_A3_compressor_h','ac_A4_compressor_h',`cost_THB@${RATE}`]];
   for(let i=days-1;i>=0;i--){const d=dayAt(-i),e=i===0?dayEnergy(d,nowMin()):dayEnergy(d);const f=x=>x.toFixed(2);
     rows.push([ymd(d),d.toLocaleDateString('en-GB',{weekday:'short'}),f(e.A3),f(e.acA3),f(e.otherA3),f(e.A4),f(e.acA4),f(e.otherA4),f(e.total),f(e.acRun.acA3),f(e.acRun.acA4),f(e.total*RATE)])}
@@ -961,7 +974,9 @@ function demo_acRunHours(k,since){/* compressor hours since a date, from the day
   return acHoursCache[key]=h}
 function acRunHours(k,since){try{return DataSource.acRunHours(k,since)}catch(e){return demo_acRunHours(k,since)}}
 function maintItems(){const out=[],h=health();
-  ACS.forEach(k=>{const hrs=acRunHours(k,S.maint[k]),p=hrs/MAINT_AC_H,r=k.slice(2);out.push({id:'filter-'+k,key:k,kind:'ac',icon:I.snow,title:T(`AC ${r} · clean the filter`,`แอร์ ${r} · ล้างแผ่นกรอง`),
+  const V=window.VillageDataSource,noHrs=!!V&&'acStatus' in V&&!('acRunHours' in V); /* no run-hour history: never call a filter due from the demo day */
+  ACS.forEach(k=>{if(noHrs){const r=k.slice(2);out.push({id:'filter-'+k,key:k,kind:'ac',icon:I.snow,title:T(`AC ${r} · clean the filter`,`แอร์ ${r} · ล้างแผ่นกรอง`),val:'—',p:0,st:'ok',nodata:true,sub:T('no compressor-hour history yet','ยังไม่มีข้อมูลชั่วโมงคอมเพรสเซอร์'),alert:'',detail:''});return}
+    const hrs=acRunHours(k,S.maint[k]),p=hrs/MAINT_AC_H,r=k.slice(2);out.push({id:'filter-'+k,key:k,kind:'ac',icon:I.snow,title:T(`AC ${r} · clean the filter`,`แอร์ ${r} · ล้างแผ่นกรอง`),
     val:`${Math.round(hrs)} / ${MAINT_AC_H} ${T('h','ชม.')}`,p,st:p>=1?'due':p>=.8?'soon':'ok',
     sub:T(`compressor hours since ${new Date(S.maint[k]).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`,`ชั่วโมงคอมเพรสเซอร์ตั้งแต่ ${new Date(S.maint[k]).toLocaleDateString('th-TH',{day:'numeric',month:'short'})}`),
     alert:T(`AC ${r}: filter cleaning due`,`แอร์ ${r} ถึงรอบล้างแผ่นกรอง`),detail:T(`${Math.round(hrs)} compressor hours since the last clean (every ${MAINT_AC_H} h)`,`คอมเพรสเซอร์ทำงาน ${Math.round(hrs)} ชม. ตั้งแต่ล้างครั้งก่อน (รอบละ ${MAINT_AC_H} ชม.)`),done:true})});
@@ -976,7 +991,7 @@ function maintItems(){const out=[],h=health();
   return out}
 function maintHTML(){const it=maintItems(),due=it.filter(m=>m.st!=='ok').length;
   return`<div class="xs-maint-h"><b>${due?T(`${due} to look at`,`ต้องดูแล ${due} รายการ`):T('Nothing due','ยังไม่มีรายการถึงรอบ')}</b><small>${T('From the meters (compressor hours), sensors and the Edge','คำนวณจากมิเตอร์ (ชั่วโมงคอมเพรสเซอร์) เซนเซอร์ และ Edge')}</small></div>
-   <div class="xs-maint">${it.map(m=>`<div class="xs-mi ${m.st}"><span class="ic">${m.icon}</span><div class="tx"><b>${m.title}</b><small>${esc(m.sub)}</small><div class="xs-bar ${m.st==='due'?'b':m.st==='soon'?'w':''}"><i style="width:${Math.min(100,m.p*100).toFixed(0)}%"></i></div></div><div class="vl"><b>${m.val}</b><span class="xs-pill ${m.st==='due'?'bad':m.st==='soon'?'warn':'ok'}">${m.st==='due'?T('Due','ถึงรอบ'):m.st==='soon'?T('Soon','ใกล้ถึง'):T('OK','ปกติ')}</span>${m.done?`<button type="button" class="xs-btn" data-mdone="${m.key||m.id}">${T('Done today','ทำแล้ววันนี้')}</button>`:''}</div></div>`).join('')}</div>
+   <div class="xs-maint">${it.map(m=>`<div class="xs-mi ${m.st}"><span class="ic">${m.icon}</span><div class="tx"><b>${m.title}</b><small>${esc(m.sub)}</small><div class="xs-bar ${m.st==='due'?'b':m.st==='soon'?'w':''}"><i style="width:${Math.min(100,m.p*100).toFixed(0)}%"></i></div></div><div class="vl"><b>${m.val}</b><span class="xs-pill ${m.nodata?'':m.st==='due'?'bad':m.st==='soon'?'warn':'ok'}">${m.st==='due'?T('Due','ถึงรอบ'):m.st==='soon'?T('Soon','ใกล้ถึง'):m.nodata?T('No data','ไม่มีข้อมูล'):T('OK','ปกติ')}</span>${m.done?`<button type="button" class="xs-btn" data-mdone="${m.key||m.id}">${T('Done today','ทำแล้ววันนี้')}</button>`:''}</div></div>`).join('')}</div>
    <p class="xs-note">${T(`AC filters: every ${MAINT_AC_H} compressor hours (from clamp 2). Tap "Done today" after the job to restart the count. Real data: DataSource.acRunHours(k, sinceMs).`,`แผ่นกรองแอร์: ทุก ${MAINT_AC_H} ชั่วโมงคอมเพรสเซอร์ (จากสาย 2) · ทำเสร็จแล้วกด "ทำแล้ววันนี้" เพื่อเริ่มนับใหม่ · ค่าจริง: DataSource.acRunHours(k, sinceMs)`)}</p>`}
 const Health={tab:'net',open(tab){if(tab)this.tab=tab;Modal.open('<div id="xs-health"></div>','xs-health-card');this.render();clearInterval(this.t);this.t=setInterval(()=>{if($('#xs-health'))this.render();else clearInterval(this.t)},3000)},
   render(){const box=$('#xs-health');if(!box)return;const h=health();
@@ -1179,6 +1194,7 @@ function peopleDay(){const a=occupancyHistory(HOUSE_MODE?'HOUSE':'A3'),b=HOUSE_M
   const sum=h=>((a[h]||{}).avg||0)+((b[h]||{}).avg||0);let peak=null,ph=0,used=0,waste=0;
   for(let h=0;h<=H;h++){const v=sum(h);ph+=v;if(v>0)used++;if(v>0&&(!peak||v>peak.v))peak={h,v};
     ['A3','A4'].forEach(r=>{const o=(HOUSE_MODE||r==='A3'?a:b)[h];if(o&&o.avg===0){if(h===H)waste+=active('ac'+r)?new Date().getMinutes()/60:0;else if(simAt(d,h*60+30).dev['ac'+r])waste+=1}})}
+  if(acReal()&&!('simAt' in window.VillageDataSource))waste=null; /* needs AC history */
   return{a,b,H,peak,ph,used,waste}}
 function peopleChart(){const p=peopleDay(),cap=8,mx=Math.max(cap,...p.a.map((o,h)=>o.avg+((p.b[h]||{}).avg||0)));
   const cols=[...Array(24)].map((_,h)=>{const a=(p.a[h]||{}).avg||0,b=(p.b[h]||{}).avg||0,f=h>p.H;
@@ -1190,7 +1206,7 @@ function peopleChart(){const p=peopleDay(),cap=8,mx=Math.max(cap,...p.a.map((o,h
     <div class="xs-pph-k"><div><small>${T('Busiest hour','ชั่วโมงที่คนเยอะสุด')}</small><b>${p.peak?`${hh(p.peak.h)} · ${+p.peak.v.toFixed(1)} ${T('people','คน')}`:'—'}</b></div>
       <div><small>${T('Rooms in use','มีคนใช้ห้อง')}</small><b>${p.used} ${T('h','ชม.')}</b></div>
       <div><small>${T('People-hours','คน-ชั่วโมง')}</small><b>${+p.ph.toFixed(1)}</b></div>
-      <div class="${p.waste>=1?'warn':''}"><small>${T('AC on with nobody inside','แอร์เปิดตอนไม่มีคน')}</small><b>≈ ${p.waste.toFixed(1)} ${T('h','ชม.')}</b></div></div>
+      <div class="${p.waste>=1?'warn':''}"><small>${T('AC on with nobody inside','แอร์เปิดตอนไม่มีคน')}</small><b>${p.waste==null?'—':`≈ ${p.waste.toFixed(1)} ${T('h','ชม.')}`}</b></div></div>
     <p class="xs-note">${T('Average count per hour. Hours before this page was opened are demo values; with the cameras connected they come from occupancyHistory(room).','ค่าเฉลี่ยจำนวนคนต่อชั่วโมง · ชั่วโมงก่อนเปิดหน้านี้เป็นค่าจำลอง · ตอนต่อกล้องจริงมาจาก occupancyHistory(room)')}</p>`}
 
 /* ====================== SMART COWORK: auto-off by people count (backend plan · Miro IV2026, 16 Dec) ======================
