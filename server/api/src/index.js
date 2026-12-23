@@ -39,6 +39,7 @@ function send(res, code, body) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-IV-API': String(API_VERSION), 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Api-Key' });
   res.end(body === undefined ? '' : JSON.stringify(body));
 }
+const bad = msg => Object.assign(new Error(msg), { status: 400 });   // thrown in a route → 400 with this text
 const err = (res, code, msg, extra) => send(res, code, Object.assign({ error: msg }, extra || {}));
 function readBody(req, limit = MAX_BODY) {
   return new Promise((resolve, reject) => { let size = 0; const chunks = [];
@@ -79,12 +80,15 @@ function parseBox(body, dev) {
   return { house, at: now, warning, counts: [], cams: [{ id: cam, online: !late, fps: null, conf: null, room: cameraRoom(house, cam) }], camCounts: [{ camera: cam, n, at }] };
 }
 const isBox = b => b && typeof b === 'object' && ('strRes' in b || 'equipmentName' in b || 'equipmentId' in b);
-// never keep camera images (PDPA): keep only their size
-function stripImages(b) {
-  if (!b || typeof b !== 'object') return b; const o = Array.isArray(b) ? b.slice() : Object.assign({}, b);
-  for (const k of Object.keys(o)) { const v = o[k];
+// never keep camera images (PDPA): keep only their size · also drops characters PostgreSQL cannot store (NUL, half emoji)
+const cleanText = s => s.replace(/\u0000/g, '').toWellFormed();
+function stripImages(b, depth = 0) {
+  if (typeof b === 'string') return cleanText(b); if (!b || typeof b !== 'object') return b;
+  if (depth > 20) throw bad('body is nested too deeply');
+  const o = Array.isArray(b) ? [] : {};
+  for (const k0 of Object.keys(b)) { const v = b[k0], k = cleanText(k0); if (k === '__proto__') continue;
     if (typeof v === 'string' && (/image|img|photo|picture|snapshot/i.test(k) || (v.length > 2000 && /^(data:image\/|\/9j\/|iVBOR)/.test(v)))) o[k] = `[image removed: ${v.length} chars]`;
-    else if (v && typeof v === 'object') o[k] = stripImages(v); }
+    else o[k] = stripImages(v, depth + 1); }
   return o;
 }
 
@@ -120,8 +124,10 @@ async function ingest(req, res, u) {
   if (!dev) return err(res, 401, 'unknown or disabled device key');
   let text, body; try { text = await readBody(req); body = JSON.parse(text || '{}'); } catch (e) { return err(res, e.code === 413 ? 413 : 400, e.code === 413 ? `body too large (${MAX_BODY / 1048576} MB max)` : 'body is not JSON'); }
   const batch = Array.isArray(body) ? body : [body], results = [];
-  for (const b of batch.slice(0, 500)) {
-    const { rows: [raw] } = await db.query('INSERT INTO ingest_raw (device_id, house, body) VALUES ($1,$2,$3) RETURNING id', [dev.id, (b && b.house) || dev.house, JSON.stringify(stripImages(b))]);
+  if (batch.length > 500) return err(res, 413, 'at most 500 messages per request');
+  const clean = batch.map(b => stripImages(b));   // before anything is stored: a body that cannot be read is refused as a whole
+  for (const b of clean) {
+    const { rows: [raw] } = await db.query('INSERT INTO ingest_raw (device_id, house, body) VALUES ($1,$2,$3) RETURNING id', [dev.id, b && typeof b.house === 'string' && b.house || dev.house, JSON.stringify(b)]);
     try {
       const p = parseIngest(b || {}, dev), c = await db.connect();
       try {
@@ -178,25 +184,38 @@ async function cameras(h) {
 }
 const tzDay = (h) => { const tz = (HOUSES[h] && HOUSES[h].timezone) || 'Asia/Bangkok'; const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); const off = tz === 'Asia/Bangkok' ? '+07:00' : 'Z'; return new Date(p + 'T00:00:00' + off); };
 
+/* query values: missing → default, unreadable → 400 with the reason (never a 500 or a silent default) */
+function range(u, h) {
+  const get = (k, def) => { const v = u.searchParams.get(k); if (!v) return def; const d = new Date(v); if (isNaN(d) || d.getUTCFullYear() < 2000 || d.getUTCFullYear() > 2100) throw bad(`"${k}" is not a time, e.g. 2026-12-23T00:00:00+07:00 (in a URL write + as %2B)`); return d; };
+  const to = get('to', new Date()), from = get('from', tzDay(h)), bucket = u.searchParams.get('bucket') || 'hour';
+  if (from >= to) throw bad('"from" must be before "to"');
+  if (to - from > 93 * 864e5) throw bad('at most 93 days per request');
+  if (!['10min', 'hour', 'day'].includes(bucket)) throw bad('bucket must be one of 10min, hour, day');
+  return { from, to, bucket };
+}
+const sameKey = (a, b) => crypto.timingSafeEqual(Buffer.from(sha(a)), Buffer.from(sha(b)));
+
 /* ---------- router ---------- */
 async function route(req, res) {
-  const u = new URL(req.url, 'http://x'), p = u.pathname.replace(/\/+$/, '') || '/';
+  let u; try { u = new URL('http://x' + req.url); } catch (e) { throw bad('bad URL'); }
+  const p = u.pathname.replace(/\/+$/, '') || '/';
   if (req.method === 'OPTIONS') return send(res, 204);
   if (p === '/api/health') { try { await db.query('SELECT 1'); return send(res, 200, { ok: true, db: true, api: API_VERSION, houses: Object.keys(HOUSES) }); } catch (e) { return send(res, 503, { ok: false, db: false, error: 'database unreachable' }); } }
   if (p === '/api/v1/ingest') { if (req.method !== 'POST') return err(res, 405, 'POST only'); return ingest(req, res, u); }
   if (req.method !== 'GET') return err(res, 405, 'GET only');
-  if (READ_KEY && keyOf(req, u) !== READ_KEY) return err(res, 401, 'read key required (Authorization: Bearer <READ_API_KEY>)');
+  if (READ_KEY && !sameKey(keyOf(req, u), READ_KEY)) return err(res, 401, 'read key required (Authorization: Bearer <READ_API_KEY>)');
   if (p === '/api/houses') return send(res, 200, Object.values(HOUSES).map(H => ({ id: H.id, site: H.site, name: H.name, rooms: H.rooms.map(r => r.id), capacity: H.capacity })));
   const h = needHouse(u, res); if (!h) return;
   if (p === '/api/v1/occupancy') return send(res, 200, await occupancy(h));
   if (p === '/api/v1/occupancy/history' || p === '/api/history') {
     const camParam = u.searchParams.get('camera');
     if (camParam && p === '/api/v1/occupancy/history') {
-      const to = isTime(u.searchParams.get('to')) ? new Date(u.searchParams.get('to')) : new Date(), from = isTime(u.searchParams.get('from')) ? new Date(u.searchParams.get('from')) : tzDay(h);
-      const step = u.searchParams.get('bucket') === '10min' ? 600 : u.searchParams.get('bucket') === 'day' ? 86400 : 3600;
+      const ids = HOUSES[h] ? HOUSES[h].cameras.map(c => c.id) : null, cam = /^\d{1,6}$/.test(camParam) ? +camParam : NaN;
+      if (isNaN(cam) || (ids && !ids.includes(cam))) throw bad('camera must be one of ' + (ids || ['a number']).join(', '));
+      const { from, to, bucket } = range(u, h), step = bucket === '10min' ? 600 : bucket === 'day' ? 86400 : 3600;
       const { rows } = await db.query(`SELECT to_timestamp(floor(extract(epoch FROM measured_at)/$5)*$5) AS t, round(avg(n)::numeric,1)::float AS avg, max(n) AS max, count(*)::int AS samples
-        FROM camera_counts WHERE house=$1 AND camera_id=$2 AND measured_at >= $3 AND measured_at < $4 GROUP BY 1 ORDER BY 1`, [h, +camParam, from, to, step]);
-      return send(res, 200, { house: h, camera: +camParam, bucket: u.searchParams.get('bucket') || 'hour', note: 'only times with people (the box sends nothing while the room is empty)', rows: rows.map(r => ({ t: r.t.toISOString(), avg: r.avg, max: r.max, samples: r.samples })) });
+        FROM camera_counts WHERE house=$1 AND camera_id=$2 AND measured_at >= $3 AND measured_at < $4 GROUP BY 1 ORDER BY 1`, [h, cam, from, to, step]);
+      return send(res, 200, { house: h, camera: cam, bucket, note: 'only times with people (the box sends nothing while the room is empty)', rows: rows.map(r => ({ t: r.t.toISOString(), avg: r.avg, max: r.max, samples: r.samples })) });
     }
     const room = u.searchParams.get('room'), kind = u.searchParams.get('kind') || 'people';
     if (room === 'HOUSE' && p === '/api/history' && kind === 'people') {
@@ -214,10 +233,8 @@ async function route(req, res) {
       const rows = await history(h, room, tzDay(h), new Date(), 'hour'), tz = (HOUSES[h] && HOUSES[h].timezone) || 'Asia/Bangkok';
       return send(res, 200, rows.map(r => ({ h: +new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(new Date(r.t)) % 24, avg: r.avg, max: r.max })));
     }
-    const to = isTime(u.searchParams.get('to')) ? new Date(u.searchParams.get('to')) : new Date();
-    const from = isTime(u.searchParams.get('from')) ? new Date(u.searchParams.get('from')) : tzDay(h);
-    if (to - from > 93 * 864e5) return err(res, 400, 'at most 93 days per request');
-    return send(res, 200, { house: h, room, bucket: u.searchParams.get('bucket') || 'hour', rows: await history(h, room, from, to, u.searchParams.get('bucket')) });
+    const { from, to, bucket } = range(u, h);
+    return send(res, 200, { house: h, room, bucket, rows: await history(h, room, from, to, bucket) });
   }
   if (p === '/api/v1/cameras' || p === '/api/cameras') return send(res, 200, await cameras(h));
   return err(res, 404, 'no such endpoint — see docs/SERVER_IV.md');
@@ -230,7 +247,7 @@ if (require.main === module) {
   (async () => {
     for (let i = 0; ; i++) { try { await migrate(); break; } catch (e) { if (i >= 20) throw e; console.log('waiting for database…', e.message); await new Promise(r => setTimeout(r, 2000)); } }
     setInterval(cleanup, 6 * 3600e3); setInterval(() => { HOUSES = loadHouses(); }, 60e3);
-    http.createServer((req, res) => route(req, res).catch(e => { console.error(e); if (!res.headersSent) err(res, 500, 'server error'); })).listen(PORT, () =>
+    http.createServer((req, res) => route(req, res).catch(e => { if (e.status === 400) return res.headersSent || err(res, 400, e.message); console.error(e); if (!res.headersSent) err(res, 500, 'server error'); })).listen(PORT, () =>
       console.log(`Village Twin API v${API_VERSION} on :${PORT} · houses: ${Object.keys(HOUSES).join(', ') || '(none)'}${READ_KEY ? ' · read key on' : ''}`));
   })().catch(e => { console.error(e); process.exit(1); });
 }

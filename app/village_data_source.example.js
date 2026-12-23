@@ -26,6 +26,34 @@
   const BASE=(new URLSearchParams(location.search).get('api')||'').replace(/\/$/,'');
   const api=path=>BASE+path+(path.includes('?')?'&':'?')+'house='+encodeURIComponent(HOUSE_ID);   // every request names the house
 
+  /* ---- 0. read key (only when the server sets READ_API_KEY) ----
+     Entered once per screen: in the box that appears when the server answers 401, or by opening the page with #key=… at the end
+     of the address (a kiosk without a keyboard; the part after # is never sent to a server, and it is removed from the address).
+     #key= with nothing after it forgets the key. Kept in this browser only and per server, so ?api=<other server> never gets it.
+     Anyone who can use this browser can read the key: it is for reading only, never put a device key or a Home Assistant token here. */
+  const KEY_AT='iv-read-key@'+new URL(BASE||'/',location.href).origin,KEY_OK=/^[\x21-\x7e]{1,200}$/;
+  const store=(k)=>{try{if(k)localStorage.setItem(KEY_AT,k);else localStorage.removeItem(KEY_AT)}catch(e){}};
+  let KEY='';try{KEY=localStorage.getItem(KEY_AT)||''}catch(e){}
+  {const m=/(?:^#|&)key=([^&]*)/.exec(location.hash);if(m){let k='';try{k=decodeURIComponent(m[1]).trim()}catch(e){}KEY=KEY_OK.test(k)?k:'';store(KEY);history.replaceState(null,'',location.pathname+location.search)}}
+  let asked=false;
+  function askKey(){
+    if(asked||!document.body)return;asked=true;
+    const th=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q)return q!=='en';return typeof currentLang==='undefined'||currentLang==='TH'})(),t=(a,b)=>th?a:b;
+    const f=document.createElement('form');f.id='iv-key';f.setAttribute('role','dialog');f.setAttribute('aria-label',t('รหัสอ่านข้อมูล','Read key'));
+    f.style.cssText='position:fixed;z-index:9999;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100vw - 32px));padding:20px;border:1px solid #365766;border-radius:14px;background:#0a1a22;color:#e6f6f8;font:14px/1.5 sans-serif;box-shadow:0 20px 60px #000a;cursor:auto';
+    const css='box-sizing:border-box;min-height:44px;border-radius:10px;font:inherit;';
+    f.innerHTML=`<b style="font-size:16px">${t('หน้านี้ต้องใช้รหัสอ่านข้อมูล','This page needs the read key')}</b>
+      <p style="margin:6px 0 12px;color:#9db6bf">${KEY?t('รหัสที่จำไว้ใช้ไม่ได้ ใส่ใหม่อีกครั้ง','The saved key was refused. Enter it again.'):t('ขอรหัสจากผู้ดูแล server ใส่ครั้งเดียวต่อเครื่อง','Ask the server admin. Needed once per screen.')}</p>
+      <input type="password" autocomplete="off" required aria-label="${t('รหัสอ่านข้อมูล','Read key')}" style="${css}width:100%;padding:0 12px;border:1px solid #365766;background:#07131e;color:#fff">
+      <div style="display:flex;gap:8px;margin-top:12px"><button type="submit" style="${css}flex:1;border:0;background:#38c5d4;color:#03252b;font-weight:600">${t('บันทึก','Save')}</button><button type="button" style="${css}padding:0 16px;border:1px solid #365766;background:none;color:inherit">${t('ไว้ทีหลัง','Later')}</button></div>`;
+    const i=f.querySelector('input');f.addEventListener('keydown',e=>e.stopPropagation());   // typing must not trigger the 3D shortcuts
+    f.onsubmit=e=>{e.preventDefault();const k=i.value.trim();if(!KEY_OK.test(k)){i.value='';i.focus();return}store(k);location.reload()};
+    f.querySelector('[type=button]').onclick=()=>f.remove();
+    document.body.appendChild(f);
+  }
+  const go=(path,opt)=>{const o=Object.assign({cache:'no-store'},opt);if(KEY)o.headers=Object.assign({},o.headers,{Authorization:'Bearer '+KEY});
+    return fetch(api(path),o).then(r=>{if(r.status===401)askKey();return r})};
+
   /* ---- 1. map dashboard fields → your entity ids (placeholders) ---- */
   const ENTITY={
     meter:{
@@ -58,15 +86,15 @@
   const HIST={};         // room -> [{m, t, hum}] from your backend (optional)
   let CAMS=null,BOOKINGS=null,DETS=null; // fill from your backend (optional)
   const HIST_PEOPLE={};  // room -> [{h, avg, max}] from your backend (optional)
-  /* which feeds exist on this server. missing = never answered yet, or 404 (feature not installed): the page says "not connected yet".
+  /* which feeds exist on this server. missing = never answered yet, 404 (feature not installed) or 401 (read key not entered yet): the page says "not connected yet".
      A feed that worked before, or fails any other way (500, network), counts as connected, so its loss still raises an alert. */
   const FEED={ha:{},edge:{},people:{},bookings:{}};
   const note=(k,status)=>{const f=FEED[k];if(status>=200&&status<300)f.ok=true;f.status=status};
-  const connected=k=>{const f=FEED[k];return !!f.ok||(f.status!==undefined&&f.status!==404)};
+  const connected=k=>{const f=FEED[k];return !!f.ok||(f.status!==undefined&&f.status!==404&&f.status!==401)};
   let lastOk=0,lastErr='',EDGE=null,edgeAt=0,camsAt=0;  // EDGE: last heartbeat from GET /api/edge/status?house=a3-4
   async function poll(){
     try{
-      const r=await fetch(api('/api/ha/states'),{cache:'no-store'}).catch(e=>{note('ha',0);throw e});note('ha',r.status);
+      const r=await go('/api/ha/states').catch(e=>{note('ha',0);throw e});note('ha',r.status);
       if(!r.ok)throw new Error('HTTP '+r.status);
       (await r.json()).forEach(e=>S[e.entity_id]=e);
       lastOk=Date.now();
@@ -80,10 +108,10 @@
     }catch(e){lastErr=String(e&&e.message||e);if(connected('ha'))console.warn('village data source: poll failed',e)}
   }
   setInterval(poll,5000);poll();
-  async function pollEdge(){try{const r=await fetch(api('/api/edge/status'),{cache:'no-store'});note('edge',r.status);if(r.ok){EDGE=await r.json();edgeAt=Date.now()}}catch(e){note('edge',0)}}
+  async function pollEdge(){try{const r=await go('/api/edge/status');note('edge',r.status);if(r.ok){EDGE=await r.json();edgeAt=Date.now()}}catch(e){note('edge',0)}}
   setInterval(pollEdge,30000);pollEdge();
   // history, cameras and bookings (API v1: docs/API_V1.md); anything that fails keeps the demo values
-  const getJSON=async(p,feed)=>{try{const r=await fetch(api(p),{cache:'no-store'});if(feed)note(feed,r.status);return r.ok?await r.json():null}catch(e){if(feed)note(feed,0);return null}};
+  const getJSON=async(p,feed)=>{try{const r=await go(p);if(feed)note(feed,r.status);return r.ok?await r.json():null}catch(e){if(feed)note(feed,0);return null}};
   const ROOMS_WITH_SENSOR=(HOUSE.cameras||[]).map(c=>c.room);
   const HOUSE_LEVEL=((HOUSE.occupancy||{}).mode)==='house';
   async function pollSlow(){
@@ -113,9 +141,9 @@
     if(!body)return;
     body.house=HOUSE_ID;
     const tell=(name,error)=>window.dispatchEvent(new CustomEvent(name,{detail:{house:HOUSE_ID,key,on,error}}));
-    try{const r=await fetch(api('/api/ha/service'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    try{const r=await go('/api/ha/service',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error||m}catch(_){}throw new Error(m)}
-      if(ENTITY.ac[key]&&on&&setpoint)await fetch(api('/api/ha/service'),{method:'POST',headers:{'Content-Type':'application/json'},
+      if(ENTITY.ac[key]&&on&&setpoint)await go('/api/ha/service',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({house:HOUSE_ID,domain:'climate',service:'set_temperature',data:{entity_id:ENTITY.ac[key],temperature:setpoint}})});
       tell('village:command-ok');setTimeout(poll,800);   // read the real state back soon
     }catch(err){console.warn('village data source: command failed',err);tell('village:command-failed',String(err&&err.message||err))}

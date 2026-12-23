@@ -59,6 +59,10 @@ docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 
 
 ทุก request มี `?house=a3-4` · ถ้าตั้ง `READ_API_KEY` ต้องส่ง `Authorization: Bearer <READ_API_KEY>`
 
+**หน้าเว็บกับ `READ_API_KEY`:** เปิดหน้า Digital Twin / Signage ด้วย `?source=api` ครั้งแรก หน้าเว็บจะถามรหัส ใส่ครั้งเดียวต่อเครื่อง (จำในเบราว์เซอร์นั้น) · จอที่ไม่มีคีย์บอร์ด เปิดครั้งแรกด้วย `…/app/signage.html?source=api&kiosk#key=<READ_API_KEY>` (ส่วนหลัง `#` ไม่ถูกส่งเข้า server และถูกลบออกจาก address) · ลบรหัสออกจากเครื่อง: เปิดด้วย `#key=` เปล่า · รหัสนี้อ่านได้อย่างเดียว ห้ามใช้ key ของกล่องแทน · ตรวจ API: ใส่ `READ_API_KEY` ใน environment ก่อนรัน `tools/check_api.js`
+
+พารามิเตอร์ผิด (เช่น `camera=abc`, `from` ไม่ใช่เวลา, `bucket` ที่ไม่มี) ตอบ `400 {"error":"…"}` บอกเหตุผล
+
 | Method · path | ได้อะไร |
 |---|---|
 | `GET /api/v1/occupancy?house=a3-4` | คนตอนนี้: `total`, `estimate` (ทั้งบ้าน = ค่ามากสุดของกล้อง), `cameras:[{id, n, lastSeenAt, inferredEmpty}]`, `rooms` (มีเมื่อแหล่งข้อมูลแยกรายห้อง) |

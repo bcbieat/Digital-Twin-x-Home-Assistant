@@ -2,6 +2,7 @@
 /* Checks a Village Twin API (the mock or the real server) against docs/api/v1/*.schema.json.
    node tools/check_api.js <baseUrl> [house] [--write]
      node tools/check_api.js http://localhost:8787 a3-4
+   Server with a read key: put it in the environment as READ_API_KEY (not on the command line).
    Read-only by default. --write also sends switch.turn_on / turn_off to the first light and checks the state
    follows — only use --write when switching that light is OK (on the real house it really switches).
    Node 18+ (global fetch), no install. Exit code 1 if anything fails. */
@@ -30,7 +31,8 @@ function validate(s, v, at = '$', out = []) {
 
 let fails = 0, warns = 0;
 const ok = m => console.log('  ✓ ' + m), bad = m => { fails++; console.log('  ✗ ' + m); }, note = m => { warns++; console.log('  ! ' + m); };
-async function get(p, opt) { const r = await fetch(BASE + p, opt); let body = null; try { body = await r.json(); } catch (e) {} return { status: r.status, body, ver: r.headers.get('x-iv-api') }; }
+const KEY = process.env.READ_API_KEY || '';
+async function get(p, opt) { const o = Object.assign({}, opt); if (KEY) o.headers = Object.assign({ Authorization: 'Bearer ' + KEY }, o.headers); const r = await fetch(BASE + p, o); let body = null; try { body = await r.json(); } catch (e) {} return { status: r.status, body, ver: r.headers.get('x-iv-api') }; }
 function check(name, res, sch, extra) {
   if (res.status !== 200) return bad(`${name}: HTTP ${res.status} ${res.body && res.body.error ? '· ' + res.body.error : ''}`);
   const errs = validate(schema(sch), res.body);
