@@ -150,6 +150,10 @@ http.createServer(async (req, res) => {
     if (p === '/api/history') { const room = u.query.room, kind = u.query.kind || 'climate'; if (!sim.H.rooms.some(r => r.id === room)) return send(res, 400, { error: 'room must be one of ' + sim.H.rooms.map(r => r.id).join(', ') }); if (!['climate', 'people'].includes(kind)) return send(res, 400, { error: 'kind must be climate or people' }); return send(res, 200, history(sim, room, kind)); }
     if (p === '/api/bookings/today') return send(res, 200, BOOKINGS);
     if (p === '/api/cameras') return send(res, 200, cameras(sim));
+    if (p === '/api/v1/occupancy') {   // same shape as server/api: whole house = the larger camera count
+      const cs = sim.H.cameras.map(c => ({ id: c.id, room: c.room, n: sim.people[c.room], lastSeenAt: new Date().toISOString(), inferredEmpty: false })), total = Math.max(0, ...cs.map(c => c.n));
+      return send(res, 200, { house, at: new Date().toISOString(), total, rooms: sim.H.rooms.map(r => ({ room: r.id, n: null, at: null, stale: true })), cameras: cs, estimate: { total, method: 'max of cameras' } });
+    }
     if (p === '/api/mock/fault') {
       if (req.method === 'POST') { const b = await readBody(req) || {}; if (b.fault === 'clear') sim.faults.clear(); else if (typeof b.fault === 'string') sim.faults.add(b.fault); sim.tick(0); }
       return send(res, 200, { house, faults: [...sim.faults] });
@@ -163,6 +167,6 @@ http.createServer(async (req, res) => {
 }).listen(PORT, '127.0.0.1', () => {
   console.log(`Village Twin mock API v${API_VERSION} · houses: ${Object.keys(SIMS).join(', ')}`);
   console.log(`  dashboard: http://localhost:${PORT}/app/room_3d_preview_v2.html?source=api`);
-  console.log(`  signage:   http://localhost:${PORT}/app/signage.html`);
+  console.log(`  signage:   http://localhost:${PORT}/app/signage.html?source=api`);
   console.log(`  check API: node tools/check_api.js http://localhost:${PORT} a3-4`);
 });

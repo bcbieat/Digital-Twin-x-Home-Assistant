@@ -13,9 +13,11 @@
   Data (first match wins):
     1. window.VillageSignageSource (define before the script below) — real data from the backend
        { bookingsToday(): [{title, host, start:'HH:MM', end:'HH:MM', hue?}], occupancy(room): {n}, reading(room): {t, hum} }
-    2. Live values from the dashboard open in the same browser (BroadcastChannel 'iv-twin')
-    3. Demo values
-  URL options: ?capacity=8  ?lang=en  ?kiosk (hides the cursor)
+    2. ?source=api — reads the server itself (village_data_source.example.js, docs/API_V1.md). Use this on the real screen.
+    3. Values from the dashboard open in the same browser (BroadcastChannel 'iv-twin')
+    4. Demo values, marked "demo data" on the screen
+  With real data (1, 2, or a dashboard that reads the server) a missing value shows as "—" or "not connected yet", never as a demo value.
+  URL options: ?source=api  ?api=http://…  ?capacity=8  ?lang=en  ?kiosk (hides the cursor)
   No Home Assistant tokens or URLs belong in this file.
 -->
 <style>
@@ -37,6 +39,7 @@ body.kiosk{cursor:none}
 .state b{width:1.6vmin;height:1.6vmin;border-radius:50%;background:var(--good);box-shadow:0 0 0 .6vmin #47d18c33}
 .state.busy b{background:var(--warn);box-shadow:0 0 0 .6vmin #f3bb6133}
 .state.walk b{background:var(--accent)}
+.state.unk b{background:#8aa0ab;box-shadow:0 0 0 .6vmin #8aa0ab33}
 .ev{max-width:92%}
 .ev .kicker{font:600 2vmin var(--body);color:#cfe7ec;opacity:.85;margin-bottom:1.2vmin}
 .ev h1{margin:0;font:700 7.4vmin/1.08 var(--display);letter-spacing:-.02em;text-wrap:balance;text-shadow:0 .4vmin 3vmin #0006}
@@ -69,7 +72,10 @@ body.kiosk{cursor:none}
 .next h4{margin:0;font:600 1.8vmin var(--body);color:var(--muted);letter-spacing:.06em}
 .next .it{display:flex;gap:2vmin;align-items:baseline;font:500 2.2vmin var(--body)}.next .it b{font:600 2.1vmin var(--mono);color:var(--accent-2);min-width:14vmin}
 .next .none{font:500 2.1vmin var(--body);color:var(--muted)}
-.src{position:fixed;right:2.6vmin;bottom:1vmin;font:500 1.3vmin var(--mono);color:#5d7785}
+.src{position:fixed;right:2.6vmin;bottom:.6vmin;font:500 1.3vmin var(--mono);color:#5d7785}
+.demo-tag{display:inline-block;padding:.7vmin 1.6vmin;border-radius:99px;background:#f3bb61;color:#2b1c02;font:600 1.8vmin var(--body)}
+.src.bad{color:var(--warn)}
+.na{font:500 1.8vmin var(--body);color:var(--muted)}
 @media (orientation:portrait){
   .sg{grid-template-columns:1fr;grid-template-rows:1.1fr auto}
   .ev h1{font-size:6.6vmin}
@@ -101,6 +107,7 @@ body.kiosk{cursor:none}
 </main>
 <div class="src" id="src"></div>
 <script src="../config/houses/a3-4.js"></script>
+<script>if(/[?&]source=api(&|$)/.test(location.search))document.write('<script src="village_data_source.example.js"></'+'script>')</script>
 <script>
 (function(){
 'use strict';
@@ -126,15 +133,30 @@ function demoOccupancy(r){const m=new Date().getHours()*60+new Date().getMinutes
   if(!b)return{n:0};const base=b.start==='09:00'?{A3:4,A4:3}:b.start==='13:00'?{A3:3,A4:2}:{A3:2,A4:1};return{n:r==='HOUSE'?base.A3+base.A4:base[r]}}
 function demoReading(r){const s=Math.sin(Date.now()/6e5+(r==='A3'?0:1.7));return{t:+(r==='A3'?25.6+s*.5:26.3+s*.6).toFixed(1),hum:Math.round(r==='A3'?58+s*2:61+s*2)}}
 
-/* ---------- live values from the dashboard in this browser ---------- */
-let bc=null,live=null;
-try{bc=new BroadcastChannel('iv-twin');bc.onmessage=e=>{if(e.data&&e.data.type==='state'&&(!e.data.house||!HOUSE.id||e.data.house===HOUSE.id))live={...e.data,got:Date.now()};render()}}catch(e){}
-const liveOk=()=>live&&Date.now()-live.got<5000;
+/* ---------- values from the dashboard in this browser ----------
+   src 'api' = that dashboard reads the server (real), otherwise it runs on demo values. A real one wins over a demo one.
+   A hidden tab is slowed down to one message a minute, so real values stay valid for 75 s. */
+let bc=null,live=null,sawReal=false;
+try{bc=new BroadcastChannel('iv-twin');bc.onmessage=e=>{if(e.data&&e.data.type==='state'&&(!e.data.house||!HOUSE.id||e.data.house===HOUSE.id)){
+  if(e.data.src!=='api'&&live&&live.src==='api'&&liveOk())return;live={...e.data,got:Date.now()};if(live.src==='api')sawReal=true}render()}}catch(e){}
+const liveOk=()=>!!live&&Date.now()-live.got<(live.src==='api'?75000:5000);
 
-const SRC=window.VillageSignageSource||{};
-const bookings=()=>(SRC.bookingsToday||demoBookings)();
-const occ=r=>SRC.occupancy?SRC.occupancy(r):liveOk()&&live.occ?{n:live.occ[r]|0}:demoOccupancy(r);
-const reading=r=>SRC.reading?SRC.reading(r):liveOk()&&live.rd?live.rd[r]:demoReading(r);
+/* ---------- one answer per value; null = not known, and the screen says so ---------- */
+const VDS=window.VillageDataSource;   // only with ?source=api
+const apiSource=VDS&&{
+  bookingsToday:()=>VDS.connected().bookings?VDS.bookingsToday():null,
+  occupancy:r=>{const c=VDS.cameras();return c.length&&!c.some(x=>x.online)?null:VDS.occupancy(r)},   // both cameras lost: the count means nothing
+  reading:r=>VDS.roomReading(r),
+  linked:k=>VDS.connected()[k]!==false,ok:()=>VDS.status().ok};
+const dashSource={bookingsToday:()=>liveOk()?live.bk||null:null,occupancy:r=>liveOk()&&live.occ&&live.occOk!==false?{n:live.occ[r]}:null,
+  reading:r=>liveOk()&&live.rd?live.rd[r]:null,linked:k=>!live.link||live.link[k]!==false,ok:liveOk};
+const SRC=()=>window.VillageSignageSource||apiSource||(sawReal?dashSource:null);   // null = demo; after real data it never goes back to demo
+const call=(f,a)=>{try{return f?f(a):null}catch(e){return null}};
+const num=v=>v==null||v===''||!isFinite(v)?null:+v;
+function bookings(){const s=SRC();if(!s)return demoBookings();const b=call(s.bookingsToday&&s.bookingsToday.bind(s));return Array.isArray(b)?b:null}
+function occ(r){const s=SRC(),v=s?call(s.occupancy&&s.occupancy.bind(s),r):liveOk()&&live.occ?{n:live.occ[r]}:demoOccupancy(r);const n=v&&!v.offline?num(v.n):null;return n==null?null:Math.max(0,Math.round(n))}
+function reading(r){const s=SRC(),v=s?call(s.reading&&s.reading.bind(s),r):liveOk()&&live.rd?live.rd[r]:demoReading(r);return v&&!v.offline?{t:num(v.t),hum:num(v.hum)}:{t:null,hum:null}}
+const linked=k=>{const s=SRC();return!s||!s.linked||s.linked(k)};
 
 /* ---------- artwork: abstract pattern seeded by the booking title ---------- */
 function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
@@ -148,11 +170,11 @@ function render(){
   const now=new Date(),m=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
   $('clock').textContent=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
   $('date').innerHTML=`<b>${now.toLocaleDateString(LANG==='en'?'en-GB':'th-TH',{weekday:'long'})}</b>${now.toLocaleDateString(LANG==='en'?'en-GB':'th-TH',{day:'numeric',month:'long',year:'numeric'})}`;
-  const list=bookings().slice().sort((a,b)=>toMin(a.start)-toMin(b.start));
+  const bk=bookings(),list=(bk||[]).slice().sort((a,b)=>toMin(a.start)-toMin(b.start));
   const cur=list.find(b=>m>=toMin(b.start)&&m<toMin(b.end));
   const upcoming=list.filter(b=>toMin(b.start)>m);
   const HM=((HOUSE.occupancy||{}).mode)==='house';   // house mode (A3-4): one count for the whole house, no per-room split
-  const n=HM?{}:{A3:occ('A3').n|0,A4:occ('A4').n|0},people=HM?(occ('HOUSE').n|0):n.A3+n.A4,free=Math.max(0,CAP-people);
+  const n=HM?{}:{A3:occ('A3'),A4:occ('A4')},people=HM?occ('HOUSE'):n.A3==null||n.A4==null?null:n.A3+n.A4,free=people==null?null:Math.max(0,CAP-people);
   /* artwork + booking */
   const art=$('art'),st=$('state');
   const key=cur?cur.title+cur.start:'free';
@@ -162,6 +184,10 @@ function render(){
     $('kicker').textContent=T('ตอนนี้','Now');$('title').textContent=cur.title;$('host').textContent=cur.host||'';
     const p=(m-toMin(cur.start))/(toMin(cur.end)-toMin(cur.start))*100;
     $('time').innerHTML=`<span>${esc(cur.start)} – ${esc(cur.end)}</span><span class="prog"><i style="width:${p.toFixed(1)}%"></i></span><span style="font-size:2.2vmin;color:#d6e7ec">${T('อีก ','')}${Math.max(0,Math.ceil(toMin(cur.end)-m))} ${T('นาที','min left')}</span>`;
+  }else if(!bk||people==null){   // no booking feed, or no people count: say only what is known
+    st.className='state '+(people?'walk':people===0?'':'unk');st.lastChild.textContent=people?T('มีผู้ใช้งาน','Occupied'):people===0?T('ตอนนี้ไม่มีคน','Nobody inside'):T('ไม่มีข้อมูลตอนนี้','No data right now');
+    $('kicker').textContent=T('ห้องประชุม','Meeting room');$('title').textContent=HOUSE.name&&(HOUSE.name[LANG]||HOUSE.name.en)||'A3 – A4';
+    $('host').textContent=!bk?(linked('bookings')?T('ตอนนี้ดูการจองไม่ได้','Bookings cannot be shown right now'):T('ยังไม่ได้เชื่อมต่อระบบจอง','The booking system is not connected yet')):upcoming[0]?T(`ไม่มีการจองถึง ${upcoming[0].start} น.`,`No booking until ${upcoming[0].start}`):T('ไม่มีการจองช่วงนี้','No booking right now');$('time').innerHTML='';
   }else if(people){
     st.className='state walk';st.lastChild.textContent=T('มีผู้ใช้งาน','Occupied');
     $('kicker').textContent=T('ไม่มีการจองช่วงนี้','No booking right now');$('title').textContent=T('Co-working · ใช้งานทั่วไป','Co-working · open use');$('host').textContent='';$('time').innerHTML='';
@@ -172,24 +198,26 @@ function render(){
   }
   $('foot-b').textContent=T('ลงทะเบียนที่ Kiosk หน้า Cafe','Check in at the Cafe kiosk');
   $('foot-s').textContent=T('เลือกบ้านที่จะนั่ง แล้วระบบจะเปิดห้องให้','Pick a house and the room opens for you');
-  $('foot-r').textContent='';
   /* seats */
-  const ring=$('ring'),pct=free/CAP*100;ring.style.setProperty('--p',pct.toFixed(1));ring.style.setProperty('--c',free===0?'var(--bad)':free<=2?'var(--warn)':'var(--good)');
-  $('free').innerHTML=`${free}<small>${T('ที่ว่าง','free')}</small>`;
-  $('seats-h').textContent=free===0?T('เต็มแล้ว','Full'):T(`ว่าง ${free} จาก ${CAP} ที่นั่ง`,`${free} of ${CAP} seats free`);
-  $('seats-p').textContent=HM?T(`ในบ้านตอนนี้ ${people} คน · นับจากกล้อง`,`${people} people in the house · counted by camera`):T(`ในห้องตอนนี้ ${people} คน · นับจากกล้อง`,`${people} people inside · counted by camera`);
+  const ring=$('ring'),pct=(free||0)/CAP*100;ring.style.setProperty('--p',pct.toFixed(1));ring.style.setProperty('--c',free===0?'var(--bad)':free<=2?'var(--warn)':'var(--good)');
+  $('free').innerHTML=`${free==null?'—':free}<small>${T('ที่ว่าง','free')}</small>`;
+  $('seats-h').textContent=free==null?T('ไม่ทราบจำนวนที่ว่าง','Free seats unknown'):free===0?T('เต็มแล้ว','Full'):T(`ว่าง ${free} จาก ${CAP} ที่นั่ง`,`${free} of ${CAP} seats free`);
+  $('seats-p').textContent=people==null?(linked('people')?T('ไม่ได้รับข้อมูลจากกล้องนับคน','No data from the counting cameras'):T('ยังไม่ได้เชื่อมต่อกล้องนับคน','The counting cameras are not connected yet')):HM?T(`ในบ้านตอนนี้ ${people} คน · นับจากกล้อง`,`${people} people in the house · counted by camera`):T(`ในห้องตอนนี้ ${people} คน · นับจากกล้อง`,`${people} people inside · counted by camera`);
   /* rooms */
-  $('rooms').innerHTML=['A3','A4'].map(r=>{const v=reading(r)||{t:0,hum:0};const c=v.t>=HOUSE.climate.warm?'t-hot':v.t<=25?'t-cool':'';
+  $('rooms').innerHTML=['A3','A4'].map(r=>{const v=reading(r),noT=v.t==null,no=noT&&v.hum==null,t=noT?'—':v.t.toFixed(1),h=v.hum==null?'—':Math.round(v.hum)+'%';
+    const why=`<span class="na">${linked('ha')?T('ไม่ได้รับข้อมูลจากเซนเซอร์','No data from the sensor'):T('ยังไม่ได้เชื่อมต่อเซนเซอร์','Sensor not connected yet')}</span>`;const c=noT?'':v.t>=HOUSE.climate.warm?'t-hot':v.t<=25?'t-cool':'';
     if(HM)return`<div class="card room"><h3>${T('ห้อง','Room')} ${r}</h3>
-      <div class="big ${c}">${Number(v.t).toFixed(1)}<small>°C</small></div>
-      <div class="row"><span>${ICON.drop}${v.hum}%</span></div></div>`;
-    return`<div class="card room"><h3>${T('ห้อง','Room')} ${r}<em class="${n[r]?'busy':''}">${n[r]?T('มีคน','in use'):T('ว่าง','empty')}</em></h3>
-      <div class="big">${n[r]}<small>${T('คน','people')}</small></div>
-      <div class="row"><span class="${c}">${ICON.therm}${Number(v.t).toFixed(1)}°C</span><span>${ICON.drop}${v.hum}%</span></div></div>`}).join('');
+      <div class="big ${c}">${t}<small>°C</small></div>
+      <div class="row">${no?why:`<span>${ICON.drop}${h}</span>`}</div></div>`;
+    return`<div class="card room"><h3>${T('ห้อง','Room')} ${r}${n[r]==null?'':`<em class="${n[r]?'busy':''}">${n[r]?T('มีคน','in use'):T('ว่าง','empty')}</em>`}</h3>
+      <div class="big">${n[r]==null?'—':n[r]}<small>${T('คน','people')}</small></div>
+      <div class="row">${no?why:`<span class="${c}">${ICON.therm}${t}°C</span><span>${ICON.drop}${h}</span>`}</div></div>`}).join('');
   /* next bookings */
   $('next-h').textContent=T('ถัดไปวันนี้','LATER TODAY');
-  $('next').innerHTML=upcoming.length?upcoming.slice(0,3).map(b=>`<div class="it"><b>${esc(b.start)}–${esc(b.end)}</b><span>${esc(b.title)}</span></div>`).join(''):`<div class="none">${T('ไม่มีการจองต่อจากนี้','No more bookings today')}</div>`;
-  $('src').textContent=SRC.occupancy?'live data':liveOk()?T('ข้อมูลจาก dashboard','from the dashboard'):T('ข้อมูลจำลอง','demo data');
+  $('next').innerHTML=upcoming.length?upcoming.slice(0,3).map(b=>`<div class="it"><b>${esc(b.start)}–${esc(b.end)}</b><span>${esc(b.title)}</span></div>`).join(''):`<div class="none">${bk?T('ไม่มีการจองต่อจากนี้','No more bookings today'):linked('bookings')?T('ตอนนี้ดูการจองไม่ได้','Bookings cannot be shown right now'):T('ยังไม่ได้เชื่อมต่อระบบจอง','The booking system is not connected yet')}</div>`;
+  const s=SRC(),ok=!s||!s.ok||s.ok(),src=$('src');src.className='src'+(ok?'':' bad');
+  $('foot-r').innerHTML=s?'':`<span class="demo-tag">${T('ข้อมูลจำลอง · ไม่ใช่ค่าจริง','Demo data · not real')}</span>`;
+  src.textContent=!s?'':!ok?T('ขาดการติดต่อกับ server','no connection to the server'):s===dashSource?T('ข้อมูลจาก dashboard','from the dashboard'):T('ข้อมูลจาก server','from the server');
 }
 render();setInterval(render,1000);
 })();

@@ -114,8 +114,8 @@ dashboard มีเดโมของกฎนี้ (ชิป 👤 → "เร
 
 ## 7 · Signage หน้าบ้าน (`app/signage.html`)
 
-ใส่ `window.VillageSignageSource = { bookingsToday(), occupancy(room), reading(room) }` ก่อน script ของหน้า หรือเปิดคู่กับ dashboard ในเบราว์เซอร์เดียวกัน (รับค่าผ่าน BroadcastChannel `iv-twin`)
-ตัวเลือก URL: `?capacity=8` `?lang=en` `?kiosk`
+จอจริงใช้ `app/signage.html?source=api` (อ่านจาก server เองตาม `docs/API_V1.md`) · หรือใส่ `window.VillageSignageSource = { bookingsToday(), occupancy(room), reading(room) }` ก่อน script ของหน้า หรือเปิดคู่กับ dashboard ในเบราว์เซอร์เดียวกัน (รับค่าผ่าน BroadcastChannel `iv-twin`)
+ตัวเลือก URL: `?source=api` `?capacity=8` `?lang=en` `?kiosk`
 
 > ข้อมูลเฉพาะของบ้าน (ห้อง, อุปกรณ์, กล้อง, ความจุ, ค่าไฟ, เกณฑ์ปิดเอง/อุณหภูมิ, ช่อง `entity`) อยู่ใน `config/houses/a3-4.js` ดู `docs/HOUSE_CONFIG.md`
 

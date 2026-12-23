@@ -1256,7 +1256,7 @@ function autoTick(){
     const on=ks.filter(active);if(on.length)autoDo(()=>on.forEach(k=>state.devices[k]=false),w==='ac'?T(`${AUTO_AC_AT} → AC off`,`${AUTO_AC_AT} → ปิดแอร์`):T(`${AUTO_LIGHTS_AT} → lights off`,`${AUTO_LIGHTS_AT} → ปิดไฟ`))});
   sampleOcc();try{renderRoomTags()}catch(e){}try{const tp=typeof activeCameraMode!=='undefined'&&activeCameraMode==='topOverview';Zones.update(tp);People3D.sync(tp)}catch(e){}renderAutoChip();if($('#xs-auto-m'))Auto.update();
   /* share people + room readings with the signage page open in this browser (signage.html) */
-  try{if(!autoTick.bc&&'BroadcastChannel' in window)autoTick.bc=new BroadcastChannel('iv-twin');if(autoTick.bc)autoTick.bc.postMessage({type:'state',house:HOUSE.id,occ:HOUSE_MODE?{HOUSE:occN('HOUSE')}:{A3:occN('A3'),A4:occN('A4')},rd:{A3:roomReading('A3'),A4:roomReading('A4')}})}catch(e){}
+  try{if(!autoTick.bc&&'BroadcastChannel' in window)autoTick.bc=new BroadcastChannel('iv-twin');if(autoTick.bc)autoTick.bc.postMessage({type:'state',house:HOUSE.id,src:window.VillageDataSource?'api':'demo',link:Object.fromEntries(['ha','people','bookings'].map(k=>[k,linked(k)])),occOk:camOk('HOUSE'),bk:linked('bookings')?bookings():null,occ:HOUSE_MODE?{HOUSE:occN('HOUSE')}:{A3:occN('A3'),A4:occN('A4')},rd:{A3:roomReading('A3'),A4:roomReading('A4')}})}catch(e){}
 }
 /* what happens next in a room, for the chip and the panel */
 function autoState(r){

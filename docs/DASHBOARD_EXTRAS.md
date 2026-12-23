@@ -208,7 +208,7 @@ Handoff for the backend team, in Thai: `docs/HANDOFF_BACKEND.md`.
 
 ### Signage page: `app/signage.html`
 For the waterproof screen in front of the house: current booking (title, host, time, progress, generated artwork), free seats out of 8, people + temperature + humidity per room, later bookings, clock.
-Data, first match wins: `window.VillageSignageSource` (`bookingsToday()`, `occupancy(room)`, `reading(room)`) → the dashboard open in the same browser (BroadcastChannel `iv-twin`, sent every second) → demo values. Booking data will come from the booking portal API (not available yet).
+Data, first match wins: `window.VillageSignageSource` (`bookingsToday()`, `occupancy(room)`, `reading(room)`) → `?source=api` (reads the server itself; use this on the real screen) → the dashboard open in the same browser (BroadcastChannel `iv-twin`, sent every second) → demo values, marked on the screen. With real data, a missing value shows as "—" or "not connected yet", never as a demo value. Booking data will come from the booking portal API (not available yet).
 
 ### Security
 
