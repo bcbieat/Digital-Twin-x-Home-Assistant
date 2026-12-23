@@ -1,0 +1,4 @@
+# These files run inside Linux containers: keep LF line endings even when git on Windows uses CRLF (core.autocrlf=true).
+# With CRLF, server/db/backup.sh does not start and there are no backups.
+*.sh       text eol=lf
+server/**  text=auto eol=lf
