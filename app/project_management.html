@@ -1419,4 +1419,32 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
     </article>
   </section>
 
+  <section>
+    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">23 ธันวาคม 2569 · Digital Twin นับคนระดับบ้านตามกล่อง V1 จริง (โมเดล v86)</span></div>
+    <article class="daily">
+      <h3>ปรับ Digital Twin ให้ตรงกับข้อมูลจริงของกล่อง V1: จำนวนคนเป็นระดับบ้าน (ค่ามากสุดของ 2 กล้อง) แทนรายห้อง A3/A4 และกฎปิดเองแบบทั้งบ้าน</h3>
+      <div class="week-meta">
+        <div class="week-meta-card"><small>จุดเริ่มต้น</small><strong>v86 · API รับรูปแบบกล่องจริงแล้ว (b122e7d)</strong></div>
+        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>คนระดับบ้าน</strong></div>
+        <div class="week-meta-card"><small>รอ</small><strong>local server IV + sub domain</strong></div>
+      </div>
+      <h4>1. ข้อมูลที่ยืนยันเมื่อวาน (ทีมกล้อง)</h4>
+      <ul>
+        <li>กล่องส่งจำนวนคนต่อกล้อง (<code>A3-A4</code> = กล้อง 1, <code>A3-A4 2</code> = กล้อง 2) ตามความถี่ที่ตั้งในกล่อง · แยกห้อง A3/A4 ไม่ได้ · ส่งเฉพาะตอนเจอคน ส่ง 0/heartbeat ไม่ได้</li>
+      </ul>
+      <h4>2. ปรับ Digital Twin</h4>
+      <ul>
+        <li>ตั้งค่าใน config บ้าน: นับคนระดับบ้าน รวมกล้องด้วยค่ามากสุด · ข้อมูลจริงจาก <code>/api/v1/occupancy</code> · เดโมจำลองแบบเดียวกัน</li>
+        <li>แถบปุ่มลัด, Today overview, หน้าคนในห้อง, กฎปิดเอง, หน้า Signage, ป้ายห้องในโมเดล, แจ้งเตือนจอง/เกินความจุ → ใช้จำนวนคนทั้งบ้าน</li>
+        <li>กฎปิดเองแบบทั้งบ้าน: ไม่มีคนทั้งบ้าน 5 นาที ปิดไฟ · 30 นาที ปิดแอร์ · 17:00/17:15 เหมือนเดิม · Bypass ทั้งบ้าน</li>
+        <li>บอกชัดว่า "เงียบ = ว่าง" และกล้องเสียแยกไม่ได้จากข้อมูลกล่อง</li>
+      </ul>
+      <h4>3. ระหว่างรอ server</h4>
+      <ul>
+        <li>ส่งข้อความ + key ให้พี่อั๋นเมื่อ server พร้อม · ส่งรายการ API ให้พี่มิ้นต์ · แผนภาพงาน B (ทีหลัง)</li>
+      </ul>
+      <div class="next-box"><b>หมายเหตุ:</b> โหมดรายห้องยังเก็บไว้ใน config เผื่อบ้านอื่นที่กล้องแยกห้องได้</div>
+    </article>
+  </section>
+
 </main>
