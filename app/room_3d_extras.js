@@ -191,6 +191,8 @@ function applyPinClasses(){
     ['light','device','sensor'].forEach(g=>pins.classList.toggle('xs-hide-'+g,S.filter!=='all'&&S.filter!==g||!S.groups[g]));
     pins.classList.toggle('xs-labels',!!S.labels)}
   $$('.xs-filters button').forEach(b=>b.classList.toggle('active',b.dataset.f===S.filter));
+  if('acStatus' in (window.VillageDataSource||{})&&!Replay.on)$$('#equipment-pins .equipment-pin').forEach(p=>{const k=p.dataset.world; /* state not known: neither on nor off */
+    if(ACS.includes(k)?!!acInfo(k):linked('ha')||!(LIGHTS.includes(k)||k==='tv'))return;p.classList.remove('on');p.classList.add('off');const sm=$('small',p);if(sm)sm.textContent=T('State unknown','ไม่ทราบสถานะ')});
   document.body.classList.toggle('xs-hw-only',!!S.hwOnly);
   const rooms=$('#xs-rooms');if(rooms)rooms.classList.toggle('xs-off',!S.roomTags||S.filter==='light'||S.filter==='device'||!S.groups.sensor);
   const q=$('#xs-quickbar');if(q)q.hidden=!S.quickbar||Replay.on;
@@ -536,8 +538,11 @@ const Ask={
     const on=k=>active(k),lab=k=>keyLabel[k]||k;
     const lightsOn=LIGHTS.filter(on),acOn=ACS.filter(on),w=liveWatts(),e=dayEnergy(dayAt(0),nowMin());
     const has=(...a)=>a.some(x=>s.includes(x));
-    if(has('ไฟฟ้า','พลังงาน','วัตต์','กิน','power','watt','kw','energy'))L.push(T(`Using <b>${fmt(w.total)} W</b> now · <b>${e.total.toFixed(1)} kWh</b> today so far (≈ ฿${fmt(e.total*RATE)}).`,`ตอนนี้ใช้ไฟ <b>${fmt(w.total)} W</b> · วันนี้ใช้ไปแล้ว <b>${e.total.toFixed(1)} หน่วย</b> (≈ ฿${fmt(e.total*RATE)})`));
+    const kw=has('ไฟฟ้า','พลังงาน','วัตต์','กิน','power','watt','kw','energy'),cost=has('ค่าไฟ','บาท','cost','bill','price','เงิน');
+    if(noKwh()&&(kw||cost)){const t=meterTotals(),ok=[t.a,t.b].some(m=>!m.offline);L.push((ok?T(`Using <b>${fmt(t.W)} W</b> now. `,`ตอนนี้ใช้ไฟ <b>${fmt(t.W)} W</b> · `):T('No meter data right now. ','ตอนนี้ไม่มีข้อมูลมิเตอร์ · '))+T("Today's total is not available yet.",'ยอดรวมวันนี้ยังไม่มีข้อมูล'))}
+    else if(kw)L.push(T(`Using <b>${fmt(w.total)} W</b> now · <b>${e.total.toFixed(1)} kWh</b> today so far (≈ ฿${fmt(e.total*RATE)}).`,`ตอนนี้ใช้ไฟ <b>${fmt(w.total)} W</b> · วันนี้ใช้ไปแล้ว <b>${e.total.toFixed(1)} หน่วย</b> (≈ ฿${fmt(e.total*RATE)})`));
     else if(has('ค่าไฟ','บาท','cost','bill','price','เงิน'))L.push(T(`About <b>฿${fmt(e.total*RATE)}</b> today so far (${e.total.toFixed(1)} kWh at ฿${RATE}).`,`ค่าไฟวันนี้ถึงตอนนี้ประมาณ <b>฿${fmt(e.total*RATE)}</b> (${e.total.toFixed(1)} หน่วย × ฿${RATE})`));
+    else if(has('แอร์','ac','air','cool','เย็น')&&acReal())L.push(ACS.map(k=>{const i=acInfo(k),v=roomReading(k.slice(2));return `${devName(k)} <b>${!i?T('state unknown','ไม่ทราบสถานะ'):i.on?T('on','เปิดอยู่')+(i.set!=null?` · ${i.set}°C`:''):T('off','ปิดอยู่')}</b> (${T('room','ห้อง')} ${v.offline||v.t==null?'—':v.t.toFixed(1)+'°C'})`}).join('<br>'));
     else if(has('แอร์','ac','air','cool','เย็น'))L.push(acOn.length?T(`<b>${acOn.length} AC on</b>: `,`<b>แอร์เปิดอยู่ ${acOn.length} เครื่อง</b>: `)+acOn.map(k=>`${lab(k)} · ${state.ac[k].mode} ${state.ac[k].set}°C (${T('room','ห้อง')} ${(+state.ac[k].room).toFixed(1)}°C)`).join(' · '):T('No AC is on.','ไม่มีแอร์เปิดอยู่'));
     else if(has('ร้อน','อุณหภูมิ','กี่องศา','temp','hot','warm','ชื้น','humid'))L.push(['A3','TRANSITION','A4'].map(r=>{const v=roomReading(r);return v.offline||v.t==null?`${roomName(r)} <b>—</b> ${T('no sensor data','ไม่มีข้อมูลเซนเซอร์')}`:`${roomName(r)} <b>${v.t.toFixed(1)}°C</b> · ${v.hum}%`}).join('<br>'));
     else if(has('ไฟ','light','lamp','สว่าง'))L.push(lightsOn.length?T(`<b>${lightsOn.length} of 3 lights on</b>: `,`<b>ไฟเปิดอยู่ ${lightsOn.length} จาก 3 ดวง</b>: `)+lightsOn.map(k=>`${lab(k)} ${state.dim[k]}%`).join(' · '):T('All lights are off.','ไฟปิดหมดแล้ว'));
@@ -693,9 +698,48 @@ function decorateRows(){
   });
   document.body.classList.toggle('xs-hw-only',!!S.hwOnly);
 }
+/* AC card with a data source: only reported values, "—" when a value is not known, and the real result of a command.
+   The demo keeps the base card (marked as demo data there). */
+const acSent={};   // key → {at, on, st:'sent'|'ok'|'failed', error}
+window.addEventListener('village:command',e=>{const d=e.detail||{};if(ACS.includes(d.key)&&!d.kind){acSent[d.key]={at:Date.now(),on:!!d.on,st:'sent'};renderAcCard(d.key)}});
+['ok','failed'].forEach(r=>window.addEventListener('village:command-'+r,e=>{const d=e.detail||{};if(acSent[d.key]&&(!d.house||d.house===HOUSE.id)){Object.assign(acSent[d.key],{st:r,error:d.error||''});renderAcCard(d.key)}}));
+/* a data source without dayEnergy(): the day totals would be demo figures */
+const noKwh=()=>acReal()&&!('dayEnergy' in window.VillageDataSource);
+const acReal=()=>'acStatus' in (window.VillageDataSource||{})&&!Replay.on;
+function acInfo(k){const V=window.VillageDataSource||{};if(!linked('ha'))return null;
+  if(typeof V.acState==='function'){try{return V.acState(k)}catch(e){return null}}
+  const a=state.ac[k];return acStatus(k).st==='nodata'?null:{on:active(k),set:a.set,mode:a.mode,fan:null}}
+function renderAcCard(k){
+  if(!acReal()||typeof selected==='undefined'||!selected||selected.key!==k)return;const card=$('#selected-card');if(!card)return;
+  const r=k.slice(2),nc=!linked('ha'),i=acInfo(k),st=acStatus(k),m=meter(r)||{},v=roomReading(r)||{},c=acSent[k],V=window.VillageDataSource||{};
+  const D='—',w=m.offline||m.acW==null?null:m.acW,MODE={cool:T('Cool','เย็น'),fan:T('Fan only','พัดลม'),dry:T('Dry','ลดความชื้น')},FAN={auto:T('Auto','อัตโนมัติ'),low:T('Low','เบา'),mid:T('Medium','กลาง'),medium:T('Medium','กลาง'),high:T('High','แรง')};
+  const pill=nc?['offline',T('Not connected yet','ยังไม่ได้เชื่อมต่อ')]:!i?['offline',T('No data','ไม่มีข้อมูล')]:!i.on?['standby',T('Off','ปิดอยู่')]:st.st==='fail'?['warning',T('Not responding','ไม่ตอบสนอง')]:st.st==='wait'?['standby',T('Waiting','รอยืนยัน')]:st.st==='nodata'?['warning',T('Not confirmed','ยังยืนยันไม่ได้')]:['',T('Running','ทำงาน')];
+  const run=nc?T('The AC, its meter and the room sensor are not connected yet. Nothing can be switched from here.','แอร์ มิเตอร์ และเซนเซอร์ห้องยังไม่ได้เชื่อมต่อ สั่งงานจากหน้านี้ยังไม่ได้')
+    :!i?T('No state from the AC right now, so it is not known whether it is on.','ตอนนี้ไม่ได้รับสถานะแอร์ จึงไม่ทราบว่าเปิดหรือปิดอยู่')
+    :!i.on?T('Off','ปิดอยู่'):{wait:T('Command sent · waiting for the meter (up to 3 min)','ส่งคำสั่งแล้ว · รอมิเตอร์ยืนยัน (ไม่เกิน 3 นาที)'),fail:T('⚠ The meter sees no AC load. Check that the remote faces the AC.','⚠ มิเตอร์ไม่พบการใช้ไฟของแอร์ ตรวจว่า IR หันไปทางแอร์'),comp:T('Compressor on','คอมเพรสเซอร์ทำงาน'),fan:T('Fan running, compressor resting','พัดลมทำงาน คอมเพรสเซอร์พัก'),nodata:T('No meter data, cannot confirm it is running','ไม่มีข้อมูลมิเตอร์ ยืนยันไม่ได้ว่าแอร์ทำงาน'),off:T('Waiting for the new state','รอสถานะใหม่')}[st.st]||'';
+  const cell=(l,x)=>`<div class="dash-metric"><small>${l}</small><b>${x}</b></div>`,row=(l,x)=>`<div class="dash-detail-row"><span>${l}</span><b>${x}</b></div>`;
+  const busy=!!c&&c.st==='sent'&&Date.now()-c.at<20000,can=!!i&&!busy,dis=can?'':'disabled',canSet=can&&i.on&&i.set!=null?'':'disabled';
+  const cmd=!c||Date.now()-c.at>10*60e3?'':`<p class="dash-note" role="status">${hhmmOf(c.at)} · ${c.st==='failed'?T('⚠ Not delivered','⚠ สั่งไม่สำเร็จ')+(c.error?' · '+esc(c.error):''):c.st==='ok'?T('Accepted by the server','Server รับคำสั่งแล้ว'):busy?T('Sending…','กำลังส่งคำสั่ง…'):T('No answer from the server','Server ยังไม่ตอบ')}</p>`;
+  const log=('activity' in V?activity():actLog.filter(e=>e.at>=dayAt(0).getTime()).sort((a,b)=>b.at-a.at)).filter(e=>e.key===k).slice(0,4),L=SRC_LBL();
+  const html=`<div class="dash-kicker">${T('AIR CONDITIONER','เครื่องปรับอากาศ')}</div><div class="dash-heading"><h4>${esc(devName(k))}</h4><span class="dash-status ${pill[0]}">${pill[1]}</span></div><p class="dash-sub">Mitsubishi MU-GK15VA · ${roomName(r)}</p>
+    <div class="xs-hwnote ac-${nc||!i?'nodata':st.st}">${I.snow}<span><b>${T('Status','สถานะ')}</b><small>${run}</small></span></div>
+    <div class="dash-grid">${cell(T('Room temperature','อุณหภูมิห้อง'),v.offline||v.t==null?D:v.t.toFixed(1)+'°C')}${cell(T('Humidity','ความชื้น'),v.offline||v.hum==null?D:v.hum+'%')}${cell(T('Power now (AC clamp)','ใช้ไฟตอนนี้ (แค้มป์แอร์)'),w==null?D:fmt(w)+' W')}${cell(T('Mode','โหมด'),!i||!i.on||!i.mode?D:esc(MODE[i.mode]||i.mode))}</div>
+    <div class="dash-controls"><div class="dash-stepper"><div><strong>${i&&i.set!=null?i.set+'°C':D}</strong><small> ${T('target','ตั้งไว้')}</small></div><div class="dash-stepper-actions"><button type="button" data-ac="-1" ${canSet} aria-label="${T('Decrease temperature','ลดอุณหภูมิ')}">−</button><button type="button" data-ac="1" ${canSet} aria-label="${T('Increase temperature','เพิ่มอุณหภูมิ')}">+</button></div></div>
+     <div class="dash-pills xs-ac-modes">${Object.entries(MODE).map(([x,l])=>`<button type="button" data-acm="${x}" class="${i&&i.on&&i.mode===x?'active':''}" ${can&&i.on?'':'disabled'}>${l}</button>`).join('')}</div></div>
+    <button type="button" class="dash-action" data-acp ${dis}>${!i?T('Cannot be switched right now','ยังสั่งงานไม่ได้'):i.on?T('Turn AC off','ปิดแอร์'):T('Turn AC on','เปิดแอร์')}</button>${cmd}
+    <div class="dash-detail-grid" style="margin-top:12px">${row(T('Fan speed','ความแรงลม'),i&&i.fan?esc(FAN[i.fan]||i.fan):D)}${row(T('AC energy today','แอร์ใช้ไฟวันนี้'),'dayEnergy' in V&&!nc?dayEnergy(dayAt(0),nowMin())['ac'+r].toFixed(1)+' kWh':D)}${row(T('Circuit','วงจรไฟ'),'MCB 16A · '+r)}</div>
+    <div class="dash-events" style="margin-top:12px">${log.length?log.map(e=>`<article class="dash-event"><strong>${e.on?T('On','เปิด'):T('Off','ปิด')}</strong><small>${hhmmOf(e.at)} · ${esc(String(L[e.src]||e.src||''))}</small></article>`).join(''):`<small class="xs-muted">${T('No activity recorded today','วันนี้ยังไม่มีบันทึกการใช้งาน')}</small>`}</div>
+    <button class="dash-link locate-action" type="button" data-acl><span aria-hidden="true">⌖</span> ${T('Locate in 3D','ดูตำแหน่งใน 3D')}</button>`;
+  if(card._ac===html)return;   // unchanged: keep the DOM, so a tap is never lost to the 2 s refresh
+  card._ac=html;card.innerHTML=html;
+  $$('[data-ac]',card).forEach(b=>b.onclick=()=>{state.ac[k].set=i.set;adjustSelectedAC(k,+b.dataset.ac)});
+  $$('[data-acm]',card).forEach(b=>b.onclick=()=>{if(b.dataset.acm!==i.mode)setSelectedAC(k,'mode',b.dataset.acm)});
+  $('[data-acp]',card).onclick=()=>act('device',()=>{state.devices[k]=!i.on;refresh()});
+  $('[data-acl]',card).onclick=()=>showDeviceCloseup(k)}
 /* selected device card: lights become on/off only; AC shows IR + meter state */
 function decorateSelected(key){
   const card=$('#selected-card');if(!card)return;
+  if(ACS.includes(key)&&acReal())return renderAcCard(key);
   if(key&&key.startsWith('light')){$$('*',card).filter(n=>!n.children.length&&n.textContent.trim()==='Dimming').forEach(n=>{n.textContent=T('Control','การสั่งงาน');const v=n.nextElementSibling||n.parentElement.querySelector('b,strong,span:last-child');if(v&&v!==n)v.textContent=T('Zigbee · on/off','Zigbee · เปิด/ปิด')});const r=$('.dash-range',card);if(r){const prev=r.previousElementSibling;if(prev&&prev.classList.contains('dash-control-label'))prev.remove();r.replaceWith(el(`<div class="xs-hwnote">${I.bulb}<span><b>${T('On / off only','เปิด/ปิดเท่านั้น')}</b><small>${esc(T(hwOf(key).en,hwOf(key).th))} · ${T('no-neutral switches cannot dim','สวิตช์แบบไม่ต่อ N หรี่ไฟไม่ได้')}</small></span></div>`))}}
   if(ACS.includes(key)){let n=$('.xs-hwnote',card);if(!n){n=el('<div class="xs-hwnote"></div>');const c=$('.dash-controls',card)||card;c.insertBefore(n,c.firstChild)}const st=acStatus(key),m=meter(key.slice(2));
     n.className='xs-hwnote ac-'+st.st;n.innerHTML=`${I.snow}<span><b>${T('IR command · confirmed by the AC clamp','สั่งผ่าน IR · ยืนยันด้วยแค้มป์แอร์')}</b><small>${{off:T('Off','ปิดอยู่'),wait:T('IR sent · waiting for the meter…','ส่ง IR แล้ว · รอมิเตอร์ยืนยัน…'),fail:T('⚠ Not responding: no load on the AC clamp. Check the remote faces the AC.','⚠ ไม่ตอบสนอง: แค้มป์แอร์ไม่พบการใช้ไฟ ตรวจว่า IR หันไปทางแอร์'),comp:T('Running · compressor on','ทำงาน · คอมเพรสเซอร์ทำงาน'),fan:T('Running · fan only, compressor resting','ทำงาน · พัดลมอย่างเดียว คอมเพรสเซอร์พัก'),nodata:T('No meter data — cannot confirm the AC is running','ไม่มีข้อมูลมิเตอร์ — ยืนยันไม่ได้ว่าแอร์ทำงาน')}[st.st]} · ${m.offline?'—':fmt(m.acW)+' W'}</small>${hwOf(key).s==='partial'?`<small class="xs-warnt">${esc(T(hwOf(key).en,hwOf(key).th))}</small>`:''}</span>`}
@@ -1058,7 +1102,7 @@ const Climate={tab:'t',
       return`<div class="xs-cl-room ${c.cls}"><div class="xs-cl-h"><b><i style="background:${CL_C[r]}"></i>${roomName(r)}</b><span class="xs-pill ${c.pill}">${c.txt}</span></div>
         <div class="xs-cl-v"><span>${I.therm}<b>${v.offline?'—':v.t.toFixed(1)}</b><em>°C</em></span><span>${I.drop}<b>${v.offline?'—':v.hum}</b><em>%</em></span></div>
         ${v.offline&&v.t!=null?`<div class="xs-cl-meta">${T(`Last value ${v.t.toFixed(1)}°C · ${v.hum}% (19 min ago)`,`ค่าล่าสุด ${v.t.toFixed(1)}°C · ${v.hum}% (19 นาทีที่แล้ว)`)}</div>`:''}
-        <div class="xs-cl-meta">${T('AC','แอร์')} ${on?T(`on · set ${state.ac[ak].set}°C`,`เปิด · ตั้ง ${state.ac[ak].set}°C`):T('off','ปิด')} · ${T('people','คน')} ${n}</div>
+        <div class="xs-cl-meta">${T('AC','แอร์')} ${acReal()&&!acInfo(ak)?T('state unknown','ไม่ทราบสถานะ'):on?T(`on · set ${state.ac[ak].set}°C`,`เปิด · ตั้ง ${state.ac[ak].set}°C`):T('off','ปิด')} · ${T('people','คน')} ${n}</div>
         <div class="xs-cl-meta">${st}</div>
         <div class="xs-cl-sensor">${I.chip}<span>${T('Zigbee temp/humidity sensor','เซนเซอร์อุณหภูมิ/ความชื้น Zigbee')} · ${v.offline?T('no data','ไม่มีข้อมูล'):`${T('battery','แบต')} ${batTxt(v)} · LQI ${v.lqi==null?'—':v.lqi} · ${agoS(v.seen)}`}</span></div></div>`};
     const tr=roomReading('TRANSITION');
@@ -1396,7 +1440,9 @@ function srcBadge(keys){const lk=liveKeys(),nc=keys.filter(k=>LIVE_KEYS.includes
   const tip=keys.map(k=>`${k}: ${lk.includes(k)?T('real','จริง'):nc.includes(k)?T('not connected yet','ยังไม่ได้เชื่อมต่อ'):T('demo','จำลอง')}`).join(' · ');
   return`<span class="xs-src ${cls}" title="${esc(tip)}"><i></i>${cls==='live'?T('Real data','ข้อมูลจริง'):cls==='mix'?T(`Partly real (${live.length}/${keys.length})`,`จริงบางส่วน (${live.length}/${keys.length})`):T('Demo data','ข้อมูลจำลอง')}</span>`}
 function meter(r){return DataSource.meter(r)}
-function acStatus(k){return DataSource.acStatus(k)}
+/* real data: right after "on" the clamp still reads ~0 W, so wait 3 min before saying the AC does not respond */
+const AC_WAIT_MS=3*60e3;
+function acStatus(k){const s=DataSource.acStatus(k);return s&&s.st==='fail'&&'acStatus' in (window.VillageDataSource||{})&&acOnAt[k]&&Date.now()-acOnAt[k]<AC_WAIT_MS?Object.assign({},s,{st:'wait'}):s}
 function roomReading(r){return DataSource.roomReading(r)}
 function roomHistory(r){try{return DataSource.roomHistory(r)||[]}catch(e){return[]}}
 function weatherNow(){return DataSource.weatherNow()}
@@ -1449,7 +1495,7 @@ function hooks(){
   prewrap('renderControls',syncDetailLang);syncDetailLang();
   wrap('toggleLanguage',()=>{syncDetailLang();renderControls()});
   document.documentElement.setAttribute('translate','no');
-  wrap('renderControls',()=>{renderQuickbar();const k=$('#xs-sum-kwh');if(k)k.textContent=dayEnergy(dayAt(0),nowMin()).total.toFixed(1)+' kWh';trackAc();applyMeterToRail();renderMeters();decorateRows();renderAlerts()});
+  wrap('renderControls',()=>{renderQuickbar();const k=$('#xs-sum-kwh');if(k)k.textContent=noKwh()?'—':dayEnergy(dayAt(0),nowMin()).total.toFixed(1)+' kWh';trackAc();applyMeterToRail();renderMeters();decorateRows();renderAlerts()});
   wrap('renderSelectedDashboard',k=>decorateSelected(k));
   wrap('applyPreset',()=>{LIGHTS.forEach(k=>state.dim[k]=100);refresh()});
   wrap('renderOperationalStatus',()=>{const b=$('#notif-badge');if(b){b.dataset.base=parseInt(b.textContent)||0;renderAlerts()}});

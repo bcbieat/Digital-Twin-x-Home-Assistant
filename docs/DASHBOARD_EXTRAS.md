@@ -118,6 +118,7 @@ A full example with entity placeholders, polling through a backend proxy and com
 | Function | Returns | Used by | Suggested source (from the IoT list) |
 |---|---|---|---|
 | `meter(room)` with room `'A3'` or `'A4'` | `{V, A, W, PF, acW, other, pct}`, or `{offline:true}`, or `{…, outage:true}` | Meter cards, Building health, alerts, energy "now" | The clamp meter on that board: voltage, current, power, PF, and clamp 2 power. `pct = A / 63 × 100` |
+| `acState(k)` (optional) | `{on, set, mode, fan}` as the AC entity reports them, a missing value is `null`; the whole answer is `null` when the state is not known | AC card | AC climate entity. The card shows "—" for anything missing, never a demo value |
 | `acStatus(k)` with k `'acA3'` or `'acA4'` | `{st, w}`, where `st` is `off`, `wait`, `comp`, `fan` or `fail` | Device rows, selected AC card, AC pin, "not responding" alert | AC entity state plus the clamp-2 power: above 500 W = `comp`, above 40 W = `fan`, near 0 W = `fail` |
 | `roomReading(room)` with room `'A3'`, `'A4'` or `'TRANSITION'` | `{t, hum, bat?, lqi?, seen? (s), offline?, est?}` | Room tags, temperature panel, alerts, system health, signage, "ask" answers | Zigbee temp/humidity sensor, one per room (16 Dec plan). Transition has no sensor: `est:true` |
 | `roomHistory(room)` | `[{m, t, hum}]` today, every 10 min (`m` = minute of the day) | 24 h chart in the temperature panel | Home Assistant history / statistics through the backend |

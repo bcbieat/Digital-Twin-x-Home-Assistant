@@ -91,18 +91,24 @@
   const FEED={ha:{},edge:{},people:{},bookings:{}};
   const note=(k,status)=>{const f=FEED[k];if(status>=200&&status<300)f.ok=true;f.status=status};
   const connected=k=>{const f=FEED[k];return !!f.ok||(f.status!==undefined&&f.status!==404&&f.status!==401)};
+  let lastHa=0;   // last good /api/ha/states (lastOk also counts the people feed)
   let lastOk=0,lastErr='',EDGE=null,edgeAt=0,camsAt=0;  // EDGE: last heartbeat from GET /api/edge/status?house=a3-4
+  /* AC entity: HA modes ↔ the page's modes. unavailable / unknown = the state is not known (it is not "on") */
+  const HA_MODE={cool:'cool',dry:'dry',fan:'fan_only',eco:'cool'},PAGE_MODE={fan_only:'fan'};   // eco has no HA mode of its own
+  const acEntity=k=>{const e=S[ENTITY.ac[k]];return e&&e.state&&!/^(unavailable|unknown)$/.test(e.state)?e:null};
+  const numAttr=(e,a)=>{const v=e&&e.attributes&&e.attributes[a];return v==null||v===''||isNaN(+v)?null:+v};
   async function poll(){
     try{
       const r=await go('/api/ha/states').catch(e=>{note('ha',0);throw e});note('ha',r.status);
       if(!r.ok)throw new Error('HTTP '+r.status);
       (await r.json()).forEach(e=>S[e.entity_id]=e);
-      lastOk=Date.now();
+      lastOk=lastHa=Date.now();
       // push on/off and AC states into the dashboard so the model and controls follow reality
       const devices={},ac={};
       Object.entries(ENTITY.lights).forEach(([k,id])=>{if(S[id])devices[k]=S[id].state==='on'});
-      Object.entries(ENTITY.ac).forEach(([k,id])=>{const e=S[id];if(!e)return;devices[k]=e.state!=='off';
-        ac[k]={set:+e.attributes.temperature||25,mode:e.state==='off'?'cool':e.state,room:+e.attributes.current_temperature||undefined}});
+      Object.entries(ENTITY.ac).forEach(([k,id])=>{const e=acEntity(k);if(!e)return;devices[k]=e.state!=='off';
+        // only what the entity really reports; a missing value keeps the last one
+        const v={},t=numAttr(e,'temperature'),r=numAttr(e,'current_temperature');if(t!=null)v.set=t;if(r!=null)v.room=r;if(e.state!=='off')v.mode=PAGE_MODE[e.state]||e.state;ac[k]=v});
       window.VillageExtras&&window.VillageExtras.pushState({house:HOUSE_ID,devices,ac});
       lastErr='';
     }catch(e){lastErr=String(e&&e.message||e);if(connected('ha'))console.warn('village data source: poll failed',e)}
@@ -136,7 +142,7 @@
     if(kind)return;                                        // breaker/main switches are simulated events only
     let body=null;
     if(ENTITY.lights[key])body={domain:'switch',service:on?'turn_on':'turn_off',data:{entity_id:ENTITY.lights[key]}};
-    else if(ENTITY.ac[key])body=on?{domain:'climate',service:'set_hvac_mode',data:{entity_id:ENTITY.ac[key],hvac_mode:mode||'cool'}}
+    else if(ENTITY.ac[key])body=on?{domain:'climate',service:'set_hvac_mode',data:{entity_id:ENTITY.ac[key],hvac_mode:HA_MODE[mode]||mode||'cool'}}
                                   :{domain:'climate',service:'turn_off',data:{entity_id:ENTITY.ac[key]}};
     if(!body)return;
     body.house=HOUSE_ID;
@@ -160,12 +166,15 @@
     },
     acStatus(k){
       // IR has no feedback: trust the AC clamp. 'wait' for the first 3 min after a command is up to you.
-      if(!S[ENTITY.ac[k]])return{st:'nodata',w:0};        // AC state never received
+      if(!acEntity(k))return{st:'nodata',w:0};             // AC state never received, or unavailable
       const room=(HOUSE.devices.find(d=>d.key===k)||{}).room||(k==='acA3'?'A3':'A4'),w=num(ENTITY.meter[room].acPower);
-      const on=S[ENTITY.ac[k]]&&S[ENTITY.ac[k]].state!=='off';
+      const on=acEntity(k).state!=='off';
       if(!on)return{st:'off',w:0};if(w==null||Date.now()-lastOk>60000)return{st:'nodata',w:0};
       return w>500?{st:'comp',w}:w>40?{st:'fan',w}:{st:'fail',w};
     },
+    // what the AC entity reports, for the AC card: null = not known. on/set/mode/fan are never filled in with a guess.
+    acState(k){const e=acEntity(k);if(!e||Date.now()-lastHa>60000)return null;const on=e.state!=='off';
+      return{on,set:numAttr(e,'temperature'),mode:on?PAGE_MODE[e.state]||e.state:null,fan:(e.attributes&&e.attributes.fan_mode)||null}},
     weatherNow(){const e=S[ENTITY.weather];if(!e)return Object.assign(demo().weatherNow(),{t:null,hum:null,label:'—'});
       const d=demo().weatherNow();return Object.assign(d,{t:+e.attributes.temperature,hum:+e.attributes.humidity})},
     health(){

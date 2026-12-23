@@ -677,3 +677,9 @@ body.xs-touch .xs-td-link{display:inline-flex;align-items:center;min-height:44px
 .device-row.xs-nc .toggle{opacity:.4;cursor:not-allowed}
 body.xs-nofeed .equipment-pin:is(.pin-light,.pin-ac,.pin-tv,.pin-breaker) i{color:#8a9ba3!important;filter:none!important}
 body.xs-nofeed .xs-quickbar [data-q]{opacity:.45}
+
+/* AC card with real data */
+.dash-pills.xs-ac-modes{grid-template-columns:repeat(3,1fr)}
+#selected-card button:disabled{opacity:.45;cursor:not-allowed}
+body.xs-touch .dash-stepper-actions button{width:44px;height:44px}
+body.xs-touch .dash-pills button,body.xs-touch .dash-action,body.xs-touch .dash-link{min-height:44px}
