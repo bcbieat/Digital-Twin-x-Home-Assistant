@@ -10,6 +10,9 @@ const { Pool } = require('pg');
 const PORT = +process.env.PORT || 3000, API_VERSION = 1;
 const READ_KEY = process.env.READ_API_KEY || '';
 const STALE_S = +process.env.STALE_S || 120, RETAIN_RAW_DAYS = +process.env.RETAIN_RAW_DAYS || 30, EMPTY_AFTER_S = +process.env.EMPTY_AFTER_S || 60;
+/* the box clock may be wrong. A message up to CLOCK_TOLERANCE_S old, or "from the future", is live: the time received is used.
+   Older ones keep their own time (history only) and mark the camera offline, so a badly wrong clock shows as a fault, never as "0 people". */
+const CLOCK_TOLERANCE_S = +process.env.CLOCK_TOLERANCE_S || 600;
 const MAX_BODY = 6 * 1024 * 1024;   // the V1 box attaches a JPEG (base64) to each message: ≥ 2 MB asked
 const HOUSES_DIR = process.env.HOUSES_DIR || path.resolve(__dirname, '../../../config/houses');
 if (!process.env.DATABASE_URL) { console.error('DATABASE_URL is required, e.g. postgres://iv:secret@db:5432/iv_twin'); process.exit(1); }
@@ -70,9 +73,10 @@ function parseBox(body, dev) {
   if (cam == null) throw new Error(`unknown camera "${body.equipmentName}" (${body.equipmentId}) — add it to config/houses/${house}.js → cameras[].box`);
   const n = parseInt(String(body.strRes).trim(), 10);
   if (!Number.isFinite(n) || n < 0 || n > 500) throw new Error(`strRes "${body.strRes}" is not a people count`);
-  const t = +body.sendTime, at = Number.isFinite(t) && t > 0 ? new Date(t < 1e12 ? t * 1000 : t) : new Date();
-  if (at - Date.now() > 5 * 60e3) throw new Error('"sendTime" is more than 5 min in the future — check the box clock (NTP)');
-  return { house, at, counts: [], cams: [{ id: cam, online: true, fps: null, conf: null, room: cameraRoom(house, cam) }], camCounts: [{ camera: cam, n, at }] };
+  const t = +body.sendTime, now = new Date(), sent = Number.isFinite(t) && t > 0 ? new Date(t < 1e12 ? t * 1000 : t) : now;
+  const lateS = isNaN(sent) ? 0 : Math.round((now - sent) / 1000), late = lateS > CLOCK_TOLERANCE_S, at = late ? sent : now;
+  const warning = Math.abs(lateS) > 30 ? `sendTime is ${Math.abs(lateS)} s ${lateS > 0 ? 'behind' : 'ahead of'} the server${late ? ' — kept as history, not as the current count' : ' — time received used'}; check the box clock (NTP)` : null;
+  return { house, at: now, warning, counts: [], cams: [{ id: cam, online: !late, fps: null, conf: null, room: cameraRoom(house, cam) }], camCounts: [{ camera: cam, n, at }] };
 }
 const isBox = b => b && typeof b === 'object' && ('strRes' in b || 'equipmentName' in b || 'equipmentId' in b);
 // never keep camera images (PDPA): keep only their size
@@ -108,6 +112,8 @@ function parseIngest(body, dev) {
   return { house, at, counts, cams, camCounts: [] };
 }
 
+const clockWarned = {};   // one log line per device per 10 min
+function warnClock(id, msg) { if (Date.now() - (clockWarned[id] || 0) > 6e5) { clockWarned[id] = Date.now(); console.warn(`clock ${id}: ${msg}`); } }
 async function ingest(req, res, u) {
   const key = keyOf(req, u); if (!key) return err(res, 401, 'missing key: send "Authorization: Bearer <device key>" or "X-Api-Key"');
   const { rows: [dev] } = await db.query('SELECT id, house FROM devices WHERE key_sha256=$1 AND NOT disabled', [sha(key)]);
@@ -127,7 +133,8 @@ async function ingest(req, res, u) {
         await c.query('UPDATE ingest_raw SET parsed=true WHERE id=$1', [raw.id]);
         await c.query('COMMIT');
       } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
-      results.push({ id: raw.id, ok: true, counts: p.counts.length + p.camCounts.length, cameras: p.cams.length });
+      if (p.warning) warnClock(dev.id, p.warning);
+      results.push(Object.assign({ id: raw.id, ok: true, counts: p.counts.length + p.camCounts.length, cameras: p.cams.length }, p.warning ? { warning: p.warning } : {}));
     } catch (e) {
       await db.query('UPDATE ingest_raw SET error=$2 WHERE id=$1', [raw.id, String(e.message).slice(0, 500)]);
       results.push({ id: raw.id, ok: false, error: e.message });
@@ -148,7 +155,7 @@ async function occupancy(h) {
     return r ? { room, n: r.n, at: r.measured_at.toISOString(), stale: (Date.now() - r.measured_at) / 1000 > STALE_S } : { room, n: null, at: null, stale: true }; });
   const fresh = rooms.filter(r => !r.stale && r.n != null);
   // per camera (V1 box): last message within EMPTY_AFTER_S → its count; older → 0 (the box sends nothing while nobody is seen)
-  const { rows: cr } = await db.query('SELECT DISTINCT ON (camera_id) camera_id, n, measured_at FROM camera_counts WHERE house=$1 AND measured_at > now() - interval \'1 day\' ORDER BY camera_id, measured_at DESC', [h]);
+  const { rows: cr } = await db.query('SELECT DISTINCT ON (camera_id) camera_id, n, measured_at FROM camera_counts WHERE house=$1 AND measured_at > now() - interval \'1 day\' ORDER BY camera_id, measured_at DESC, id DESC', [h]);
   const cams = (HOUSES[h] ? HOUSES[h].cameras : cr.map(r => ({ id: r.camera_id }))).map(c => { const r = cr.find(x => x.camera_id === c.id), age = r ? (Date.now() - r.measured_at) / 1000 : null;
     return { id: c.id, room: c.room || null, n: r && age <= EMPTY_AFTER_S ? r.n : 0, lastSeenAt: r ? r.measured_at.toISOString() : null, inferredEmpty: !r || age > EMPTY_AFTER_S }; });
   const camTotal = cams.length && cr.length ? Math.max(...cams.map(c => c.n)) : null;   // both cameras see most of the house: the larger count, never the sum

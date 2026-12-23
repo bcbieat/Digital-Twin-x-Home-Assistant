@@ -184,7 +184,9 @@
       // no fresh answer for 60 s → report every camera offline: the dashboard then freezes counts and pauses auto-off
       const fresh=CAMS&&Date.now()-camsAt<60000;
       return (HOUSE.cameras||[]).map(c=>{const r=fresh&&CAMS.find(x=>x.id===c.id);const pe=S[ENTITY.people[c.room]];
-        return r&&!(pe&&pe.state==='unavailable')?r:{id:c.id,room:c.room,online:false,seen:null,fps:0,conf:0}});
+        // online:null after it has reported before = silent: the V1 box sends only while it sees people, so silence means nobody (quiet), not a fault
+        if(r&&r.online==null&&r.seen!=null&&!(pe&&pe.state==='unavailable'))return Object.assign({},r,{online:true,quiet:true});
+        return r&&r.online!=null&&!(pe&&pe.state==='unavailable')?r:{id:c.id,room:c.room,online:false,seen:null,fps:0,conf:0}});
     },
     bookingsToday(){
       // from the booking portal, e.g. GET /api/bookings/today?house=a3-4 → [{title, start, end, seats}]
