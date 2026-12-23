@@ -17,7 +17,7 @@ const HOUSE=window.IV_HOUSE;
 const RATE=HOUSE.tariff.bahtPerKwh; // ฿ per kWh (tariff.confirmed=false → still the demo flat rate)
 const ROOMS=HOUSE.rooms.map(r=>r.id);
 const HOUSE_TAG=HOUSE.id.toUpperCase(); // 'A3-4' in labels
-const roomName=r=>r==='TRANSITION'?T('Transition','ทางเชื่อม'):T('Room ','ห้อง ')+r;
+const roomName=r=>r==='HOUSE'?T('Whole house','ทั้งบ้าน'):r==='TRANSITION'?T('Transition','ทางเชื่อม'):T('Room ','ห้อง ')+r;
 
 /* ---------- settings (11: remembered in this browser) ---------- */
 const DEF={hwOnly:false,filter:'all',labels:false,roomTags:true,groups:{light:true,device:true,sensor:true},dayMode:'manual',night:false,heat:false,quickbar:true,welcomed:false};
@@ -208,7 +208,7 @@ function renderRoomTags(){
   const root=$('#xs-rooms');if(!root)return;
   if(!root.children.length)root.innerHTML=ROOMS.map(r=>`<button type="button" class="xs-room" data-room="${r}"><b></b><span><i class="xs-t"></i><i class="xs-h"></i><i class="xs-p"></i></span></button>`).join('');
   $$('.xs-room',root).forEach(n=>{const r=n.dataset.room,v=roomReading(r);n.querySelector('b').textContent=roomName(r);
-    n.querySelector('.xs-t').innerHTML=I.therm+(v.offline?'—':v.t.toFixed(1)+'°');n.querySelector('.xs-h').innerHTML=I.drop+(v.offline?'—':v.hum+'%');n.classList.toggle('off',!!v.offline);const pp=n.querySelector('.xs-p');if(pp){const c=r==='TRANSITION'?occBase('TRANSITION'):occN(r);pp.hidden=false;pp.innerHTML=I.person+c;pp.classList.toggle('zero',!c);pp.classList.toggle('stale',r!=='TRANSITION'&&!camOk(r))}
+    n.querySelector('.xs-t').innerHTML=I.therm+(v.offline?'—':v.t.toFixed(1)+'°');n.querySelector('.xs-h').innerHTML=I.drop+(v.offline?'—':v.hum+'%');n.classList.toggle('off',!!v.offline);const pp=n.querySelector('.xs-p');if(pp&&HOUSE_MODE&&r!=='TRANSITION'){pp.hidden=true}else if(pp){const c=HOUSE_MODE?occN('HOUSE'):r==='TRANSITION'?occBase('TRANSITION'):occN(r);pp.hidden=false;pp.title=HOUSE_MODE?T('people in the whole house','คนทั้งบ้าน'):'';pp.innerHTML=I.person+c;pp.classList.toggle('zero',!c);pp.classList.toggle('stale',r!=='TRANSITION'&&!camOk(r))}
     n.classList.toggle('hot',!v.offline&&v.t>=27.5);n.classList.toggle('cool',!v.offline&&v.t<=25);
     if(!n._b){n._b=1;n.addEventListener('click',()=>Room.enter(r))}});
 }
@@ -711,7 +711,7 @@ function computeAlerts(){
     if(b&&MM.ns!=null&&ns>=15)A.push({id:'noshow',lvl:'warn',t:T(`Booked but nobody inside (${Math.floor(ns)} min)`,`จองแล้วแต่ยังไม่มีคน ${Math.floor(ns)} นาที`),d:`${b.title} · ${b.start}–${b.end} · ${T('release the room?','ปล่อยห้องให้คนอื่นจองไหม')}`});
     if(!b&&MM.wi!=null&&wi>=10)A.push({id:'walkin',lvl:'warn',t:T(`People inside with no booking (${Math.floor(wi)} min)`,`มีคนใช้ห้องแต่ไม่มีการจอง ${Math.floor(wi)} นาที`),d:T(`${occTotal()} people · check in at the Cafe kiosk`,`${occTotal()} คน · ให้ลงทะเบียนที่ Kiosk หน้า Cafe`)})}
   {const e=edge();if(!e.serverOk)A.push({id:'edge',lvl:'bad',t:T(`Edge ${HOUSE_TAG} cannot reach the server`,`Edge ${HOUSE_TAG} ส่งข้อมูลขึ้น Server ไม่ได้`),d:T(`${fmt(e.queue)} readings queued on the Edge · auto-off still runs on the Edge`,`ค้างบน Edge ${fmt(e.queue)} รายการ · กฎปิดเองยังทำงานบน Edge`)})}
-  ['A3','A4'].forEach(r=>{const v=roomReading(r),n=occN(r),ak='ac'+r,on=active(ak);
+  ['A3','A4'].forEach(r=>{const v=roomReading(r),n=occFor(r),ak='ac'+r,on=active(ak);
     if(v.offline){A.push({id:'sensoroff-'+r,lvl:'warn',t:T(`Room ${r} sensor offline`,`เซนเซอร์ห้อง ${r} ขาดการติดต่อ`),d:T('No temperature/humidity for 19 min · check the battery or signal','ไม่มีค่าอุณหภูมิ/ความชื้นมา 19 นาที · ตรวจแบตหรือสัญญาณ')});return}
     if(v.t>=CL_HOT&&n>0)A.push({id:'hot-'+r,lvl:'warn',k:ak,t:T(`Room ${r} is hot: ${v.t.toFixed(1)}°C`,`ห้อง ${r} ร้อน ${v.t.toFixed(1)}°C`),d:on?T(`${n} people inside · AC is on but not keeping up`,`มีคน ${n} คน · แอร์เปิดอยู่แต่เย็นไม่ทัน`):T(`${n} people inside · AC is off`,`มีคน ${n} คน · แอร์ปิดอยู่`),act:on?null:'cool'});
     if(v.hum>=CL_HUMID)A.push({id:'humid-'+r,lvl:'warn',t:T(`Room ${r} humidity ${v.hum}%`,`ห้อง ${r} ความชื้น ${v.hum}%`),d:T('Above 70% · mould risk for wood and equipment','เกิน 70% · เสี่ยงเชื้อราบนไม้และอุปกรณ์')})});
@@ -785,8 +785,8 @@ const Today={
     const nm=nowMin(),H=Math.floor(nm/60),hm=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.round(m%60)).padStart(2,'0')}`;
     const hm2=t=>{const d=new Date(t);return hm(d.getHours()*60+d.getMinutes())};
     const e=dayEnergy(dayAt(0),nm),y=dayEnergy(dayAt(-7),nm),diff=Math.round(y.total?(e.total-y.total)/y.total*100:0)||0;
-    const nA=occN('A3')||0,nB=occN('A4')||0,n=nA+nB;
-    const hA=occupancyHistory('A3'),hB=occupancyHistory('A4'),ppl={},pk={};
+    const nA=HOUSE_MODE?0:occN('A3')||0,nB=HOUSE_MODE?0:occN('A4')||0,n=HOUSE_MODE?occN('HOUSE')||0:nA+nB;
+    const hA=occupancyHistory(HOUSE_MODE?'HOUSE':'A3'),hB=HOUSE_MODE?[]:occupancyHistory('A4'),ppl={},pk={};
     [...hA,...hB].forEach(o=>{ppl[o.h]=(ppl[o.h]||0)+(+o.avg||0);pk[o.h]=(pk[o.h]||0)+(+o.max||0)});
     let peak=n,peakH=H;Object.keys(pk).forEach(h=>{if(pk[h]>peak){peak=pk[h];peakH=+h}});
     const bk=bookings().slice().sort((a,b)=>toMin(a.start)-toMin(b.start)),cur=bookingNow(),next=bk.find(b=>toMin(b.start)>nm);
@@ -817,7 +817,7 @@ const Today={
     const dateTxt=new Date().toLocaleDateString(TH()?'th-TH':'en-GB',{weekday:'long',day:'numeric',month:'long'});
     box.innerHTML=`<div class="xs-mh"><div><small>${T('Today','ภาพรวมวันนี้')} · ${esc(dateTxt)} · ${hm(nm)} · ${srcBadge(['occupancy','meter','roomReading','bookingsToday','activity'])}</small><h3>${esc(parts.join(' · '))}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
       <div class="xs-td-kpis">
-        ${kpi('',I.person,T('People now','คนตอนนี้'),n,T(`A3 ${nA} · A4 ${nB} · peak ${peak} at ${String(peakH).padStart(2,'0')}:00`,`A3 ${nA} · A4 ${nB} · สูงสุด ${peak} คน ${String(peakH).padStart(2,'0')}:00`))}
+        ${kpi('',I.person,T('People now','คนตอนนี้'),n,HOUSE_MODE?T(`whole house · peak ${peak} at ${String(peakH).padStart(2,'0')}:00`,`ทั้งบ้าน · สูงสุด ${peak} คน ${String(peakH).padStart(2,'0')}:00`):T(`A3 ${nA} · A4 ${nB} · peak ${peak} at ${String(peakH).padStart(2,'0')}:00`,`A3 ${nA} · A4 ${nB} · สูงสุด ${peak} คน ${String(peakH).padStart(2,'0')}:00`))}
         ${kpi('energy',I.bolt,T('Energy today','ไฟฟ้าวันนี้'),`${fmt(e.total,1)}<i> kWh</i>`,`≈ ฿${fmt(e.total*RATE)} · <span class="${diff>5?'up':diff<-5?'down':''}">${diff>=0?'+':''}${fmt(diff)}%</span> ${T('vs last week','เทียบสัปดาห์ก่อน')}`)}
         ${kpi('climate',I.therm,T('Room temp.','อุณหภูมิห้อง'),`${tt(rA)}<i>·</i>${tt(rB)}`,T(`A3 / A4 · outside ${wx.t!=null?fmt(wx.t,1)+'°':'—'}`,`A3 / A4 · ข้างนอก ${wx.t!=null?fmt(wx.t,1)+'°':'—'}`))}
         ${kpi('alerts',I.bell,T('Open alerts','แจ้งเตือนค้าง'),al.length,bad?T(`${bad} urgent`,`ด่วน ${bad}`):al.length?T('none urgent','ไม่มีเรื่องด่วน'):T('all clear','ปกติทั้งหมด'),bad?'bad':al.length?'warn':'ok')}
@@ -878,7 +878,7 @@ function demo_edge(){const s=Math.floor(Date.now()/1000);if(Sim.edgeOff&&!edgeSt
   return{id:'edge-'+HOUSE.id,house:HOUSE.id,site:HOUSE.site,serverOk:!Sim.edgeOff,lastSync:Sim.edgeOff?down+3:1+(s%4),queue:Sim.edgeOff?down*6:0,latency:Sim.edgeOff?null:38+(s%9)*3,sw:'Home Assistant · Zigbee2MQTT',model:EDGE_HW.model,acLink:{acA3:null,acA4:null}}}
 function edge(){try{return DataSource.edge()}catch(e){return demo_edge()}}
 const EDGE_FEED=()=>{const e=edge(),d=k=>{const v=roomReading(k);return v.offline?'—':`${v.t.toFixed(1)}° · ${v.hum}%`},m=meterTotals();
-  return[[T('People per room','จำนวนคนต่อห้อง'),T('every 5 s','ทุก 5 วินาที'),`A3 ${occN('A3')} · A4 ${occN('A4')}`,T('cameras (Cogniser)','กล้อง (Cogniser)')],
+  return[[HOUSE_MODE?T('People in the house','จำนวนคนทั้งบ้าน'):T('People per room','จำนวนคนต่อห้อง'),HOUSE_MODE?T('while people are seen','เมื่อเจอคน'):T('every 5 s','ทุก 5 วินาที'),HOUSE_MODE?`${occN('HOUSE')}`:`A3 ${occN('A3')} · A4 ${occN('A4')}`,T('cameras (Cogniser)','กล้อง (Cogniser)')],
     [T('Temperature · humidity','อุณหภูมิ · ความชื้น'),T('every 60 s','ทุก 60 วินาที'),`A3 ${d('A3')} · A4 ${d('A4')}`,T('Zigbee sensors','เซนเซอร์ Zigbee')],
     [T('Clamp meters','มิเตอร์แค้มป์'),T('every 10 s','ทุก 10 วินาที'),m.a.offline||m.b.offline?T('A4 offline','A4 ขาดการติดต่อ'):`A3 ${fmt(m.a.W||0)} W · A4 ${fmt(m.b.W||0)} W`,'Zigbee'],
     [T('Lights · AC on/off','ไฟ · แอร์ เปิด/ปิด'),T('on change','เมื่อเปลี่ยน'),`${T('lights','ไฟ')} ${LIGHTS.filter(active).length}/3 · ${T('AC','แอร์')} ${ACS.filter(active).length}/2`,T('switches · IR / Wi-Fi','สวิตช์ · IR / Wi-Fi')],
@@ -1026,7 +1026,7 @@ const Climate={tab:'t',
       <line x1="${now/1440*100}" x2="${now/1440*100}" y1="0" y2="100" class="now" vector-effect="non-scaling-stroke"/>${lines}</svg></div>
       <div class="xs-axis xs-cl-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`},
   render(){const box=$('#xs-climate');if(!box)return;const live='roomReading' in (window.VillageDataSource||{});
-    const card=r=>{const v=roomReading(r),c=comfortOf(v),h=roomHistory(r),ts=h.map(p=>p.t),n=occN(r),ak='ac'+r,on=active(ak);
+    const card=r=>{const v=roomReading(r),c=comfortOf(v),h=roomHistory(r),ts=h.map(p=>p.t),n=occFor(r),ak='ac'+r,on=active(ak);
       const st=ts.length?`${T('Today','วันนี้')} ${T('min','ต่ำสุด')} <b>${ts.length?Math.min(...ts).toFixed(1)+'°':'—'}</b> · ${T('max','สูงสุด')} <b>${ts.length?Math.max(...ts).toFixed(1)+'°':'—'}</b> · ${T('avg','เฉลี่ย')} <b>${(ts.reduce((a,b)=>a+b,0)/ts.length).toFixed(1)}°</b>`:'';
       return`<div class="xs-cl-room ${c.cls}"><div class="xs-cl-h"><b><i style="background:${CL_C[r]}"></i>${roomName(r)}</b><span class="xs-pill ${c.pill}">${c.txt}</span></div>
         <div class="xs-cl-v"><span>${I.therm}<b>${v.offline?'—':v.t.toFixed(1)}</b><em>°C</em></span><span>${I.drop}<b>${v.offline?'—':v.hum}</b><em>%</em></span></div>
@@ -1094,25 +1094,26 @@ function renderCamPins(top){const layer=$('#xs-campins');if(!layer)return;
   $('span',b).innerHTML=`<b>${esc(camName(CAM_DEF[1]))}</b>${(cams().find(x=>x.id===2)||{online:true}).online?`${T('Counts the whole house · sees','นับทั้งอาคาร · เห็น')} ${detCache?detCache.cams[2].length:'—'} ${T('people','คน')}`:T('Offline · camera 1 keeps counting','ขาดการติดต่อ · กล้อง 1 นับแทน')}`}
 /* live samples per hour (what the dashboard saw while open) + demo for the rest of the day */
 const occSamp={k:'',A3:{},A4:{}};
-function sampleOcc(){const d=new Date(),k=ymd(d),h=d.getHours();if(occSamp.k!==k){occSamp.k=k;occSamp.A3={};occSamp.A4={}}
-  ['A3','A4'].forEach(r=>{const n=occN(r),o=occSamp[r][h]||(occSamp[r][h]={s:0,c:0,mx:0});o.s+=n;o.c++;o.mx=Math.max(o.mx,n)})}
+function sampleOcc(){const d=new Date(),k=ymd(d),h=d.getHours();if(occSamp.k!==k){occSamp.k=k;occSamp.A3={};occSamp.A4={};occSamp.HOUSE={}}occSamp.HOUSE=occSamp.HOUSE||{};
+  [...['A3','A4'],...(HOUSE_MODE?['HOUSE']:[])].forEach(r=>{const n=occN(r),o=occSamp[r][h]||(occSamp[r][h]={s:0,c:0,mx:0});o.s+=n;o.c++;o.mx=Math.max(o.mx,n)})}
 const OCC_BASE={A3:[0,0,0,0,0,0,0,0,2,3,4,4,2,1,3,4,3,2,1,0,0,0,0,0],A4:[0,0,0,0,0,0,0,0,1,2,2,3,1,1,2,3,2,1,0,0,0,0,0,0]};
 function demoOccAt(d,r,h){const s=schedule(d);if(s.weekend||!inR(h*60+30,s.occ[0],s.occ[1]))return 0;const j=hashDay(d);return Math.max(0,OCC_BASE[r][h]+Math.round(Math.sin(h*1.7+j*9+(r==='A3'?0:3))))}
 function demo_occupancyHistory(r){const d=dayAt(0),H=new Date().getHours(),out=[];
+  if(r==='HOUSE'){const a=demo_occupancyHistory('A3'),b=demo_occupancyHistory('A4'),hs=occSamp.k===ymd(d)&&occSamp.HOUSE||{};return a.map((o,i)=>{const lv=hs[o.h];return lv?{h:o.h,avg:+(lv.s/lv.c).toFixed(1),max:lv.mx}:o.h===H?{h:o.h,avg:occN('HOUSE'),max:occN('HOUSE')}:{h:o.h,avg:+(o.avg+((b[i]||{}).avg||0)).toFixed(1),max:o.max+((b[i]||{}).max||0)}})}
   for(let h=0;h<=H;h++){const lv=occSamp.k===ymd(d)&&occSamp[r][h];
     if(lv)out.push({h,avg:+(lv.s/lv.c).toFixed(1),max:lv.mx});else if(h===H){const n=occN(r);out.push({h,avg:n,max:n})}else{const v=demoOccAt(d,r,h);out.push({h,avg:v,max:v?v+1:0})}}
   return out}
 function occupancyHistory(r){try{return DataSource.occupancyHistory(r)||[]}catch(e){return[]}}
-function peopleDay(){const a=occupancyHistory('A3'),b=occupancyHistory('A4'),d=dayAt(0),H=new Date().getHours();
+function peopleDay(){const a=occupancyHistory(HOUSE_MODE?'HOUSE':'A3'),b=HOUSE_MODE?[]:occupancyHistory('A4'),d=dayAt(0),H=new Date().getHours();
   const sum=h=>((a[h]||{}).avg||0)+((b[h]||{}).avg||0);let peak=null,ph=0,used=0,waste=0;
   for(let h=0;h<=H;h++){const v=sum(h);ph+=v;if(v>0)used++;if(v>0&&(!peak||v>peak.v))peak={h,v};
-    ['A3','A4'].forEach(r=>{const o=(r==='A3'?a:b)[h];if(o&&o.avg===0){if(h===H)waste+=active('ac'+r)?new Date().getMinutes()/60:0;else if(simAt(d,h*60+30).dev['ac'+r])waste+=1}})}
+    ['A3','A4'].forEach(r=>{const o=(HOUSE_MODE||r==='A3'?a:b)[h];if(o&&o.avg===0){if(h===H)waste+=active('ac'+r)?new Date().getMinutes()/60:0;else if(simAt(d,h*60+30).dev['ac'+r])waste+=1}})}
   return{a,b,H,peak,ph,used,waste}}
 function peopleChart(){const p=peopleDay(),cap=8,mx=Math.max(cap,...p.a.map((o,h)=>o.avg+((p.b[h]||{}).avg||0)));
   const cols=[...Array(24)].map((_,h)=>{const a=(p.a[h]||{}).avg||0,b=(p.b[h]||{}).avg||0,f=h>p.H;
-    return`<div class="c${f?' f':''}${h===p.H?' now':''}" title="${String(h).padStart(2,'0')}:00 · A3 ${a} · A4 ${b}"><i style="height:${(a/mx*100).toFixed(1)}%;background:${CAM_DEF[0].c}"></i><i style="height:${(b/mx*100).toFixed(1)}%;background:${CAM_DEF[1].c}"></i></div>`}).join('');
+    return`<div class="c${f?' f':''}${h===p.H?' now':''}" title="${String(h).padStart(2,'0')}:00 · ${HOUSE_MODE?T(`house ${a}`,`ทั้งบ้าน ${a}`):`A3 ${a} · A4 ${b}`}"><i style="height:${(a/mx*100).toFixed(1)}%;background:${CAM_DEF[0].c}"></i><i style="height:${(b/mx*100).toFixed(1)}%;background:${CAM_DEF[1].c}"></i></div>`}).join('');
   const hh=h=>`${String(h).padStart(2,'0')}:00`;
-  return`<div class="xs-chart-h"><b>${T('People per hour · today','คนต่อชั่วโมง · วันนี้')}</b><span><i class="sw" style="background:${CAM_DEF[0].c}"></i>A3 <i class="sw" style="background:${CAM_DEF[1].c}"></i>A4 <i class="sw lim"></i>${T(`capacity ${cap}`,`ความจุ ${cap}`)}</span></div>
+  return`<div class="xs-chart-h"><b>${T('People per hour · today','คนต่อชั่วโมง · วันนี้')}</b><span>${HOUSE_MODE?`<i class="sw" style="background:${CAM_DEF[0].c}"></i>${T('Whole house','ทั้งบ้าน')} `:`<i class="sw" style="background:${CAM_DEF[0].c}"></i>A3 <i class="sw" style="background:${CAM_DEF[1].c}"></i>A4 `}<i class="sw lim"></i>${T(`capacity ${cap}`,`ความจุ ${cap}`)}</span></div>
     <div class="xs-pph"><div class="xs-pph-cap" style="bottom:${(cap/mx*100).toFixed(1)}%"></div>${cols}</div>
     <div class="xs-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
     <div class="xs-pph-k"><div><small>${T('Busiest hour','ชั่วโมงที่คนเยอะสุด')}</small><b>${p.peak?`${hh(p.peak.h)} · ${+p.peak.v.toFixed(1)} ${T('people','คน')}`:'—'}</b></div>
@@ -1128,11 +1129,20 @@ function peopleChart(){const p=peopleDay(),cap=8,mx=Math.max(cap,...p.a.map((o,h
    this demo runs them in the browser so the flow can be shown and tested. */
 const AUTO_LIGHT_MIN=HOUSE.autoOff.lightsAfterEmptyMin,AUTO_AC_MIN=HOUSE.autoOff.acAfterEmptyMin,AUTO_FAST=60;
 const AUTO_AC_AT=HOUSE.autoOff.acOffAt,AUTO_LIGHTS_AT=HOUSE.autoOff.lightsOffAt,AUTO_SHARED=HOUSE.autoOff.sharedLights||[];
-const AUTO_ROOMS=JSON.parse(JSON.stringify(HOUSE.autoOff.rooms));
+/* people are counted per room (mode "room") or for the whole house (mode "house": A3-4, the V1 box gives one count per camera and
+   both cameras see the same space → house = the larger camera count). Auto-off runs per group: the rooms, or one group HOUSE. */
+const HOUSE_MODE=((HOUSE.occupancy||{}).mode)==='house';
+const AUTO_ROOMS=HOUSE_MODE?{HOUSE:{lights:HOUSE.autoOff.house.lights.slice(),acs:HOUSE.autoOff.house.acs.slice()}}
+  :Object.fromEntries(Object.entries(HOUSE.autoOff.rooms).map(([r,g])=>[r,{lights:g.lights.slice(),acs:g.acs?g.acs.slice():[g.ac].filter(Boolean)}]));
+const OCC_GROUPS=Object.keys(AUTO_ROOMS);
+const grpTxt=r=>r==='HOUSE'?'':' '+r;
+const occFor=r=>HOUSE_MODE?occN('HOUSE'):occN(r);   /* people for a room's alerts/cards: the house count in house mode */
 if(!S.auto||typeof S.auto!=='object')S.auto={};
 S.auto=Object.assign({on:true,fast:false,ran:{}},S.auto);S.auto.bypass=Object.assign({A3:false,A4:false},S.auto.bypass||{});
 const Occ={n:occNow()?{A3:3,A4:1,TRANSITION:0}:{A3:0,A4:0,TRANSITION:0},empty:{},done:{A3:{},A4:{}},mid:0,log:[]};
-function demo_occupancy(r){const d=detCache;if(!d)return{n:Occ.n[r]||0,src:'demo'};return{n:d.people.filter(p=>p.room===r).length,src:'demo'}}
+function demo_occupancy(r){const d=detCache;
+  if(r==='HOUSE'){if(!d)return{n:(Occ.n.A3||0)+(Occ.n.A4||0)+(Occ.n.TRANSITION||0),src:'demo'};return{n:Math.max(d.cams[1].length,d.cams[2].length),src:'demo'}}   /* like the V1 box: the larger camera count */
+  if(!d)return{n:Occ.n[r]||0,src:'demo'};return{n:d.people.filter(p=>p.room===r).length,src:'demo'}}
 /* --- counting cameras: status, steady counts, the transition rule (16 Dec) ---
    cameras() → [{id, room, online, seen (s), fps, conf (0–1)}]. When a room's camera is offline its last
    steady count is kept and auto-off for that room is paused (a lost camera must not look like an empty room). */
@@ -1173,13 +1183,13 @@ function cams(){try{return DataSource.cameras()||demo_cameras()}catch(e){return 
 /* both cameras cover every room: a room can still be counted while at least one camera is online */
 function camOk(r){const c=cams();return !c.length||c.some(x=>x.online)}
 const camsOnline=()=>cams().filter(x=>x.online).length;
-const occBuf={A3:[],A4:[],TRANSITION:[]},occLast={A3:0,A4:0,TRANSITION:0};
+const occBuf={A3:[],A4:[],TRANSITION:[],HOUSE:[]},occLast={A3:0,A4:0,TRANSITION:0,HOUSE:0};
 function occRaw(r){try{const v=DataSource.occupancy(r);return Math.max(0,(v&&v.n)|0)}catch(e){return 0}}
 /* steady count = median of the last 3 samples (one per second): one bad frame does not flip a room */
-function occFilterTick(){['A3','A4','TRANSITION'].forEach(r=>{if(!camOk(r))return;const b=occBuf[r];b.push(occRaw(r));if(b.length>3)b.shift();const q=[...b].sort((x,y)=>x-y);occLast[r]=q[Math.floor(q.length/2)]})}
+function occFilterTick(){['A3','A4','TRANSITION',...(HOUSE_MODE?['HOUSE']:[])].forEach(r=>{if(!camOk(r))return;const b=occBuf[r];b.push(occRaw(r));if(b.length>3)b.shift();const q=[...b].sort((x,y)=>x-y);occLast[r]=q[Math.floor(q.length/2)]})}
 function occBase(r){return occBuf[r].length||!camOk(r)?occLast[r]:occRaw(r)}
 function occN(r){return occBase(r)}
-function occTotal(){return occBase('A3')+occBase('A4')+occBase('TRANSITION')}
+function occTotal(){return HOUSE_MODE?occBase('HOUSE'):occBase('A3')+occBase('A4')+occBase('TRANSITION')}
 /* bookings (booking portal) vs people actually inside */
 function demo_bookingsToday(){const d=new Date().getDay();if(d===0||d===6)return[];
   return[{title:T('Workshop · IoT for smart farming','Workshop · IoT สำหรับฟาร์มอัจฉริยะ'),start:'09:00',end:'12:00',seats:7},
@@ -1200,43 +1210,43 @@ function autoDo(fn,msg){act('auto',()=>{fn();refresh()});const d=new Date();Occ.
 function autoTick(){
   if(typeof state==='undefined')return;
   const live=S.auto.on&&!Replay.on;detTick();occFilterTick();mmTick();
-  ['A3','A4'].forEach(r=>{
-    const n=occN(r),c=AUTO_ROOMS[r];
+  OCC_GROUPS.forEach(r=>{
+    const n=occN(r),c=AUTO_ROOMS[r],who=r==='HOUSE'?T('Nobody in the house','ทั้งบ้านไม่มีคน'):T(`Room ${r} empty`,`ห้อง ${r} ไม่มีคน`);
     if(!camOk(r)){Occ.empty[r]=null;Occ.done[r]={};return}
     if(n>0){Occ.empty[r]=null;Occ.done[r]={};return}
     if(Occ.empty[r]==null){Occ.empty[r]=Date.now();Occ.done[r]={}}
     if(!live||S.auto.bypass[r])return;
     const m=emptyMin(r),d=Occ.done[r];
-    if(m>=AUTO_LIGHT_MIN&&!d.l){d.l=1;const on=c.lights.filter(active);if(on.length)autoDo(()=>on.forEach(k=>state.devices[k]=false),T(`Room ${r} empty ${AUTO_LIGHT_MIN} min → lights off`,`ห้อง ${r} ไม่มีคน ${AUTO_LIGHT_MIN} นาที → ปิดไฟ`))}
-    if(m>=AUTO_AC_MIN&&!d.a){d.a=1;if(active(c.ac))autoDo(()=>state.devices[c.ac]=false,T(`Room ${r} empty ${AUTO_AC_MIN} min → AC off`,`ห้อง ${r} ไม่มีคน ${AUTO_AC_MIN} นาที → ปิดแอร์`))}
+    if(m>=AUTO_LIGHT_MIN&&!d.l){d.l=1;const on=c.lights.filter(active);if(on.length)autoDo(()=>on.forEach(k=>state.devices[k]=false),`${who} ${AUTO_LIGHT_MIN} ${T('min → lights off','นาที → ปิดไฟ')}`)}
+    if(m>=AUTO_AC_MIN&&!d.a){d.a=1;const on=c.acs.filter(active);if(on.length)autoDo(()=>on.forEach(k=>state.devices[k]=false),`${who} ${AUTO_AC_MIN} ${T('min → AC off','นาที → ปิดแอร์')}`)}
   });
   /* transition light: off once both rooms have been empty 5 min */
-  const both=occBase('TRANSITION')===0&&['A3','A4'].every(r=>camOk(r)&&!S.auto.bypass[r]&&occN(r)===0&&emptyMin(r)>=AUTO_LIGHT_MIN);
+  const both=!HOUSE_MODE&&occBase('TRANSITION')===0&&['A3','A4'].every(r=>camOk(r)&&!S.auto.bypass[r]&&occN(r)===0&&emptyMin(r)>=AUTO_LIGHT_MIN);
   if(!both)Occ.mid=0;else if(live&&!Occ.mid){Occ.mid=1;if(active('lightMiddle'))autoDo(()=>state.devices.lightMiddle=false,T('Both rooms empty → transition light off','ทั้ง 2 ห้องไม่มีคน → ปิดไฟทางเชื่อม'))}
   /* fixed times (every day): 17:00 AC off · 17:15 lights off — skipped for rooms on bypass */
   const now=nowMin(),key=ymd(dayAt(0));
   Object.keys(S.auto.ran).forEach(k=>{if(!k.endsWith(key))delete S.auto.ran[k]});
   [[toMin(AUTO_AC_AT),'ac'],[toMin(AUTO_LIGHTS_AT),'lights']].forEach(([t,w])=>{const id=w+'@'+key;if(!live||now<t||now>=t+3||S.auto.ran[id])return;S.auto.ran[id]=1;save();
     const AR=Object.keys(AUTO_ROOMS),rs=AR.filter(r=>!S.auto.bypass[r]);
-    const ks=w==='ac'?rs.map(r=>AUTO_ROOMS[r].ac):[...rs.flatMap(r=>AUTO_ROOMS[r].lights),...(rs.length===AR.length?AUTO_SHARED:[])];
+    const ks=w==='ac'?rs.flatMap(r=>AUTO_ROOMS[r].acs):[...new Set([...rs.flatMap(r=>AUTO_ROOMS[r].lights),...(rs.length===AR.length?AUTO_SHARED:[])])];
     const on=ks.filter(active);if(on.length)autoDo(()=>on.forEach(k=>state.devices[k]=false),w==='ac'?T(`${AUTO_AC_AT} → AC off`,`${AUTO_AC_AT} → ปิดแอร์`):T(`${AUTO_LIGHTS_AT} → lights off`,`${AUTO_LIGHTS_AT} → ปิดไฟ`))});
-  sampleOcc();try{const tp=typeof activeCameraMode!=='undefined'&&activeCameraMode==='topOverview';Zones.update(tp);People3D.sync(tp)}catch(e){}renderAutoChip();if($('#xs-auto-m'))Auto.update();
+  sampleOcc();try{renderRoomTags()}catch(e){}try{const tp=typeof activeCameraMode!=='undefined'&&activeCameraMode==='topOverview';Zones.update(tp);People3D.sync(tp)}catch(e){}renderAutoChip();if($('#xs-auto-m'))Auto.update();
   /* share people + room readings with the signage page open in this browser (signage.html) */
-  try{if(!autoTick.bc&&'BroadcastChannel' in window)autoTick.bc=new BroadcastChannel('iv-twin');if(autoTick.bc)autoTick.bc.postMessage({type:'state',house:HOUSE.id,occ:{A3:occN('A3'),A4:occN('A4')},rd:{A3:roomReading('A3'),A4:roomReading('A4')}})}catch(e){}
+  try{if(!autoTick.bc&&'BroadcastChannel' in window)autoTick.bc=new BroadcastChannel('iv-twin');if(autoTick.bc)autoTick.bc.postMessage({type:'state',house:HOUSE.id,occ:HOUSE_MODE?{HOUSE:occN('HOUSE')}:{A3:occN('A3'),A4:occN('A4')},rd:{A3:roomReading('A3'),A4:roomReading('A4')}})}catch(e){}
 }
 /* what happens next in a room, for the chip and the panel */
 function autoState(r){
-  const n=occN(r),c=AUTO_ROOMS[r],m=emptyMin(r),lOn=c.lights.some(active),aOn=active(c.ac);
+  const n=occN(r),c=AUTO_ROOMS[r],m=emptyMin(r),lOn=c.lights.some(active),aOn=c.acs.some(active);
   const step=(lim,on)=>({p:Math.min(1,m/lim),left:lim-m,on,done:m>=lim});
   return{n,m,lOn,aOn,cam:!camOk(r),byp:!!S.auto.bypass[r],off:!S.auto.on,l:step(AUTO_LIGHT_MIN,lOn),a:step(AUTO_AC_MIN,aOn)};
 }
-function nextAuto(){if(!S.auto.on)return null;let best=null;['A3','A4'].forEach(r=>{const s=autoState(r);if(s.n||s.byp||s.cam)return;
+function nextAuto(){if(!S.auto.on)return null;let best=null;OCC_GROUPS.forEach(r=>{const s=autoState(r);if(s.n||s.byp||s.cam)return;
   [['l',T('lights','ไฟ')],['a',T('AC','แอร์')]].forEach(([k,lbl])=>{const x=s[k];if(x.on&&!x.done&&(!best||x.left<best.left))best={r,lbl,left:x.left}})});return best}
 function renderAutoChip(){const q=$('#xs-quickbar');if(!q)return;let c=$('#xs-autochip',q);
   if(!c){c=el('<button type="button" id="xs-autochip" class="xs-next xs-autochip"></button>');c.addEventListener('click',()=>Auto.open(cams().some(x=>!x.online)?'cam':undefined));const nx=$('#xs-next',q);q.insertBefore(c,nx||null)}
-  const nx=nextAuto(),sum=`A3 ${occN('A3')} · A4 ${occN('A4')}`;
-  c.classList.toggle('off',!S.auto.on);c.classList.toggle('pending',!!nx);c.title=(!S.auto.on?T('Auto-off paused','ปิดโหมดอัตโนมัติ'):nx?T(`${nx.lbl} ${nx.r} off in ${mmss(nx.left)}`,`ปิด${nx.lbl} ${nx.r} ใน ${mmss(nx.left)}`):T('Auto-off by people count','ปิดเองตามจำนวนคน'))+' · '+sum;
-  c.innerHTML=`${I.person}<span><small>${!S.auto.on?T('Auto-off paused','ปิดโหมดอัตโนมัติ'):nx?T(`${nx.lbl} ${nx.r} off in ${mmss(nx.left)}`,`ปิด${nx.lbl} ${nx.r} ใน ${mmss(nx.left)}`):T('Auto-off · people count','ปิดเองตามจำนวนคน')}</small><b>${sum}</b></span>`}
+  const nx=nextAuto(),sum=HOUSE_MODE?T(`${occN('HOUSE')} in the house`,`ในบ้าน ${occN('HOUSE')} คน`):`A3 ${occN('A3')} · A4 ${occN('A4')}`;
+  c.classList.toggle('off',!S.auto.on);c.classList.toggle('pending',!!nx);c.title=(!S.auto.on?T('Auto-off paused','ปิดโหมดอัตโนมัติ'):nx?T(`${nx.lbl}${grpTxt(nx.r)} off in ${mmss(nx.left)}`,`ปิด${nx.lbl}${grpTxt(nx.r)} ใน ${mmss(nx.left)}`):T('Auto-off by people count','ปิดเองตามจำนวนคน'))+' · '+sum;
+  c.innerHTML=`${I.person}<span><small>${!S.auto.on?T('Auto-off paused','ปิดโหมดอัตโนมัติ'):nx?T(`${nx.lbl}${grpTxt(nx.r)} off in ${mmss(nx.left)}`,`ปิด${nx.lbl}${grpTxt(nx.r)} ใน ${mmss(nx.left)}`):T('Auto-off · people count','ปิดเองตามจำนวนคน')}</small><b>${sum}</b></span>`}
 const Auto={tab:'room',
   open(tab){if(tab)this.tab=tab;Modal.open('<div id="xs-auto-m"></div>','xs-auto-card');this.render()},
   showTab(t){const box=$('#xs-auto-m');if(!box)return;this.tab=t;$$('[data-ot]',box).forEach(b=>b.classList.toggle('active',b.dataset.ot===t));$$('.xs-pane',box).forEach(p=>p.hidden=p.dataset.pane!==t);if(t==='chart'){const pb=$('#xs-pph-box',box);if(pb)pb.innerHTML=peopleChart()}const c=box.closest('.xs-modal-card');if(c)c.scrollTop=0},
@@ -1247,15 +1257,15 @@ const Auto={tab:'room',
       <div class="xs-occ-st" data-st></div><div class="xs-occ-eff" data-eff></div>
       <div class="xs-occ-row"><span>${I.bulb}${T('Lights','ไฟ')}</span><div class="xs-bar"><i data-bl></i></div><em data-tl></em></div>
       <div class="xs-occ-row"><span>${I.snow}${T('AC','แอร์')}</span><div class="xs-bar"><i data-ba></i></div><em data-ta></em></div></div>`;
-    box.innerHTML=`<div class="xs-mh"><div><small>Smart Cowork · ${srcBadge(['occupancy','cameras','detections','bookingsToday','occupancyHistory'])}${live?'':` · ${T('tap − / + to try','กด − / + เพื่อลอง')}`}</small><h3>${T('People in the rooms · auto-off','คนในห้อง · ปิดเองตามจำนวนคน')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
-      <div class="xs-tabs xs-occ-tabs" id="xs-occ-tabs">${[['room',T('Rooms','คนในห้อง')],['cam',T('Cameras','กล้อง')],['book',T('Booking','การจอง')],['chart',T('Per hour','รายชั่วโมง')]].map(([k,l])=>`<button type="button" data-ot="${k}">${l}<i></i></button>`).join('')}</div>
+    box.innerHTML=`<div class="xs-mh"><div><small>Smart Cowork · ${srcBadge(['occupancy','cameras','detections','bookingsToday','occupancyHistory'])}${live?'':` · ${T('tap − / + to try','กด − / + เพื่อลอง')}`}</small><h3>${HOUSE_MODE?T('People in the house · auto-off','คนในบ้าน · ปิดเองตามจำนวนคน'):T('People in the rooms · auto-off','คนในห้อง · ปิดเองตามจำนวนคน')}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
+      <div class="xs-tabs xs-occ-tabs" id="xs-occ-tabs">${[['room',HOUSE_MODE?T('People','คนในบ้าน'):T('Rooms','คนในห้อง')],['cam',T('Cameras','กล้อง')],['book',T('Booking','การจอง')],['chart',T('Per hour','รายชั่วโมง')]].map(([k,l])=>`<button type="button" data-ot="${k}">${l}<i></i></button>`).join('')}</div>
       <div class="xs-pane" data-pane="room">
       <div class="xs-occ-top"><label class="xs-sw"><input type="checkbox" id="xs-auto-on" ${S.auto.on?'checked':''}><span><b>${T('Automation on','เปิดโหมดอัตโนมัติ')}</b><small>${T('Off = nothing is switched automatically','ปิด = ระบบไม่สั่งอะไรเอง')}</small></span></label>
         <label class="xs-sw"><input type="checkbox" id="xs-auto-fast" ${S.auto.fast?'checked':''}><span><b>${T('Fast demo time','เร่งเวลาเดโม')}</b><small>${T('1 min = 1 s, for showing the flow','1 นาที = 1 วินาที ไว้สาธิต')}</small></span></label></div>
-      <div class="xs-occ-grid">${card('A3')}${card('A4')}</div>
+      <div class="xs-occ-grid${OCC_GROUPS.length===1?' one':''}">${OCC_GROUPS.map(card).join('')}</div>${HOUSE_MODE?`<p class="xs-note">${T('Counted for the whole house: the two cameras see the same space from two corners, so the larger of their counts is used (never the sum). The camera box sends only while it sees people, so no message for '+((HOUSE.occupancy||{}).emptyAfterS||60)+' s counts as empty; a camera that stops working looks the same as an empty house.','นับทั้งบ้าน: กล้อง 2 ตัวเห็นพื้นที่เดียวกันจากคนละมุม จึงใช้ค่ามากกว่า (ไม่บวกกัน) · กล่องส่งเฉพาะตอนเจอคน ไม่มีข้อความเกิน '+((HOUSE.occupancy||{}).emptyAfterS||60)+' วินาที = ว่าง · กล้องเสียจะดูเหมือนบ้านว่าง')}</p>`:''}
       <div class="xs-occ-rules"><b>${T('Rules (backend plan)','กฎจากแผนทีมหลังบ้าน')}</b><ul>
-        <li>${T(`No one for ${AUTO_LIGHT_MIN} min → lights off`,`ไม่มีคน ${AUTO_LIGHT_MIN} นาที → ปิดไฟ`)}</li><li>${T(`No one for ${AUTO_AC_MIN} min → AC off`,`ไม่มีคน ${AUTO_AC_MIN} นาที → ปิดแอร์`)}</li>
-        <li>${T(`${AUTO_AC_AT} → AC off · ${AUTO_LIGHTS_AT} → lights off`,`${AUTO_AC_AT} → ปิดแอร์ · ${AUTO_LIGHTS_AT} → ปิดไฟ`)}</li><li>${T('Bypass = the room is used by hand; nothing is switched','Bypass = ใช้ห้องเอง ระบบไม่สั่งปิด')}</li></ul></div>
+        <li>${HOUSE_MODE?T(`Nobody in the house for ${AUTO_LIGHT_MIN} min → all lights off`,`ทั้งบ้านไม่มีคน ${AUTO_LIGHT_MIN} นาที → ปิดไฟทั้งหมด`):T(`No one for ${AUTO_LIGHT_MIN} min → lights off`,`ไม่มีคน ${AUTO_LIGHT_MIN} นาที → ปิดไฟ`)}</li><li>${HOUSE_MODE?T(`Nobody in the house for ${AUTO_AC_MIN} min → both ACs off`,`ทั้งบ้านไม่มีคน ${AUTO_AC_MIN} นาที → ปิดแอร์ทั้ง 2 เครื่อง`):T(`No one for ${AUTO_AC_MIN} min → AC off`,`ไม่มีคน ${AUTO_AC_MIN} นาที → ปิดแอร์`)}</li>
+        <li>${T(`${AUTO_AC_AT} → AC off · ${AUTO_LIGHTS_AT} → lights off`,`${AUTO_AC_AT} → ปิดแอร์ · ${AUTO_LIGHTS_AT} → ปิดไฟ`)}</li><li>${(HOUSE_MODE?T('Bypass = the house is used by hand; nothing is switched','Bypass = ใช้บ้านเอง ระบบไม่สั่งปิด'):T('Bypass = the room is used by hand; nothing is switched','Bypass = ใช้ห้องเอง ระบบไม่สั่งปิด'))}</li></ul></div>
       <div class="xs-occ-log"><b>${T('Recent automatic actions','สั่งอัตโนมัติล่าสุด')}</b><div data-log></div></div>
       </div>
       <div class="xs-pane" data-pane="cam">
@@ -1277,10 +1287,10 @@ const Auto={tab:'room',
     $('#xs-occ-dots').onchange=e=>{S.occDots=e.target.checked;save();autoTick()};
     $$('[data-td]',box).forEach(b=>b.onclick=()=>{Occ.n.TRANSITION=Math.max(0,Math.min(30,(Occ.n.TRANSITION||0)+(+b.dataset.td)));autoTick()});
     $('#xs-auto-on').onchange=e=>{S.auto.on=e.target.checked;save();this.update();renderAutoChip()};
-    $('#xs-auto-fast').onchange=e=>{const t=Date.now(),m={};['A3','A4'].forEach(r=>m[r]=emptyMin(r));S.auto.fast=e.target.checked;['A3','A4'].forEach(r=>{if(Occ.empty[r]!=null)Occ.empty[r]=t-m[r]*60000/autoK()});save();this.update();renderAutoChip()};
+    $('#xs-auto-fast').onchange=e=>{const t=Date.now(),m={};OCC_GROUPS.forEach(r=>m[r]=emptyMin(r));S.auto.fast=e.target.checked;OCC_GROUPS.forEach(r=>{if(Occ.empty[r]!=null)Occ.empty[r]=t-m[r]*60000/autoK()});save();this.update();renderAutoChip()};
     $$('.xs-occ',box).forEach(cd=>{const r=cd.dataset.r;
-      $('[data-byp]',cd).onchange=e=>{S.auto.bypass[r]=e.target.checked;save();toast(e.target.checked?T(`Room ${r}: bypass on · used by hand`,`ห้อง ${r}: เปิด bypass · ใช้งานเอง`):T(`Room ${r}: back to automatic`,`ห้อง ${r}: กลับเป็นอัตโนมัติ`));this.update();renderAutoChip()};
-      $$('[data-d]',cd).forEach(b=>b.onclick=()=>{Occ.n[r]=Math.max(0,Math.min(30,(Occ.n[r]||0)+(+b.dataset.d)));autoTick()})});
+      $('[data-byp]',cd).onchange=e=>{S.auto.bypass[r]=e.target.checked;save();toast(e.target.checked?T(`${roomName(r)}: bypass on · used by hand`,`${roomName(r)}: เปิด bypass · ใช้งานเอง`):T(`${roomName(r)}: back to automatic`,`${roomName(r)}: กลับเป็นอัตโนมัติ`));this.update();renderAutoChip()};
+      $$('[data-d]',cd).forEach(b=>b.onclick=()=>{let k=r;if(r==='HOUSE'){const a=Occ.n.A3||0,c=Occ.n.A4||0;k=+b.dataset.d>0?(a<=c?'A3':'A4'):(a>=c?'A3':'A4')}Occ.n[k]=Math.max(0,Math.min(30,(Occ.n[k]||0)+(+b.dataset.d)));autoTick()})});
     this.update()},
   update(){const box=$('#xs-auto-m');if(!box)return;
     if(!this.pt||Date.now()-this.pt>30000){this.pt=Date.now();const pb=$('#xs-pph-box',box);if(pb)pb.innerHTML=peopleChart()}
@@ -1296,16 +1306,16 @@ const Auto={tab:'room',
       const st=!camsOnline()?['bad',T('Cameras offline','กล้องหลุดทั้งหมด')]:tot>OCC_CAP?['bad',T(`Over capacity ${tot}/${OCC_CAP}`,`เกินความจุ ${tot}/${OCC_CAP}`)]:b&&tot===0?['warn',T(`Nobody yet · ${mmss(ns)}`,`ยังไม่มีคนมา · ${mmss(ns)}`)]:!b&&tot>0?['warn',T(`No booking · ${mmss(wi)}`,`ไม่มีการจอง · ${mmss(wi)}`)]:b&&b.seats&&tot>b.seats?['warn',T(`More than booked (${tot}/${b.seats})`,`มากกว่าที่จอง (${tot}/${b.seats})`)]:b?['ok',T('Matches the booking','ตรงกับการจอง')]:['ok',T('Free · nobody inside','ว่าง · ไม่มีคน')];
       bk.innerHTML=`<div class="xs-occ-sh"><b>${T('Booking vs people inside','การจอง เทียบกับคนจริง')}</b><span class="xs-pill ${st[0]}">${st[1]}</span></div>
         <div class="xs-book"><div><small>${T('Now','ตอนนี้')}</small><b>${b?esc(b.title):T('No booking','ไม่มีการจอง')}</b><em>${b?`${b.start}–${b.end} · ${T(`booked ${b.seats} seats`,`จอง ${b.seats} ที่นั่ง`)}`:nx?T(`next ${nx.start} · ${nx.title}`,`ถัดไป ${nx.start} · ${esc(nx.title)}`):T('no more bookings today','ไม่มีการจองต่อวันนี้')}</em></div>
-        <div><small>${T('Inside now','คนในห้องตอนนี้')}</small><b>${tot} / ${OCC_CAP}</b><em>A3 ${occBase('A3')} · ${T('transition','ทางเชื่อม')} ${occBase('TRANSITION')} · A4 ${occBase('A4')}</em></div></div>
+        <div><small>${T('Inside now','คนในห้องตอนนี้')}</small><b>${tot} / ${OCC_CAP}</b><em>${HOUSE_MODE?T(`camera 1 sees ${detCache?detCache.cams[1].length:'—'} · camera 2 sees ${detCache?detCache.cams[2].length:'—'} · the larger counts`,`กล้อง 1 เห็น ${detCache?detCache.cams[1].length:'—'} · กล้อง 2 เห็น ${detCache?detCache.cams[2].length:'—'} · ใช้ค่ามากกว่า`):`A3 ${occBase('A3')} · ${T('transition','ทางเชื่อม')} ${occBase('TRANSITION')} · A4 ${occBase('A4')}`}</em></div></div>
         <p class="xs-note">${T('Alerts: over capacity · booked but nobody inside for 15 min (release the room?) · people inside with no booking for 10 min (walk-in) · camera offline. Bookings come from the booking portal: bookingsToday().','แจ้งเตือน: เกินความจุ · จองแล้วไม่มีคนมา 15 นาที (ปล่อยห้อง?) · มีคนแต่ไม่มีการจอง 10 นาที (walk-in) · กล้องหลุด · ข้อมูลการจองมาจากระบบจองห้อง: bookingsToday()')}</p>`}
     $$('.xs-occ',box).forEach(cd=>{const r=cd.dataset.r,s=autoState(r);cd.classList.toggle('is-empty',!s.n);cd.classList.toggle('byp',s.byp);cd.classList.toggle('camoff',s.cam);
-      $('[data-n]',cd).textContent=!camOk(r)?occLast[r]:live?occBase(r):(Occ.n[r]||0);
-      const ef=$('[data-eff]',cd);if(ef){const raw=Occ.n[r]||0;ef.textContent=!live&&camsOnline()&&raw!==s.n?T(`${raw} in the room · ${s.n} counted (blind spot or merging)`,`มีจริง ${raw} · นับได้ ${s.n} (มุมอับหรือกำลังรวม)`):''}
-      $('[data-st]',cd).innerHTML=s.cam?T(`Both cameras offline · auto-off paused · last count ${occLast[r]}`,`กล้องหลุดทั้ง 2 ตัว · หยุดสั่งปิดชั่วคราว · ค่าล่าสุด ${occLast[r]} คน`):s.off?T('Automation is off','ปิดโหมดอัตโนมัติอยู่'):s.byp?T('Bypass · used by hand, nothing is switched','Bypass · ใช้งานเอง ระบบไม่สั่งอะไร'):s.n?T('People in the room · lights and AC stay as they are','มีคนในห้อง · ไฟและแอร์ทำงานตามปกติ'):T(`No one for ${mmss(s.m)}`,`ไม่มีคนมาแล้ว ${mmss(s.m)}`);
+      $('[data-n]',cd).textContent=!camOk(r)?occLast[r]:live||r==='HOUSE'?occBase(r):(Occ.n[r]||0);
+      const ef=$('[data-eff]',cd);if(ef){const raw=r==='HOUSE'?(Occ.n.A3||0)+(Occ.n.A4||0)+(Occ.n.TRANSITION||0):Occ.n[r]||0;ef.textContent=!live&&camsOnline()&&raw!==s.n?(r==='HOUSE'?T(`${raw} inside · the cameras see ${s.n} (blind spots)`,`มีจริง ${raw} · กล้องเห็น ${s.n} (มุมอับ)`):T(`${raw} in the room · ${s.n} counted (blind spot or merging)`,`มีจริง ${raw} · นับได้ ${s.n} (มุมอับหรือกำลังรวม)`)):''}
+      $('[data-st]',cd).innerHTML=s.cam?T(`Both cameras offline · auto-off paused · last count ${occLast[r]}`,`กล้องหลุดทั้ง 2 ตัว · หยุดสั่งปิดชั่วคราว · ค่าล่าสุด ${occLast[r]} คน`):s.off?T('Automation is off','ปิดโหมดอัตโนมัติอยู่'):s.byp?T('Bypass · used by hand, nothing is switched','Bypass · ใช้งานเอง ระบบไม่สั่งอะไร'):s.n?(r==='HOUSE'?T('People in the house · lights and AC stay as they are','มีคนในบ้าน · ไฟและแอร์ทำงานตามปกติ'):T('People in the room · lights and AC stay as they are','มีคนในห้อง · ไฟและแอร์ทำงานตามปกติ')):T(`No one for ${mmss(s.m)}`,`ไม่มีคนมาแล้ว ${mmss(s.m)}`);
       const row=(x,bi,ti)=>{const idle=s.n||s.byp||s.off||s.cam;$(bi,cd).style.width=(idle?0:x.p*100).toFixed(1)+'%';$(bi,cd).parentElement.className='xs-bar'+(x.done?' b':x.p>.6&&!idle?' w':'');
         $(ti,cd).textContent=idle?(x.on?T('on','เปิด'):T('off','ปิด')):x.done?(x.on?T('on (manual)','เปิด (สั่งเอง)'):T('switched off','ปิดแล้ว')):x.on?T(`off in ${mmss(x.left)}`,`ปิดใน ${mmss(x.left)}`):T('already off','ปิดอยู่แล้ว')};
       row(s.l,'[data-bl]','[data-tl]');row(s.a,'[data-ba]','[data-ta]')});
-    const lg=$('[data-log]',box);if(lg)lg.innerHTML=Occ.log.length?Occ.log.map(x=>`<div><code>${x.t}</code> ${esc(x.msg)}</div>`).join(''):`<div class="xs-muted">${T('Nothing yet. Try: set a room to 0 people with "Fast demo time" on.','ยังไม่มี · ลอง: ปรับห้องเป็น 0 คน แล้วเปิด "เร่งเวลาเดโม"')}</div>`}
+    const lg=$('[data-log]',box);if(lg)lg.innerHTML=Occ.log.length?Occ.log.map(x=>`<div><code>${x.t}</code> ${esc(x.msg)}</div>`).join(''):`<div class="xs-muted">${(HOUSE_MODE?T('Nothing yet. Try: set the house to 0 people with "Fast demo time" on.','ยังไม่มี · ลอง: ปรับทั้งบ้านเป็น 0 คน แล้วเปิด "เร่งเวลาเดโม"'):T('Nothing yet. Try: set a room to 0 people with "Fast demo time" on.','ยังไม่มี · ลอง: ปรับห้องเป็น 0 คน แล้วเปิด "เร่งเวลาเดโม"'))}</div>`}
 };
 
 

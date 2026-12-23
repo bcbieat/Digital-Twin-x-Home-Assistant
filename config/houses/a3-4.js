@@ -70,11 +70,19 @@ window.IV_HOUSE = {
       "box": { "equipmentName": "A3-A4 2", "equipmentId": "0A442E08D77448FC9F6CF44622432204", "confirmed": true } }
   ],
 
+  "occupancy": {
+    "mode": "house",
+    "combine": "max",
+    "emptyAfterS": 60,
+    "why": "V1 box (22 Dec): one count per camera, both cameras see the same space from two corners, no per-room split; sends only while people are seen"
+  },
+
   "autoOff": {
     "lightsAfterEmptyMin": 5,
     "acAfterEmptyMin": 30,
     "acOffAt": "17:00",
     "lightsOffAt": "17:15",
+    "house": { "lights": ["lightA3", "lightMiddle", "lightA4"], "acs": ["acA3", "acA4"] },
     "rooms": { "A3": { "lights": ["lightA3"], "ac": "acA3" }, "A4": { "lights": ["lightA4"], "ac": "acA4" } },
     "sharedLights": ["lightMiddle"]
   },

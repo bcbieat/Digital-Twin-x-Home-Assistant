@@ -1443,6 +1443,12 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <ul>
         <li>ส่งข้อความ + key ให้พี่อั๋นเมื่อ server พร้อม · ส่งรายการ API ให้พี่มิ้นต์ · แผนภาพงาน B (ทีหลัง)</li>
       </ul>
+      <h4>ผลงาน</h4>
+      <ul>
+        <li>✓ config บ้าน: <code>occupancy.mode = "house"</code> + <code>autoOff.house</code> (ไฟ 3, แอร์ 2) · ตัวตรวจ config รองรับ</li>
+        <li>✓ Digital Twin: แถบปุ่มลัด "ในบ้าน N คน", หน้าคนในบ้าน (การ์ดเดียว + คำอธิบายเงียบ = ว่าง), Today overview, หน้าอุณหภูมิ, แจ้งเตือน, กราฟรายชั่วโมง, ป้ายในโมเดล (คนทั้งบ้านที่ทางเชื่อม), Signage ใช้คนทั้งบ้าน · เดโมจำลองเหมือนกล่องจริง (ค่ามากสุดของ 2 กล้อง)</li>
+        <li>✓ กฎปิดเองทั้งบ้าน ทดสอบเร่งเวลา: 5 นาที ปิดไฟ 3 ดวง · 30 นาที ปิดแอร์ 2 เครื่อง · Server: <code>/api/history?room=HOUSE</code> · ทดสอบกล่องส่ง → API → Twin ขึ้น 5 คน (กล้อง 5 กับ 3)</li>
+      </ul>
       <div class="next-box"><b>หมายเหตุ:</b> โหมดรายห้องยังเก็บไว้ใน config เผื่อบ้านอื่นที่กล้องแยกห้องได้</div>
     </article>
   </section>

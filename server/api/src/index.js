@@ -192,7 +192,16 @@ async function route(req, res) {
       return send(res, 200, { house: h, camera: +camParam, bucket: u.searchParams.get('bucket') || 'hour', note: 'only times with people (the box sends nothing while the room is empty)', rows: rows.map(r => ({ t: r.t.toISOString(), avg: r.avg, max: r.max, samples: r.samples })) });
     }
     const room = u.searchParams.get('room'), kind = u.searchParams.get('kind') || 'people';
-    if (!room || (roomsOf(h) && !roomsOf(h).includes(room))) return err(res, 400, 'room must be one of ' + (roomsOf(h) || []).join(', '));
+    if (room === 'HOUSE' && p === '/api/history' && kind === 'people') {
+      // whole house from the camera counts: per hour the larger camera, hours with no message = 0 (the box sends only while it sees people)
+      const tz = (HOUSES[h] && HOUSES[h].timezone) || 'Asia/Bangkok', hourOf = t => +new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(t) % 24;
+      const { rows } = await db.query(`SELECT to_timestamp(floor(extract(epoch FROM measured_at)/3600)*3600) AS t, camera_id, avg(n)::float AS avg, max(n) AS max
+        FROM camera_counts WHERE house=$1 AND measured_at >= $2 GROUP BY 1, 2`, [h, tzDay(h)]);
+      const byH = {}; rows.forEach(r => { const k = hourOf(r.t), o = byH[k] || (byH[k] = { avg: 0, max: 0 }); o.avg = Math.max(o.avg, r.avg); o.max = Math.max(o.max, r.max); });
+      const now = hourOf(new Date()), out = []; for (let x = 0; x <= now; x++) out.push({ h: x, avg: byH[x] ? +byH[x].avg.toFixed(1) : 0, max: byH[x] ? byH[x].max : 0 });
+      return send(res, 200, out);
+    }
+    if (!room || (roomsOf(h) && !roomsOf(h).includes(room))) return err(res, 400, 'room must be one of ' + (roomsOf(h) || []).join(', ') + (p === '/api/history' ? ', HOUSE' : ''));
     if (p === '/api/history') { // API v1 shape used by the Digital Twin: today, one row per hour {h, avg, max}
       if (kind !== 'people') return err(res, 501, 'kind=climate is not stored on this server yet');
       const rows = await history(h, room, tzDay(h), new Date(), 'hour'), tz = (HOUSES[h] && HOUSES[h].timezone) || 'Asia/Bangkok';

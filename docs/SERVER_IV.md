@@ -64,6 +64,7 @@ docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 
 | `GET /api/v1/occupancy?house=a3-4` | คนตอนนี้: `total`, `estimate` (ทั้งบ้าน = ค่ามากสุดของกล้อง), `cameras:[{id, n, lastSeenAt, inferredEmpty}]`, `rooms` (มีเมื่อแหล่งข้อมูลแยกรายห้อง) |
 | `GET /api/v1/occupancy/history?house=a3-4&camera=2` (หรือ `&room=A3`) `&from=…&to=…&bucket=hour` | ประวัติ `{rows:[{t, avg, max, samples}]}` · bucket `10min` / `hour` / `day` · ไม่เกิน 93 วันต่อครั้ง |
 | `GET /api/v1/cameras?house=a3-4` | สถานะกล้อง `[{id, room, online, seen, fps, conf}]` |
+| `GET /api/history?house=a3-4&room=HOUSE&kind=people` | คนทั้งบ้านรายชั่วโมงวันนี้ `[{h, avg, max}]` (ค่ามากสุดของกล้องต่อชั่วโมง, ชั่วโมงที่ไม่มีข้อความ = 0) · ที่ Digital Twin ใช้ |
 | `GET /api/houses` | รายชื่อบ้าน |
 | `GET /api/health` | server + database ปกติไหม |
 

@@ -80,9 +80,11 @@
   // history, cameras and bookings (API v1: docs/API_V1.md); anything that fails keeps the demo values
   const getJSON=async p=>{try{const r=await fetch(api(p),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}};
   const ROOMS_WITH_SENSOR=(HOUSE.cameras||[]).map(c=>c.room);
+  const HOUSE_LEVEL=((HOUSE.occupancy||{}).mode)==='house';
   async function pollSlow(){
     for(const r of ROOMS_WITH_SENSOR){const c=await getJSON(`/api/history?room=${r}&kind=climate`);if(Array.isArray(c))HIST[r]=c;
       const p=await getJSON(`/api/history?room=${r}&kind=people`);if(Array.isArray(p))HIST_PEOPLE[r]=p}
+    if(HOUSE_LEVEL){const p=await getJSON('/api/history?room=HOUSE&kind=people');if(Array.isArray(p))HIST_PEOPLE.HOUSE=p}
     const b=await getJSON('/api/bookings/today');if(Array.isArray(b))BOOKINGS=b;
   }
   async function pollCams(){const c=await getJSON('/api/cameras');if(Array.isArray(c)){CAMS=c;camsAt=Date.now()}}
@@ -159,6 +161,8 @@
       return HIST[room]||[];
     },
     occupancy(room){
+      // whole house (config occupancy.mode "house", A3-4): the server's estimate = the larger camera count; silence = empty
+      if(room==='HOUSE'){if(OCC&&Date.now()-occAt<30000)return{n:OCC.estimate?OCC.estimate.total:(OCC.total||0)};return{n:0,offline:true}}
       if(OCC&&Date.now()-occAt<30000){const r=OCC.rooms.find(x=>x.room===room);if(r&&r.n!=null&&!r.stale)return{n:r.n};if(r&&r.stale&&r.n!=null)return{n:r.n,offline:true}}
       const n=num(ENTITY.people[room]);return n==null?{n:0,offline:true}:{n:Math.max(0,Math.round(n))}},   // offline: the camera status below freezes the count
     // lightStatus(k): compare the board's clamp-1 power before/after the switch command (+~36 W = 'ok').

@@ -54,6 +54,12 @@ for (const file of process.argv.slice(2).length ? process.argv.slice(2) : ['conf
       (v.lights || []).concat(v.ac ? [v.ac] : []).forEach(k => need(keys.has(k), `autoOff.rooms.${r}: unknown device ${k}`));
     });
     (a.sharedLights || []).forEach(k => need(keys.has(k), `autoOff.sharedLights: unknown device ${k}`));
+    const occ = H.occupancy || { mode: 'room' };
+    need(['room', 'house'].includes(occ.mode), 'occupancy.mode must be "room" or "house"');
+    if (occ.mode === 'house') {
+      need(a.house && Array.isArray(a.house.lights) && Array.isArray(a.house.acs), 'occupancy.mode "house" needs autoOff.house {lights:[], acs:[]}');
+      ((a.house && a.house.lights) || []).concat((a.house && a.house.acs) || []).forEach(k => need(keys.has(k), `autoOff.house: unknown device ${k}`));
+    }
     const c = H.climate || {};
     need(Array.isArray(c.comfort) && c.comfort[0] < c.comfort[1] && c.hot > c.comfort[1], 'climate: comfort [low, high] and hot > high');
   }

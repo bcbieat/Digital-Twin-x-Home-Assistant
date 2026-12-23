@@ -107,7 +107,7 @@ body.kiosk{cursor:none}
 const q=new URLSearchParams(location.search);
 const LANG=q.get('lang')==='en'?'en':'th';
 const T=(th,en)=>LANG==='en'?en:th;
-const HOUSE=window.IV_HOUSE||{id:'a3-4',capacity:8,climate:{warm:27.5},name:{th:'A3 – A4',en:'A3 – A4'}}; // config/houses/<id>.js
+const HOUSE=window.IV_HOUSE||{id:'a3-4',occupancy:{mode:'house'},capacity:8,climate:{warm:27.5},name:{th:'A3 – A4',en:'A3 – A4'}}; // config/houses/<id>.js
 const CAP=Math.max(1,parseInt(q.get('capacity'),10)||HOUSE.capacity); // seats (A3-4: 8, Miro revenue sheet)
 if(q.has('kiosk'))document.body.classList.add('kiosk');
 document.documentElement.lang=LANG;
@@ -123,7 +123,7 @@ function demoBookings(){const d=new Date().getDay();if(d===0||d===6)return[];
          {title:T('ประชุมโครงการ Digital Twin','Digital Twin project meeting'),host:T('ทีมพัฒนา IV','IV development team'),start:'13:00',end:'15:00',hue:205},
          {title:T('Co-working · สมาชิกรายวัน','Co-working · day members'),host:T('จองผ่าน Kiosk หน้า Cafe','Booked at the Cafe kiosk'),start:'15:30',end:'17:00',hue:275}]}
 function demoOccupancy(r){const m=new Date().getHours()*60+new Date().getMinutes();const b=demoBookings().find(x=>m>=toMin(x.start)&&m<toMin(x.end));
-  if(!b)return{n:0};const base=b.start==='09:00'?{A3:4,A4:3}:b.start==='13:00'?{A3:3,A4:2}:{A3:2,A4:1};return{n:base[r]}}
+  if(!b)return{n:0};const base=b.start==='09:00'?{A3:4,A4:3}:b.start==='13:00'?{A3:3,A4:2}:{A3:2,A4:1};return{n:r==='HOUSE'?base.A3+base.A4:base[r]}}
 function demoReading(r){const s=Math.sin(Date.now()/6e5+(r==='A3'?0:1.7));return{t:+(r==='A3'?25.6+s*.5:26.3+s*.6).toFixed(1),hum:Math.round(r==='A3'?58+s*2:61+s*2)}}
 
 /* ---------- live values from the dashboard in this browser ---------- */
@@ -151,7 +151,8 @@ function render(){
   const list=bookings().slice().sort((a,b)=>toMin(a.start)-toMin(b.start));
   const cur=list.find(b=>m>=toMin(b.start)&&m<toMin(b.end));
   const upcoming=list.filter(b=>toMin(b.start)>m);
-  const n={A3:occ('A3').n|0,A4:occ('A4').n|0},people=n.A3+n.A4,free=Math.max(0,CAP-people);
+  const HM=((HOUSE.occupancy||{}).mode)==='house';   // house mode (A3-4): one count for the whole house, no per-room split
+  const n=HM?{}:{A3:occ('A3').n|0,A4:occ('A4').n|0},people=HM?(occ('HOUSE').n|0):n.A3+n.A4,free=Math.max(0,CAP-people);
   /* artwork + booking */
   const art=$('art'),st=$('state');
   const key=cur?cur.title+cur.start:'free';
@@ -176,9 +177,12 @@ function render(){
   const ring=$('ring'),pct=free/CAP*100;ring.style.setProperty('--p',pct.toFixed(1));ring.style.setProperty('--c',free===0?'var(--bad)':free<=2?'var(--warn)':'var(--good)');
   $('free').innerHTML=`${free}<small>${T('ที่ว่าง','free')}</small>`;
   $('seats-h').textContent=free===0?T('เต็มแล้ว','Full'):T(`ว่าง ${free} จาก ${CAP} ที่นั่ง`,`${free} of ${CAP} seats free`);
-  $('seats-p').textContent=T(`ในห้องตอนนี้ ${people} คน · นับจากกล้อง`,`${people} people inside · counted by camera`);
+  $('seats-p').textContent=HM?T(`ในบ้านตอนนี้ ${people} คน · นับจากกล้อง`,`${people} people in the house · counted by camera`):T(`ในห้องตอนนี้ ${people} คน · นับจากกล้อง`,`${people} people inside · counted by camera`);
   /* rooms */
   $('rooms').innerHTML=['A3','A4'].map(r=>{const v=reading(r)||{t:0,hum:0};const c=v.t>=HOUSE.climate.warm?'t-hot':v.t<=25?'t-cool':'';
+    if(HM)return`<div class="card room"><h3>${T('ห้อง','Room')} ${r}</h3>
+      <div class="big ${c}">${Number(v.t).toFixed(1)}<small>°C</small></div>
+      <div class="row"><span>${ICON.drop}${v.hum}%</span></div></div>`;
     return`<div class="card room"><h3>${T('ห้อง','Room')} ${r}<em class="${n[r]?'busy':''}">${n[r]?T('มีคน','in use'):T('ว่าง','empty')}</em></h3>
       <div class="big">${n[r]}<small>${T('คน','people')}</small></div>
       <div class="row"><span class="${c}">${ICON.therm}${Number(v.t).toFixed(1)}°C</span><span>${ICON.drop}${v.hum}%</span></div></div>`}).join('');
