@@ -34,7 +34,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 23 ธันวาคม 2569 · นับคนระดับบ้าน + ขอเครื่องบน Server IV แล้ว (โมเดล v86)</div>
+    <div class="date">อัปเดตล่าสุด: 24 ธันวาคม 2569 · แผนวันนี้ เตรียมติดตั้งบน Server IV (โมเดล v86)</div>
   </header>
 
   <div class="stats">
@@ -1500,6 +1500,42 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>อ.ดอน ผูก sub domain หลัง server พร้อม · แผนภาพงาน B (ทีหลัง)</li>
       </ul>
       <div class="next-box"><b>สถานะท้ายวัน 23 ธ.ค.:</b> งานตามแผนเสร็จครบ · รออนุมัติเครื่องบน Server IV แล้วเริ่มติดตั้ง · push ครบทุก commit</div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">24 ธันวาคม 2569 · เตรียมติดตั้งระบบบน Server IV (โมเดล v86)</span></div>
+    <article class="daily">
+      <h3>เตรียมทุกอย่างให้พร้อมติดตั้งบน Server IV ทันทีที่คำขอ #5 อนุมัติ · ถ้าได้เครื่องวันนี้ ติดตั้งและทดสอบให้จบ</h3>
+      <div class="week-meta">
+        <div class="week-meta-card"><small>จุดเริ่มต้น</small><strong>v86 · push ครบแล้ว (3c1396d)</strong></div>
+        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>ติดตั้งบน Server IV</strong></div>
+        <div class="week-meta-card"><small>รอ</small><strong>อนุมัติคำขอ #5</strong></div>
+      </div>
+      <h4>1. ติดตามคำตอบ</h4>
+      <ul>
+        <li>ดูผลคำขอ #5 · เมื่ออนุมัติ ขอ IP, ชื่อผู้ใช้ SSH, วิธีเข้าเครื่อง (วงแลนหรือ VPN) และที่เก็บไฟล์สำรองบนอีกเครื่อง</li>
+        <li>พี่อั๋น: กล่อง V1 ส่งข้อมูลทุกกี่วินาที · ถ้าห่างเกิน 60 วินาที ต้องปรับเวลาที่ระบบนับว่าเงียบ = ว่าง</li>
+        <li>พี่มิ้นต์: ส่งรายการ API · ถามว่าระบบเช็คอินอยู่ในเครือข่ายของ IV หรือไม่</li>
+      </ul>
+      <h4>2. ทำได้ระหว่างรอเครื่อง</h4>
+      <ul>
+        <li>ทำขั้นตอนติดตั้งสำหรับ Ubuntu 24.04 ใน <code>docs/SERVER_IV.md</code> ให้ทำตามได้ทีละบรรทัด (ลง Docker → ตั้งค่า → เปิดระบบ → ตรวจ)</li>
+        <li>ซ้อมกู้คืนข้อมูลจากไฟล์สำรองด้วย Docker บนเครื่องทดลอง</li>
+        <li>ตั้ง Deployment Retention Policy ใน Vercel เหลือ 7 วัน เพื่อคืนพื้นที่ 10 GB ที่เต็ม</li>
+      </ul>
+      <h4>3. เมื่อได้เครื่อง</h4>
+      <ul>
+        <li>ติดตั้ง Docker + Docker Compose → นำระบบขึ้น → เช็ก <code>/api/health</code></li>
+        <li>ทดสอบด้วยกล่องจำลอง: ส่งข้อมูล → จำนวนคนขึ้นบน Digital Twin · เงียบเกิน 60 วินาที = 0 คน</li>
+        <li>ปิด–เปิดเครื่องแล้วระบบกลับมาเอง · ไฟล์สำรองข้อมูลถูกสร้างและเก็บบนอีกเครื่อง</li>
+        <li>สร้าง key ใหม่ให้กล่อง → ส่ง URL + key ให้พี่อั๋น → ตรวจข้อมูลจริงจากกล้องทั้ง 2 ตัว</li>
+      </ul>
+      <h4>4. ทำทีหลัง</h4>
+      <ul>
+        <li>อ.ดอน ผูก sub domain + HTTPS · เปิดให้เข้าจากข้างนอกหลังตั้งรหัสอ่านข้อมูลแล้ว · แผนภาพงาน B</li>
+      </ul>
+      <div class="next-box"><b>เสร็จเมื่อ:</b> ได้เครื่องวันนี้ = ระบบทำงานบน Server IV และรับข้อมูลได้ · ยังไม่ได้เครื่อง = ขั้นตอนติดตั้งและการซ้อมกู้คืนข้อมูลพร้อมแล้ว</div>
     </article>
   </section>
 
