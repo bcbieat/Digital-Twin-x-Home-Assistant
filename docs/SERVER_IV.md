@@ -14,6 +14,8 @@
 
 ระบบรันบน **local server ของ IV** (ตกลง 22 ธ.ค.) · ต้องมี Docker + Docker Compose และ sub domain ที่ชี้มาที่ server (HTTPS ทำที่ reverse proxy ของ IV)
 
+**ติดตั้งครั้งแรก:** ทำตาม [ติดตั้งบน Ubuntu 24.04 ทีละขั้น](#ติดตั้งบน-ubuntu-2404-ทีละขั้น) ด้านล่าง · ฉบับย่อสำหรับเครื่องที่มี Docker แล้ว:
+
 ```
 git clone <repo> iv_3d_iot_project && cd iv_3d_iot_project/server
 cp .env.example .env          # ตั้ง POSTGRES_PASSWORD (ยาว สุ่ม) · WEB_PORT = port ที่ sub domain ชี้มา
@@ -27,8 +29,186 @@ docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 
 - อัปเดต: `git pull && docker compose up -d --build && docker compose restart web` (บรรทัดท้ายให้เว็บอ่านค่าตั้งใหม่) · ข้อมูลอยู่ใน volume `pgdata` ไม่หายเมื่อ rebuild
 - **สำรองอัตโนมัติทุกวัน** (service `backup`): 02:30 น. + ครั้งแรกตอนเริ่มระบบ → `server/backups/iv_twin_YYYY-MM-DD_HHMM.sql.gz` เก็บ 14 วัน (ตั้งใน `.env`: `BACKUP_AT`, `BACKUP_KEEP_DAYS`, `BACKUP_DIR` — แนะนำชี้ไปดิสก์อีกลูกหรือ network share เผื่อเครื่องเสีย)
 - สำรองเดี๋ยวนี้: `docker compose exec backup sh /backup.sh now` · ดูผล: `docker compose logs backup`
-- กู้คืน: `gunzip -c backups/<ไฟล์>.sql.gz | docker compose exec -T db psql -U iv -d iv_twin`
+- กู้คืน: ทำตาม [กู้คืนข้อมูลจากไฟล์สำรอง](#กู้คืนข้อมูลจากไฟล์สำรอง) (ซ้อมแล้ว 24 ธ.ค.)
 - กล่องหาย/key หลุด: `docker compose exec api node src/add_device.js --disable v1-a3-4` แล้วออก key ใหม่
+
+### ติดตั้งบน Ubuntu 24.04 ทีละขั้น
+
+ทำตามลำดับ คัดลอกทีละกล่อง · เครื่องที่ขอ: 2 vCPU · RAM 4 GB · ดิสก์ 60 GB · ต้องออกอินเทอร์เน็ตได้ และผู้ใช้ต้องใช้ `sudo` ได้
+
+**ขั้น 0. เข้าเครื่อง** (จากเครื่องเรา · ใช้ชื่อผู้ใช้และ IP ที่ได้ตอนอนุมัติ)
+
+```
+ssh <ชื่อผู้ใช้>@<IP ของเครื่อง>
+```
+
+**ขั้น 1. ตรวจเครื่อง** · ต้องเห็น Ubuntu 24.04 และดิสก์ว่างอย่างน้อย 20 GB
+
+```bash
+. /etc/os-release && echo "$PRETTY_NAME"
+nproc && free -h && df -h /
+```
+
+ตั้งเวลาเป็นเวลาไทย แล้วดูว่า `System clock synchronized: yes` (เวลาผิดทำให้ข้อมูลจากกล่องคลาดเคลื่อน)
+
+```
+sudo timedatectl set-timezone Asia/Bangkok && timedatectl
+```
+
+**ขั้น 2. ลง Docker** จากแหล่งของ Docker เอง ([คู่มือทางการ](https://docs.docker.com/engine/install/ubuntu/))
+
+```bash
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl git openssl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo usermod -aG docker "$USER"
+```
+
+พิมพ์ `exit` แล้ว `ssh` เข้ามาใหม่ 1 ครั้ง สิทธิ์ใช้ Docker จึงมีผล (คนในกลุ่ม `docker` มีสิทธิ์เท่าผู้ดูแลเครื่อง ใส่เฉพาะคนที่ดูแลระบบ) จากนั้นตรวจ:
+
+```bash
+docker version --format 'Docker {{.Server.Version}}' && docker compose version
+```
+
+**ขั้น 3. ดึงระบบลงเครื่อง** · `--depth 1` = เอาเฉพาะเวอร์ชันล่าสุด (ประวัติทั้งหมดใหญ่กว่า 1 GB)
+
+```bash
+git clone --depth 1 https://github.com/bcbieat/Digital-Twin-x-Home-Assistant.git ~/iv_3d_iot_project
+cd ~/iv_3d_iot_project/server
+```
+
+**ขั้น 4. ตั้งรหัส** · สร้างรหัสฐานข้อมูลและรหัสอ่านข้อมูลแบบสุ่ม เก็บใน `.env` บนเครื่องนี้เท่านั้น
+
+```bash
+cd ~/iv_3d_iot_project/server
+cp .env.example .env && chmod 600 .env
+sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|; s|^READ_API_KEY=.*|READ_API_KEY=$(openssl rand -hex 24)|" .env
+grep -c -E '^(POSTGRES_PASSWORD|READ_API_KEY)=[0-9a-f]{48}$' .env
+```
+
+ต้องได้ `2` · ทำครั้งเดียวก่อนเปิดระบบครั้งแรก: ถ้าแก้ `POSTGRES_PASSWORD` ทีหลัง ฐานข้อมูลเดิมยังใช้รหัสเก่า ระบบจะต่อไม่ได้ · เก็บสำเนา `.env` ไว้ในที่เก็บรหัสของทีม ห้ามส่งในแชทหรือขึ้น git
+
+**ขั้น 5. เปิดระบบ** · ครั้งแรกใช้เวลาหลายนาที (ดาวน์โหลดและ build)
+
+```bash
+cd ~/iv_3d_iot_project/server
+docker compose up -d --build --wait
+docker compose ps
+curl -s http://localhost:8080/api/health
+```
+
+ต้องเห็น 4 บริการ (`db`, `api`, `backup`, `web`) และ `{"ok":true,"db":true,…}` · เปิดจากเครื่องอื่นในวงแลน: `http://<IP ของเครื่อง>:8080/app/room_3d_preview_v2.html?source=api` (หน้าเว็บถามรหัส = `READ_API_KEY`)
+
+**ขั้น 6. ทดสอบด้วยกล่องจำลอง** · ทำก่อนต่อกล่องจริงเท่านั้น
+
+```bash
+cd ~/iv_3d_iot_project/server
+BOX_KEY=$(docker compose exec -T api node src/add_device.js test-box a3-4 "ทดสอบ" | grep '^ivk_')
+READ_KEY=$(grep '^READ_API_KEY=' .env | cut -d= -f2)
+curl -s -X POST "http://localhost:8080/api/v1/ingest?key=$BOX_KEY" -H 'Content-Type: application/json' \
+  -d "{\"equipmentName\":\"A3-A4\",\"strRes\":\"3\",\"sendTime\":$(date +%s%3N)}"; echo
+curl -s -H "Authorization: Bearer $READ_KEY" "http://localhost:8080/api/v1/occupancy?house=a3-4"; echo
+```
+
+บรรทัดแรกต้องมี `"ok":true` บรรทัดที่สองต้องมี `"estimate":{"total":3` · รอเกิน 60 วินาทีแล้วสั่งบรรทัดสุดท้ายซ้ำ ต้องเป็น `0`
+
+**ขั้น 7. ทดสอบไฟล์สำรอง**
+
+```bash
+cd ~/iv_3d_iot_project/server
+docker compose exec -T backup sh /backup.sh now
+ls -lh backups/
+```
+
+ต้องเห็น `backup ok` และไฟล์ `.sql.gz`
+
+**ขั้น 8. ล้างข้อมูลทดสอบ** · ⚠️ `down -v` **ลบฐานข้อมูลทั้งหมด กู้คืนได้จากไฟล์สำรองเท่านั้น** ใช้ได้เฉพาะตอนนี้ที่ยังไม่มีข้อมูลจริง ห้ามใช้หลังต่อกล่องจริง
+
+```bash
+cd ~/iv_3d_iot_project/server
+docker compose down -v
+docker compose up -d --wait
+```
+
+**ขั้น 9. ทดสอบปิด–เปิดเครื่อง** · รอประมาณ 1–2 นาที `ssh` เข้ามาใหม่ แล้วเช็กว่าระบบกลับมาเอง
+
+```
+sudo reboot
+```
+
+```bash
+cd ~/iv_3d_iot_project/server
+docker compose ps
+curl -s http://localhost:8080/api/health
+```
+
+**ขั้น 10. สร้าง key ให้กล่องจริง** · key แสดงครั้งเดียว ส่งให้พี่อั๋นทางช่องทางส่วนตัว
+
+```
+cd ~/iv_3d_iot_project/server
+docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 บ้าน A3-4"
+```
+
+URL ที่ใส่ในกล่อง: `http://<IP ของเครื่อง>:8080/api/v1/ingest?key=<key>` (เปลี่ยนเป็น `https://<sub domain>/…` เมื่อ อ.ดอน ผูกแล้ว) · ตรวจว่ากล่องส่งเข้ามา: `docker compose exec api node src/add_device.js --list` ช่อง `last_seen` ต้องเป็นเวลาล่าสุด
+
+**เก็บไฟล์สำรองบนอีกเครื่อง:** เมื่อได้ที่เก็บจากพี่อั๋น ให้ mount ไว้บนเครื่องนี้ก่อน แล้วใส่ path ใน `BACKUP_DIR` ของ `.env` และสั่ง `docker compose up -d backup` · สั่งสำรองตามขั้น 7 แล้วดูว่าไฟล์ไปอยู่ที่อีกเครื่องจริง (ถ้า mount หลุด ไฟล์จะลงดิสก์เครื่องนี้แทนโดยไม่แจ้ง)
+
+**ข้อควรรู้เรื่อง firewall:** พอร์ตที่ Docker เปิดจะข้ามกฎของ `ufw` → คนในวงแลนที่มาถึงเครื่องนี้ได้จะเปิดพอร์ต 8080 ได้ ให้จำกัดที่ firewall ของ IV และอย่าเปิดออกอินเทอร์เน็ตก่อนมี HTTPS
+
+| อาการ | ตรวจ / แก้ |
+|---|---|
+| `permission denied … docker.sock` | ยังไม่ได้ออกแล้ว `ssh` เข้าใหม่ (ท้ายขั้น 2) |
+| `/api/health` ไม่ตอบ หรือ 502 | `docker compose ps` แล้ว `docker compose logs --tail 50 api db` |
+| `password authentication failed` | รหัสใน `.env` ถูกแก้หลังเปิดระบบครั้งแรก → ใส่รหัสเดิมกลับ |
+| `port is already allocated` | พอร์ต 8080 มีคนใช้ → เปลี่ยน `WEB_PORT` ใน `.env` แล้ว `docker compose up -d` |
+| อ่านข้อมูลได้ 401 | ใส่ `READ_API_KEY` ไม่ตรงกับใน `.env` |
+| กล่องส่งได้ 401 | key ผิดหรือถูกปิด → ออก key ใหม่ (ขั้น 10) |
+
+### กู้คืนข้อมูลจากไฟล์สำรอง
+
+ใช้เมื่อข้อมูลหายหรือเสีย หรือย้ายไปเครื่องใหม่ · ข้อมูลทั้งหมดจะ**กลับไปเป็นเวลาของไฟล์สำรอง** ข้อมูลที่เข้ามาหลังจากนั้นจะหาย · เครื่องใหม่: ทำขั้น 0–5 ก่อน แล้ววางไฟล์สำรองไว้ใน `server/backups/`
+
+1. เลือกไฟล์ (แก้ชื่อไฟล์ให้ตรงกับที่มี)
+
+```
+cd ~/iv_3d_iot_project/server && ls -lh backups/
+F=backups/iv_twin_2026-12-24_0230.sql.gz
+```
+
+2. สำรองของปัจจุบันเก็บไว้ก่อน เผื่อเลือกไฟล์ผิด (เครื่องใหม่ข้ามได้)
+
+```bash
+docker compose exec -T backup sh /backup.sh now
+```
+
+3. กู้คืน · ต้องเห็น `restore ok` ถ้าไม่เห็น ข้อมูลเดิมยังอยู่ครบ ให้ลองไฟล์วันก่อนหน้า
+
+```bash
+docker compose stop api
+gzip -t "$F" && gunzip -c "$F" | docker compose exec -T db psql -U iv -d iv_twin -q -v ON_ERROR_STOP=1 --single-transaction > /dev/null && echo "restore ok"
+docker compose up -d --wait
+```
+
+4. ตรวจจำนวนข้อมูลและเวลาล่าสุด
+
+```bash
+docker compose exec -T db psql -U iv -d iv_twin -c "SELECT count(*), max(measured_at) FROM camera_counts"
+curl -s http://localhost:8080/api/health
+```
+
+key ของกล่องอยู่ในไฟล์สำรองด้วย กล่องจึงส่งต่อได้โดยไม่ต้องออก key ใหม่ · `.env` **ไม่ได้อยู่ในไฟล์สำรอง** เครื่องใหม่ใช้รหัสชุดใหม่ได้ แต่ถ้า `READ_API_KEY` เปลี่ยน ต้องใส่ใหม่ที่ทุกจอและแจ้งพี่มิ้นต์
 
 ## 2. กล่อง V1 ส่งข้อมูล (พี่อั๋น) — ตามรูปแบบจริงของกล่อง (ตอบ 22 ธ.ค.)
 
@@ -49,6 +229,7 @@ docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 
 | `imageUrl` | **ไม่เก็บ** (PDPA) — ระบบตัดภาพทิ้งก่อนบันทึก เหลือแค่ขนาด |
 
 - กล่องส่งเฉพาะตอนเจอคน → **ไม่มีข้อความเกิน 60 วิ (`EMPTY_AFTER_S`) = 0 คน**
+- ปรับเวลานี้ใน `server/.env`: ตั้งประมาณ 3 เท่าของช่วงเวลาที่กล่องส่ง (เช่น ส่งทุก 30 วิ → `EMPTY_AFTER_S=90`) · เกิน 120 ให้ตั้ง `STALE_S` เท่ากันด้วย · แล้วสั่ง `docker compose up -d` · ตรวจที่ช่อง `emptyAfterS` ใน `/api/v1/occupancy` · ตั้งนานขึ้น = ระบบรู้ว่าบ้านว่างช้าลงเท่านั้น
 - จำนวนคนเป็นของ**แต่ละกล้อง** ตามความถี่ที่ตั้งในกล่อง · กล้อง 2 ตัวเห็นพื้นที่เดียวกันจากคนละมุม → จำนวนคนทั้งบ้าน = ค่ามากสุดของ 2 กล้อง (ไม่บวกกัน กันนับซ้ำ) · **แยกห้อง A3 / A4 ไม่ได้** (ยืนยัน 22 ธ.ค.) → นับเป็นระดับบ้าน
 - ตอบ `200 {"ok":true}` · `202 {"ok":false,"error":"…"}` = อ่านไม่ได้แต่เก็บข้อความ (ไม่มีภาพ) ไว้แล้ว · `401` key ผิด
 - รูปแบบเดิมที่เราเสนอ (`counts` / `room` / `n`) ยังรับได้เหมือนเดิม
@@ -78,4 +259,6 @@ docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 
 
 - ค่าจาก Home Assistant (มิเตอร์, แอร์, ไฟ, อุณหภูมิ) = `/api/ha/states`, `/api/ha/service` ใน `docs/API_V1.md` · หน้า Digital Twin แสดงส่วนนั้นเป็น "ขาดการติดต่อ" จนกว่าจะต่อ
 - ระบบยืนยันตัวตนผู้ใช้เว็บ (ใครสั่งเปิด/ปิดได้) → ต้องมีก่อนเปิดให้สั่งอุปกรณ์จริง
-- ทดสอบแล้ว (22 ธ.ค.): สำรอง/กู้คืน (ข้อมูลครบ), รอบเวลารายวัน, ลบไฟล์เกิน 14 วัน · API + PostgreSQL 16 จริง 15 กรณี (รูปแบบต่าง ๆ, key ผิด, บ้าน/ห้องผิด, เวลาล้ำอนาคต, ส่งเป็นชุด, ประวัติ, สถานะกล้อง) และ Digital Twin อ่านจำนวนคนจาก server นี้ได้ · `docker compose` ตรวจไฟล์ผ่าน แต่ยังไม่ได้รันจริงบน Docker (เครื่องทดสอบดึง image ไม่ได้) → รันครั้งแรกบน Server IV แล้วเช็ก `/api/health`
+- ทดสอบแล้ว (22 ธ.ค.): สำรอง/กู้คืน (ข้อมูลครบ), รอบเวลารายวัน, ลบไฟล์เกิน 14 วัน · API + PostgreSQL 16 จริง 15 กรณี (รูปแบบต่าง ๆ, key ผิด, บ้าน/ห้องผิด, เวลาล้ำอนาคต, ส่งเป็นชุด, ประวัติ, สถานะกล้อง) และ Digital Twin อ่านจำนวนคนจาก server นี้ได้ · `docker compose` รันจริงแล้วบน Windows (23 ธ.ค.)
+- ทดสอบแล้ว (24 ธ.ค.): คำสั่งขั้น 1–8 และการตรวจหลังเปิดใหม่ในขั้น 9 บน Ubuntu 24.04 จำลอง (container ของ Docker) · การเปิดเครื่องใหม่จำลองด้วยการหยุด/เริ่ม Docker · ยังไม่ได้ทดสอบบนเครื่องจริงของ IV: SSH, ตั้งเวลา, `sudo reboot`, firewall, ที่เก็บไฟล์สำรองบนอีกเครื่อง
+- ซ้อมกู้คืนแล้ว (24 ธ.ค.) จากไฟล์สำรองจริง 362 รายการ ในชุดทดลองแยก: เครื่องใหม่ · ข้อมูลถูกลบ → ข้อมูลตรงกับต้นทางทุกตาราง และรับข้อมูลใหม่ต่อได้ · ไฟล์สำรองเสีย → ไม่กู้คืน และข้อมูลเดิมไม่หาย

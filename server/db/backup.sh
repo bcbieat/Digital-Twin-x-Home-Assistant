@@ -3,7 +3,7 @@
 #   env: PGHOST PGUSER PGPASSWORD PGDATABASE · BACKUP_AT (HH:MM, local time, default 02:30) · BACKUP_KEEP_DAYS (14) · TZ
 #   files: /backups/iv_twin_YYYY-MM-DD_HHMM.sql.gz  (server/backups on the host)
 #   backup now:  docker compose exec backup sh /backup.sh now
-#   restore:     gunzip -c backups/<file>.sql.gz | docker compose exec -T db psql -U iv -d iv_twin
+#   restore:     follow the steps in docs/SERVER_IV.md (checks the file first, all or nothing)
 set -u
 AT="${BACKUP_AT:-02:30}"; KEEP="${BACKUP_KEEP_DAYS:-14}"; DIR="${BACKUP_PATH:-/backups}"
 mkdir -p "$DIR"

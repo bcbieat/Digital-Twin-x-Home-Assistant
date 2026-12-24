@@ -129,7 +129,8 @@
   async function pollCams(){const c=await getJSON('/api/cameras');if(Array.isArray(c)){CAMS=c;camsAt=Date.now()}}
   // people per room from the IV server database (server/: V1 camera box → POST /api/v1/ingest); wins over HA entities when present
   let OCC=null,occAt=0;
-  async function pollOcc(){const o=await getJSON('/api/v1/occupancy','people');if(o&&Array.isArray(o.rooms)){OCC=o;occAt=Date.now();lastOk=Math.max(lastOk,occAt)}}
+  async function pollOcc(){const o=await getJSON('/api/v1/occupancy','people');if(o&&Array.isArray(o.rooms)){OCC=o;occAt=Date.now();if(o.emptyAfterS&&HOUSE.occupancy)HOUSE.occupancy.emptyAfterS=o.emptyAfterS;   // the server decides (EMPTY_AFTER_S); the note on the page follows it
+      lastOk=Math.max(lastOk,occAt)}}
   setInterval(pollOcc,5000);pollOcc();
   setInterval(pollSlow,5*60000);pollSlow();setInterval(pollCams,15000);pollCams();
   const num=id=>id&&S[id]&&!isNaN(+S[id].state)?+S[id].state:null;

@@ -30,6 +30,7 @@ services:
       READ_API_KEY: ${READ_API_KEY:-}
       RETAIN_RAW_DAYS: ${RETAIN_RAW_DAYS:-30}
       STALE_S: ${STALE_S:-120}
+      EMPTY_AFTER_S: ${EMPTY_AFTER_S:-60}
     volumes:
       - ../config/houses:/srv/config/houses:ro
     depends_on:
