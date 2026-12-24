@@ -1,6 +1,7 @@
 /* Village Twin API (IV server) — receives people counts from the V1 camera box, keeps them in PostgreSQL,
    and serves them to the check-in system and the Digital Twin.  Docs: docs/SERVER_IV.md
    Env: DATABASE_URL (required) · PORT (3000) · READ_API_KEY (optional: required on read endpoints when set)
+        PARTNER_API_KEY (optional: opens the outside channel on PARTNER_PORT (3001), people counts only; empty = closed)
         HOUSES_DIR (../../config/houses) · RETAIN_RAW_DAYS (30) · STALE_S (120)
         EMPTY_AFTER_S (60: the V1 box sends only while it sees people → no message for this long = 0 people) */
 'use strict';
@@ -9,6 +10,10 @@ const { Pool } = require('pg');
 
 const PORT = +process.env.PORT || 3000, API_VERSION = 1;
 const READ_KEY = process.env.READ_API_KEY || '';
+/* outside channel (check-in system on the internet): its own port and key, so it can be closed or re-keyed without touching the screens */
+const PARTNER_PORT = +process.env.PARTNER_PORT || 3001, PARTNER_KEY_SET = (process.env.PARTNER_API_KEY || '').trim();
+const PARTNER_KEY_BAD = !PARTNER_KEY_SET ? '' : PARTNER_KEY_SET.length < 32 ? 'shorter than 32 characters' : PARTNER_KEY_SET === READ_KEY ? 'the same as READ_API_KEY' : '';
+const PARTNER_KEY = PARTNER_KEY_BAD ? '' : PARTNER_KEY_SET;
 const STALE_S = +process.env.STALE_S || 120, RETAIN_RAW_DAYS = +process.env.RETAIN_RAW_DAYS || 30, EMPTY_AFTER_S = +process.env.EMPTY_AFTER_S || 60;
 /* the box clock may be wrong. A message up to CLOCK_TOLERANCE_S old, or "from the future", is live: the time received is used.
    Older ones keep their own time (history only) and mark the camera offline, so a badly wrong clock shows as a fault, never as "0 people". */
@@ -204,6 +209,19 @@ async function route(req, res) {
   if (p === '/api/v1/ingest') { if (req.method !== 'POST') return err(res, 405, 'POST only'); return ingest(req, res, u); }
   if (req.method !== 'GET') return err(res, 405, 'GET only');
   if (READ_KEY && !sameKey(keyOf(req, u), READ_KEY)) return err(res, 401, 'read key required (Authorization: Bearer <READ_API_KEY>)');
+  return reads(p, u, res);
+}
+/* outside channel: these two paths only, GET only, always with its key, and the key only in a header (a URL ends up in logs) */
+const PARTNER_PATHS = ['/api/v1/occupancy', '/api/v1/occupancy/history'];
+async function routePartner(req, res) {
+  let u; try { u = new URL('http://x' + req.url); } catch (e) { throw bad('bad URL'); }
+  if (!PARTNER_PATHS.includes(u.pathname)) return err(res, 404, 'no such endpoint');
+  if (!PARTNER_KEY) return err(res, 503, 'this channel is closed');
+  if (req.method !== 'GET') return err(res, 405, 'GET only');
+  if (!sameKey(keyOf(req, null), PARTNER_KEY)) return err(res, 401, 'key required (Authorization: Bearer <key>)');
+  return reads(u.pathname, u, res);
+}
+async function reads(p, u, res) {
   if (p === '/api/houses') return send(res, 200, Object.values(HOUSES).map(H => ({ id: H.id, site: H.site, name: H.name, rooms: H.rooms.map(r => r.id), capacity: H.capacity })));
   const h = needHouse(u, res); if (!h) return;
   if (p === '/api/v1/occupancy') return send(res, 200, await occupancy(h));
@@ -247,8 +265,11 @@ if (require.main === module) {
   (async () => {
     for (let i = 0; ; i++) { try { await migrate(); break; } catch (e) { if (i >= 20) throw e; console.log('waiting for database…', e.message); await new Promise(r => setTimeout(r, 2000)); } }
     setInterval(cleanup, 6 * 3600e3); setInterval(() => { HOUSES = loadHouses(); }, 60e3);
-    http.createServer((req, res) => route(req, res).catch(e => { if (e.status === 400) return res.headersSent || err(res, 400, e.message); console.error(e); if (!res.headersSent) err(res, 500, 'server error'); })).listen(PORT, () =>
+    const serve = handler => http.createServer((req, res) => handler(req, res).catch(e => { if (e.status === 400) return res.headersSent || err(res, 400, e.message); console.error(e); if (!res.headersSent) err(res, 500, 'server error'); }));
+    if (PARTNER_KEY_BAD) console.warn(`PARTNER_API_KEY is ${PARTNER_KEY_BAD} → outside channel stays closed`);
+    serve(routePartner).listen(PARTNER_PORT, () => console.log(`outside channel on :${PARTNER_PORT} · ${PARTNER_KEY ? 'open (people counts only, key required)' : 'closed'}`));
+    serve(route).listen(PORT, () =>
       console.log(`Village Twin API v${API_VERSION} on :${PORT} · houses: ${Object.keys(HOUSES).join(', ') || '(none)'}${READ_KEY ? ' · read key on' : ''}`));
   })().catch(e => { console.error(e); process.exit(1); });
 }
-module.exports = { parseIngest, route, migrate, db };
+module.exports = { parseIngest, route, routePartner, migrate, db };

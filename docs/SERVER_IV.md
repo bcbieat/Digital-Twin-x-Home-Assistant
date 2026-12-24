@@ -6,26 +6,26 @@
 ```
 กล่อง V1 ──POST /api/v1/ingest──▶ API (Node) ──▶ PostgreSQL
                                      │
-       ระบบเช็คอิน ◀── GET /api/v1/occupancy, /history, /cameras
-       Digital Twin (เว็บบน sub domain เดียวกัน) ◀──┘
+       ระบบเช็คอิน (Hostinger) ◀─ HTTPS ─ พอร์ต 8081: จำนวนคนเท่านั้น + PARTNER_API_KEY
+       Digital Twin / Signage / กล่อง V1 (ใน IV) ◀── พอร์ต 8080
 ```
 
 ## 1. ติดตั้งบน local server ของ IV (ทีมพี่อั๋นเตรียม server · อ.ดอน ผูก sub domain)
 
-ระบบรันบน **local server ของ IV** (ตกลง 22 ธ.ค.) · ต้องมี Docker + Docker Compose และ sub domain ที่ชี้มาที่ server (HTTPS ทำที่ reverse proxy ของ IV)
+ระบบรันบน **local server ของ IV** (ตกลง 22 ธ.ค.) · ต้องมี Docker + Docker Compose และ sub domain สำหรับระบบเช็คอินที่ชี้มาที่พอร์ต 8081 (HTTPS ทำที่ reverse proxy ของ IV)
 
 **ติดตั้งครั้งแรก:** ทำตาม [ติดตั้งบน Ubuntu 24.04 ทีละขั้น](#ติดตั้งบน-ubuntu-2404-ทีละขั้น) ด้านล่าง · ฉบับย่อสำหรับเครื่องที่มี Docker แล้ว:
 
 ```
 git clone <repo> iv_3d_iot_project && cd iv_3d_iot_project/server
-cp .env.example .env          # ตั้ง POSTGRES_PASSWORD (ยาว สุ่ม) · WEB_PORT = port ที่ sub domain ชี้มา
+cp .env.example .env          # ตั้ง POSTGRES_PASSWORD (ยาว สุ่ม) · WEB_PORT = port ที่ใช้ใน IV
 docker compose up -d --build
 curl http://localhost:8080/api/health        # {"ok":true,"db":true,...}
 docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 บ้าน A3-4"   # ได้ key ของกล่อง (แสดงครั้งเดียว)
 ```
 
-- เว็บ Digital Twin: `https://<sub domain>/` · หน้า Signage: `/app/signage.html?source=api&kiosk` (ต้องมี `?source=api` ไม่งั้นจอแสดงข้อมูลจำลอง · ค่าที่ยังไม่ได้ต่อขึ้น "—" หรือ "ยังไม่ได้เชื่อมต่อ")
-- อ่านข้อมูลจาก server นี้: `https://<sub domain>/app/room_3d_preview_v2.html?source=api`
+- เว็บ Digital Twin (ใน IV): `http://<IP ของเครื่อง>:8080/` · หน้า Signage: `/app/signage.html?source=api&kiosk` (ต้องมี `?source=api` ไม่งั้นจอแสดงข้อมูลจำลอง · ค่าที่ยังไม่ได้ต่อขึ้น "—" หรือ "ยังไม่ได้เชื่อมต่อ")
+- อ่านข้อมูลจาก server นี้: `http://<IP ของเครื่อง>:8080/app/room_3d_preview_v2.html?source=api`
 - อัปเดต: `git pull && docker compose up -d --build && docker compose restart web` (บรรทัดท้ายให้เว็บอ่านค่าตั้งใหม่) · ข้อมูลอยู่ใน volume `pgdata` ไม่หายเมื่อ rebuild
 - **สำรองอัตโนมัติทุกวัน** (service `backup`): 02:30 น. + ครั้งแรกตอนเริ่มระบบ → `server/backups/iv_twin_YYYY-MM-DD_HHMM.sql.gz` เก็บ 14 วัน (ตั้งใน `.env`: `BACKUP_AT`, `BACKUP_KEEP_DAYS`, `BACKUP_DIR` — แนะนำชี้ไปดิสก์อีกลูกหรือ network share เผื่อเครื่องเสีย)
 - สำรองเดี๋ยวนี้: `docker compose exec backup sh /backup.sh now` · ดูผล: `docker compose logs backup`
@@ -161,11 +161,11 @@ cd ~/iv_3d_iot_project/server
 docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 บ้าน A3-4"
 ```
 
-URL ที่ใส่ในกล่อง: `http://<IP ของเครื่อง>:8080/api/v1/ingest?key=<key>` (เปลี่ยนเป็น `https://<sub domain>/…` เมื่อ อ.ดอน ผูกแล้ว) · ตรวจว่ากล่องส่งเข้ามา: `docker compose exec api node src/add_device.js --list` ช่อง `last_seen` ต้องเป็นเวลาล่าสุด
+URL ที่ใส่ในกล่อง: `http://<IP ของเครื่อง>:8080/api/v1/ingest?key=<key>` (กล่องอยู่ใน IV ใช้ IP ภายในได้เลย · sub domain ของช่องทางข้างนอกรับข้อมูลจากกล่องไม่ได้) · ตรวจว่ากล่องส่งเข้ามา: `docker compose exec api node src/add_device.js --list` ช่อง `last_seen` ต้องเป็นเวลาล่าสุด
 
 **เก็บไฟล์สำรองบนอีกเครื่อง:** เมื่อได้ที่เก็บจากพี่อั๋น ให้ mount ไว้บนเครื่องนี้ก่อน แล้วใส่ path ใน `BACKUP_DIR` ของ `.env` และสั่ง `docker compose up -d backup` · สั่งสำรองตามขั้น 7 แล้วดูว่าไฟล์ไปอยู่ที่อีกเครื่องจริง (ถ้า mount หลุด ไฟล์จะลงดิสก์เครื่องนี้แทนโดยไม่แจ้ง)
 
-**ข้อควรรู้เรื่อง firewall:** พอร์ตที่ Docker เปิดจะข้ามกฎของ `ufw` → คนในวงแลนที่มาถึงเครื่องนี้ได้จะเปิดพอร์ต 8080 ได้ ให้จำกัดที่ firewall ของ IV และอย่าเปิดออกอินเทอร์เน็ตก่อนมี HTTPS
+**ข้อควรรู้เรื่อง firewall:** พอร์ตที่ Docker เปิดจะข้ามกฎของ `ufw` → คนในวงแลนที่มาถึงเครื่องนี้ได้จะเปิดพอร์ต 8080 ได้ ให้จำกัดที่ firewall ของ IV · ห้ามเปิด 8080 ออกอินเทอร์เน็ต ระบบข้างนอกใช้พอร์ต 8081 ผ่าน HTTPS เท่านั้น
 
 | อาการ | ตรวจ / แก้ |
 |---|---|
@@ -208,11 +208,48 @@ docker compose exec -T db psql -U iv -d iv_twin -c "SELECT count(*), max(measure
 curl -s http://localhost:8080/api/health
 ```
 
-key ของกล่องอยู่ในไฟล์สำรองด้วย กล่องจึงส่งต่อได้โดยไม่ต้องออก key ใหม่ · `.env` **ไม่ได้อยู่ในไฟล์สำรอง** เครื่องใหม่ใช้รหัสชุดใหม่ได้ แต่ถ้า `READ_API_KEY` เปลี่ยน ต้องใส่ใหม่ที่ทุกจอและแจ้งพี่มิ้นต์
+key ของกล่องอยู่ในไฟล์สำรองด้วย กล่องจึงส่งต่อได้โดยไม่ต้องออก key ใหม่ · `.env` **ไม่ได้อยู่ในไฟล์สำรอง** เครื่องใหม่ใช้รหัสชุดใหม่ได้ แต่ถ้า `READ_API_KEY` เปลี่ยน ต้องใส่ใหม่ที่ทุกจอ และถ้า `PARTNER_API_KEY` เปลี่ยน ต้องส่งรหัสใหม่ให้พี่มิ้นต์
+
+### เปิดช่องทางให้ระบบข้างนอก (ระบบเช็คอินบน Hostinger)
+
+ระบบเช็คอินอยู่นอก IV (อ.ดอน ยืนยัน 24 ธ.ค.) จึงมีช่องทางแยกให้ **พอร์ต 8081** อ่านได้แค่จำนวนคนและประวัติจำนวนคน ส่วนอื่นตอบ 404 ทั้งหมด (หน้าเว็บ, สถานะกล้อง, ช่องรับข้อมูลของกล่อง) · ปิดอยู่จนกว่าจะตั้ง `PARTNER_API_KEY`
+
+| | พอร์ต 8080 (`WEB_PORT`) | พอร์ต 8081 (`PARTNER_WEB_PORT`) |
+|---|---|---|
+| ใครใช้ | คนและอุปกรณ์ใน IV | ระบบข้างนอก |
+| ได้อะไร | หน้าเว็บ, API ทั้งหมด, รับข้อมูลจากกล่อง | `/api/v1/occupancy` และ `/api/v1/occupancy/history` อ่านอย่างเดียว |
+| รหัส | `READ_API_KEY` | `PARTNER_API_KEY` (คนละตัว ใช้แทนกันไม่ได้) |
+| เปิดออกอินเทอร์เน็ต | **ห้าม** | ได้ ผ่าน sub domain + HTTPS เท่านั้น |
+
+1. สร้างรหัสและเปิดใช้ (สั่งซ้ำ = เปลี่ยนรหัสใหม่ รหัสเก่าใช้ไม่ได้ทันที)
+
+```bash
+cd ~/iv_3d_iot_project/server
+grep -q '^PARTNER_API_KEY=' .env || echo 'PARTNER_API_KEY=' >> .env
+sed -i "s|^PARTNER_API_KEY=.*|PARTNER_API_KEY=$(openssl rand -hex 24)|" .env
+docker compose up -d --build --wait
+docker compose logs api | grep 'outside channel' | tail -1
+```
+
+ต้องเห็น `open` · ถ้าเห็น `closed` แปลว่ารหัสว่าง สั้นกว่า 32 ตัว หรือซ้ำกับ `READ_API_KEY`
+
+2. ทดสอบในเครื่อง · บรรทัดแรกต้องได้ข้อมูล บรรทัดที่สอง (ไม่มีรหัส) ต้องได้ `401` บรรทัดที่สาม (หน้าเว็บ) ต้องได้ `404`
+
+```bash
+PARTNER_KEY=$(grep '^PARTNER_API_KEY=' .env | cut -d= -f2)
+curl -s -H "Authorization: Bearer $PARTNER_KEY" "http://localhost:8081/api/v1/occupancy?house=a3-4"; echo
+curl -s -o /dev/null -w '%{http_code}\n' "http://localhost:8081/api/v1/occupancy?house=a3-4"
+curl -s -o /dev/null -w '%{http_code}\n' "http://localhost:8081/app/room_3d_preview_v2.html"
+```
+
+3. ให้พี่อั๋นชี้ sub domain + HTTPS มาที่ `http://<IP ของเครื่อง>:8081` (ไม่ใช่ 8080) · ถ้าทำได้ ให้รับเฉพาะ IP ของ Hostinger
+4. ส่งที่อยู่ `https://<sub domain>` และรหัสให้พี่มิ้นต์ทางช่องทางส่วนตัว · ให้ **server ของระบบเช็คอิน** เป็นคนเรียก ห้ามเรียกจากหน้าเว็บ (คนเปิดเว็บจะเห็นรหัส) · รหัสส่งทาง header เท่านั้น ใส่ใน URL ไม่ได้
+
+ปิดช่องทาง: ลบค่าหลัง `PARTNER_API_KEY=` ใน `.env` แล้วสั่ง `docker compose up -d` · จอและกล่องใน IV ไม่กระทบ
 
 ## 2. กล่อง V1 ส่งข้อมูล (พี่อั๋น) — ตามรูปแบบจริงของกล่อง (ตอบ 22 ธ.ค.)
 
-`POST https://<sub domain>/api/v1/ingest?key=<key ของกล่อง>` · body = JSON ของกล่องตามเดิม ไม่ต้องแก้
+`POST http://<IP ของเครื่อง>:8080/api/v1/ingest?key=<key ของกล่อง>` (ในเครือข่าย IV) · body = JSON ของกล่องตามเดิม ไม่ต้องแก้
 
 กล่องใส่ header เองไม่ได้ → ส่ง key ทาง URL (`?key=`) · nginx ไม่บันทึก query string ลง log · ข้อความใหญ่ได้ถึง 6 MB
 
@@ -238,7 +275,11 @@ key ของกล่องอยู่ในไฟล์สำรองด้�
 
 ## 3. ระบบเช็คอินดึงข้อมูล (พี่มิ้นต์)
 
-ทุก request มี `?house=a3-4` · ถ้าตั้ง `READ_API_KEY` ต้องส่ง `Authorization: Bearer <READ_API_KEY>`
+ทุก request มี `?house=a3-4`
+
+- **ระบบเช็คอิน (นอก IV):** `https://<sub domain>` + `Authorization: Bearer <PARTNER_API_KEY>` · ใช้ได้ 2 รายการแรกในตารางเท่านั้น ([วิธีเปิด](#เปิดช่องทางให้ระบบข้างนอก-ระบบเช็คอินบน-hostinger))
+- **ใน IV (พอร์ต 8080):** ใช้ได้ทุกรายการ · ถ้าตั้ง `READ_API_KEY` ต้องส่ง `Authorization: Bearer <READ_API_KEY>`
+- จำนวนคนทั้งบ้านตอนนี้ = `total` · ประวัติแยกตามกล้อง: ขอทั้ง `camera=1` และ `camera=2` แล้วใช้ค่าที่มากกว่าในแต่ละช่วง (ไม่บวกกัน)
 
 **หน้าเว็บกับ `READ_API_KEY`:** เปิดหน้า Digital Twin / Signage ด้วย `?source=api` ครั้งแรก หน้าเว็บจะถามรหัส ใส่ครั้งเดียวต่อเครื่อง (จำในเบราว์เซอร์นั้น) · จอที่ไม่มีคีย์บอร์ด เปิดครั้งแรกด้วย `…/app/signage.html?source=api&kiosk#key=<READ_API_KEY>` (ส่วนหลัง `#` ไม่ถูกส่งเข้า server และถูกลบออกจาก address) · ลบรหัสออกจากเครื่อง: เปิดด้วย `#key=` เปล่า · รหัสนี้อ่านได้อย่างเดียว ห้ามใช้ key ของกล่องแทน · ตรวจ API: ใส่ `READ_API_KEY` ใน environment ก่อนรัน `tools/check_api.js`
 
@@ -262,3 +303,4 @@ key ของกล่องอยู่ในไฟล์สำรองด้�
 - ทดสอบแล้ว (22 ธ.ค.): สำรอง/กู้คืน (ข้อมูลครบ), รอบเวลารายวัน, ลบไฟล์เกิน 14 วัน · API + PostgreSQL 16 จริง 15 กรณี (รูปแบบต่าง ๆ, key ผิด, บ้าน/ห้องผิด, เวลาล้ำอนาคต, ส่งเป็นชุด, ประวัติ, สถานะกล้อง) และ Digital Twin อ่านจำนวนคนจาก server นี้ได้ · `docker compose` รันจริงแล้วบน Windows (23 ธ.ค.)
 - ทดสอบแล้ว (24 ธ.ค.): คำสั่งขั้น 1–8 และการตรวจหลังเปิดใหม่ในขั้น 9 บน Ubuntu 24.04 จำลอง (container ของ Docker) · การเปิดเครื่องใหม่จำลองด้วยการหยุด/เริ่ม Docker · ยังไม่ได้ทดสอบบนเครื่องจริงของ IV: SSH, ตั้งเวลา, `sudo reboot`, firewall, ที่เก็บไฟล์สำรองบนอีกเครื่อง
 - ซ้อมกู้คืนแล้ว (24 ธ.ค.) จากไฟล์สำรองจริง 362 รายการ ในชุดทดลองแยก: เครื่องใหม่ · ข้อมูลถูกลบ → ข้อมูลตรงกับต้นทางทุกตาราง และรับข้อมูลใหม่ต่อได้ · ไฟล์สำรองเสีย → ไม่กู้คืน และข้อมูลเดิมไม่หาย
+- ทดสอบช่องทางข้างนอกแล้ว (24 ธ.ค.) ในชุดทดลองแยก: อ่านจำนวนคนและประวัติได้ · ไม่มีรหัส รหัสผิด หรือใช้รหัสของจอ → 401 · ทางอื่นทั้งหมด → 404 · ไม่ตั้งรหัส → ปิด · ยังไม่ได้ทดสอบผ่าน sub domain + HTTPS จริง
