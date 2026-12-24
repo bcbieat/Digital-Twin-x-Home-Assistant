@@ -173,10 +173,18 @@ async function occupancy(h) {
   return { house: h, at: new Date().toISOString(), total: fresh.length ? fresh.reduce((s, r) => s + r.n, 0) : (camTotal ?? 0), rooms, cameras: cams,
     estimate: camTotal == null ? null : { total: camTotal, method: 'max of cameras (each sees most of the house; per-room split needs positions)' }, staleAfterS: STALE_S, emptyAfterS: EMPTY_AFTER_S };
 }
+/* [bucket length, shift] in seconds: a day starts at midnight in the house's time zone (Thailand), not at 00:00 UTC = 07:00 */
+const bucketOf = (h, bucket) => bucket === '10min' ? [600, 0] : bucket === 'day' ? [86400, ((HOUSES[h] && HOUSES[h].timezone) || 'Asia/Bangkok') === 'Asia/Bangkok' ? 25200 : 0] : [3600, 0];
+/* whole house from the camera counts: per bucket the larger camera, never the sum (both see most of the house) */
+async function houseHistory(h, from, to, bucket) {
+  const { rows } = await db.query(`SELECT t, max(avg) AS avg, max(max) AS max FROM (
+      SELECT to_timestamp(floor((extract(epoch FROM measured_at)+$5)/$4)*$4-$5) AS t, round(avg(n)::numeric,1)::float AS avg, max(n) AS max
+      FROM camera_counts WHERE house=$1 AND measured_at >= $2 AND measured_at < $3 GROUP BY 1, camera_id) c GROUP BY t ORDER BY t`, [h, from, to, ...bucketOf(h, bucket)]);
+  return rows.map(r => ({ t: r.t.toISOString(), avg: r.avg, max: r.max }));
+}
 async function history(h, room, from, to, bucket) {
-  const step = bucket === '10min' ? 600 : bucket === 'day' ? 86400 : 3600;
-  const { rows } = await db.query(`SELECT to_timestamp(floor(extract(epoch FROM measured_at)/$5)*$5) AS t, round(avg(n)::numeric,1)::float AS avg, max(n) AS max, count(*)::int AS samples
-     FROM people_counts WHERE house=$1 AND room=$2 AND measured_at >= $3 AND measured_at < $4 GROUP BY 1 ORDER BY 1`, [h, room, from, to, step]);
+  const { rows } = await db.query(`SELECT to_timestamp(floor((extract(epoch FROM measured_at)+$6)/$5)*$5-$6) AS t, round(avg(n)::numeric,1)::float AS avg, max(n) AS max, count(*)::int AS samples
+     FROM people_counts WHERE house=$1 AND room=$2 AND measured_at >= $3 AND measured_at < $4 GROUP BY 1 ORDER BY 1`, [h, room, from, to, ...bucketOf(h, bucket)]);
   return rows.map(r => ({ t: r.t.toISOString(), avg: r.avg, max: r.max, samples: r.samples }));
 }
 async function cameras(h) {
@@ -230,12 +238,16 @@ async function reads(p, u, res) {
     if (camParam && p === '/api/v1/occupancy/history') {
       const ids = HOUSES[h] ? HOUSES[h].cameras.map(c => c.id) : null, cam = /^\d{1,6}$/.test(camParam) ? +camParam : NaN;
       if (isNaN(cam) || (ids && !ids.includes(cam))) throw bad('camera must be one of ' + (ids || ['a number']).join(', '));
-      const { from, to, bucket } = range(u, h), step = bucket === '10min' ? 600 : bucket === 'day' ? 86400 : 3600;
-      const { rows } = await db.query(`SELECT to_timestamp(floor(extract(epoch FROM measured_at)/$5)*$5) AS t, round(avg(n)::numeric,1)::float AS avg, max(n) AS max, count(*)::int AS samples
-        FROM camera_counts WHERE house=$1 AND camera_id=$2 AND measured_at >= $3 AND measured_at < $4 GROUP BY 1 ORDER BY 1`, [h, cam, from, to, step]);
+      const { from, to, bucket } = range(u, h);
+      const { rows } = await db.query(`SELECT to_timestamp(floor((extract(epoch FROM measured_at)+$6)/$5)*$5-$6) AS t, round(avg(n)::numeric,1)::float AS avg, max(n) AS max, count(*)::int AS samples
+        FROM camera_counts WHERE house=$1 AND camera_id=$2 AND measured_at >= $3 AND measured_at < $4 GROUP BY 1 ORDER BY 1`, [h, cam, from, to, ...bucketOf(h, bucket)]);
       return send(res, 200, { house: h, camera: cam, bucket, note: 'only times with people (the box sends nothing while the room is empty)', rows: rows.map(r => ({ t: r.t.toISOString(), avg: r.avg, max: r.max, samples: r.samples })) });
     }
     const room = u.searchParams.get('room'), kind = u.searchParams.get('kind') || 'people';
+    if (!room && !camParam && p === '/api/v1/occupancy/history') {
+      const { from, to, bucket } = range(u, h);
+      return send(res, 200, { house: h, bucket, note: 'whole house, only times with people (the box sends nothing while the house is empty)', rows: await houseHistory(h, from, to, bucket) });
+    }
     if (room === 'HOUSE' && p === '/api/history' && kind === 'people') {
       // whole house from the camera counts: per hour the larger camera, hours with no message = 0 (the box sends only while it sees people)
       const tz = (HOUSES[h] && HOUSES[h].timezone) || 'Asia/Bangkok', hourOf = t => +new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(t) % 24;

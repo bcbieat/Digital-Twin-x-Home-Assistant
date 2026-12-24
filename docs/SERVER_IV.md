@@ -279,7 +279,7 @@ curl -s -o /dev/null -w '%{http_code}\n' "http://localhost:8081/app/room_3d_prev
 
 - **ระบบเช็คอิน (นอก IV):** `https://<sub domain>` + `Authorization: Bearer <PARTNER_API_KEY>` · ใช้ได้ 2 รายการแรกในตารางเท่านั้น ([วิธีเปิด](#เปิดช่องทางให้ระบบข้างนอก-ระบบเช็คอินบน-hostinger))
 - **ใน IV (พอร์ต 8080):** ใช้ได้ทุกรายการ · ถ้าตั้ง `READ_API_KEY` ต้องส่ง `Authorization: Bearer <READ_API_KEY>`
-- จำนวนคนทั้งบ้านตอนนี้ = `total` · ประวัติแยกตามกล้อง: ขอทั้ง `camera=1` และ `camera=2` แล้วใช้ค่าที่มากกว่าในแต่ละช่วง (ไม่บวกกัน)
+- **เอกสารสำหรับส่งให้พี่มิ้นต์: [CHECKIN_API.md](CHECKIN_API.md)** · จำนวนคนทั้งบ้านตอนนี้ = `total` · ประวัติทั้งบ้าน = ไม่ใส่ `camera` และ `room`
 
 **หน้าเว็บกับ `READ_API_KEY`:** เปิดหน้า Digital Twin / Signage ด้วย `?source=api` ครั้งแรก หน้าเว็บจะถามรหัส ใส่ครั้งเดียวต่อเครื่อง (จำในเบราว์เซอร์นั้น) · จอที่ไม่มีคีย์บอร์ด เปิดครั้งแรกด้วย `…/app/signage.html?source=api&kiosk#key=<READ_API_KEY>` (ส่วนหลัง `#` ไม่ถูกส่งเข้า server และถูกลบออกจาก address) · ลบรหัสออกจากเครื่อง: เปิดด้วย `#key=` เปล่า · รหัสนี้อ่านได้อย่างเดียว ห้ามใช้ key ของกล่องแทน · ตรวจ API: ใส่ `READ_API_KEY` ใน environment ก่อนรัน `tools/check_api.js`
 
@@ -288,7 +288,7 @@ curl -s -o /dev/null -w '%{http_code}\n' "http://localhost:8081/app/room_3d_prev
 | Method · path | ได้อะไร |
 |---|---|
 | `GET /api/v1/occupancy?house=a3-4` | คนตอนนี้: `total`, `estimate` (ทั้งบ้าน = ค่ามากสุดของกล้อง), `cameras:[{id, n, lastSeenAt, inferredEmpty}]`, `rooms` (มีเมื่อแหล่งข้อมูลแยกรายห้อง) |
-| `GET /api/v1/occupancy/history?house=a3-4&camera=2` (หรือ `&room=A3`) `&from=…&to=…&bucket=hour` | ประวัติ `{rows:[{t, avg, max, samples}]}` · bucket `10min` / `hour` / `day` · ไม่เกิน 93 วันต่อครั้ง |
+| `GET /api/v1/occupancy/history?house=a3-4&from=…&to=…&bucket=hour` | ประวัติทั้งบ้าน `{rows:[{t, avg, max}]}` (ค่ามากสุดของกล้องในแต่ละช่วง) · ใส่ `&camera=2` หรือ `&room=A3` = แยกตามกล้อง/ห้อง มี `samples` เพิ่ม · `day` ตัดวันตอนเที่ยงคืนเวลาไทย · bucket `10min` / `hour` / `day` · ไม่เกิน 93 วันต่อครั้ง |
 | `GET /api/v1/cameras?house=a3-4` | สถานะกล้อง `[{id, room, online, seen, fps, conf}]` |
 | `GET /api/history?house=a3-4&room=HOUSE&kind=people` | คนทั้งบ้านรายชั่วโมงวันนี้ `[{h, avg, max}]` (ค่ามากสุดของกล้องต่อชั่วโมง, ชั่วโมงที่ไม่มีข้อความ = 0) · ที่ Digital Twin ใช้ |
 | `GET /api/houses` | รายชื่อบ้าน |
