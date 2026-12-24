@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แผนภาพระบบ IV Digital Twin A3-4</title>
+<style>
+:root{--bg:#f4f1ea;--surface:#fffdf8;--ink:#17211c;--muted:#5d6861;--line:#cfd5cc;--green:#176b4d;--green-soft:#dff0e7;--amber:#8a570c;--amber-soft:#fff0cd;--blue:#315f82;--blue-soft:#e2eef6}
+@media (prefers-color-scheme:dark){:root{--bg:#111713;--surface:#19211c;--ink:#edf5ef;--muted:#aebbb2;--line:#3c4a42;--green:#72d2a8;--green-soft:#173d2d;--amber:#efc16c;--amber-soft:#473716;--blue:#8dc0e1;--blue-soft:#1b3546;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 16px 48px;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai",Tahoma,"Segoe UI",sans-serif;line-height:1.55}
+main{width:min(1180px,100%);margin:auto;display:grid;gap:22px}
+h1{font-size:1.6rem;line-height:1.3;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 10px}p{margin:0}
+.muted{color:var(--muted)}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.88rem;color:var(--muted)}
+.key span{display:flex;align-items:center;gap:8px}.key i{width:34px;border-top:3px solid var(--green)}.key i.plan{border-top:3px dashed var(--amber)}
+.flow{display:grid;grid-template-columns:minmax(0,1.15fr) 128px minmax(0,1.1fr) 128px minmax(0,1.15fr);gap:18px 0;align-items:stretch}
+.zone{border:1.5px solid var(--line);border-radius:16px;background:var(--surface);padding:16px;display:grid;gap:10px;align-content:center}
+.zone.plan{border-style:dashed;border-color:var(--amber)}
+.zone>b{font-size:.84rem;color:var(--muted);font-weight:700}
+.box{border-radius:11px;padding:10px 13px;background:var(--green-soft)}
+.box strong{display:block}.box small{display:block;color:var(--muted);font-size:.83rem}
+.plan .box{background:var(--amber-soft)}.box.out{background:var(--blue-soft)}
+.down{text-align:center;color:var(--green);line-height:1;font-size:1.1rem}.plan .down{color:var(--amber)}
+.server{grid-column:3;grid-row:1/3;border:2px solid var(--green)}
+.a1{grid-column:1;grid-row:1}.l1{grid-column:2;grid-row:1}.a2{grid-column:1;grid-row:2}.l2{grid-column:2;grid-row:2}
+.r1{grid-column:4;grid-row:1}.o1{grid-column:5;grid-row:1}.r2{grid-column:4;grid-row:2}.o2{grid-column:5;grid-row:2}
+.link{align-self:center;text-align:center;font-size:.82rem;color:var(--green);padding:0 8px}
+.link.plan{color:var(--amber)}
+.link .line{position:relative;border-top:3px solid currentColor;margin:6px 4px 6px 0}.link.plan .line{border-top-style:dashed}
+.link .line::after{content:"";position:absolute;right:-5px;top:-9px;border-left:11px solid currentColor;border-block:7.5px solid transparent}
+.link small{color:var(--muted);display:block}
+.m{display:none}
+.note{border-left:4px solid var(--amber);background:var(--amber-soft);border-radius:0 10px 10px 0;padding:12px 15px;font-size:.92rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-top:1px solid var(--line)}thead th{border:0;color:var(--muted);font-size:.82rem}
+ul{margin:0;padding-left:1.25rem;display:grid;gap:6px;font-size:.94rem}
+@media(max-width:820px){
+ .flow{grid-template-columns:1fr;gap:8px}.flow>*{grid-column:1!important;grid-row:auto!important}
+ .link .line{width:0;height:26px;border-top:0;border-left:3px solid currentColor;margin:4px auto 10px}.link.plan .line{border-left-style:dashed;border-top:0}
+ .link .line::after{right:auto;left:-9px;top:20px;border:0;border-top:11px solid currentColor;border-inline:7.5px solid transparent}
+ .m{display:inline}.l2,.r2{margin-top:12px}.l2 .line,.r2 .line,.l2 small{display:none!important}.l2{order:1}.a2{order:2}
+ thead{display:none}tr{display:block;border-top:1px solid var(--line);padding:8px 0}td,tbody th{display:block;border:0;padding:1px 0}td:last-child{color:var(--muted)}td:last-child::before{content:"ต่อไป: "}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>ข้อมูลจำนวนคนไปจากไหนถึงไหน</h1>
+  <p class="muted">ระบบ IV Digital Twin บ้าน A3-4 · สถานะ ณ 24 ธันวาคม 2569</p>
+</header>
+<div class="key"><span><i></i>ทำเสร็จและทดสอบบนเครื่องทดลองแล้ว</span><span><i class="plan"></i>ยังไม่ได้ต่อ</span></div>
+
+<div class="flow">
+  <div class="zone a1"><b>ในบ้าน A3-4 · นับคน</b>
+    <div class="box"><strong>กล้อง 2 ตัว</strong><small>มองเห็นพื้นที่ในบ้านจากคนละมุม</small></div>
+    <div class="down" aria-hidden="true">▼</div>
+    <div class="box"><strong>กล่องนับคน V1</strong><small>นับจากภาพ แล้วส่งเมื่อเจอคน</small></div>
+  </div>
+  <div class="link l1">จำนวนคน<div class="line"></div><small>ส่งไป Server IV<br>พอร์ต 8080</small></div>
+
+  <div class="zone plan a2"><b>ในบ้าน A3-4 · อุปกรณ์</b>
+    <div class="box"><strong>แอร์ ไฟ มิเตอร์ เซนเซอร์</strong></div>
+    <div class="down" aria-hidden="true">▼</div>
+    <div class="box"><strong>Edge (IRIV SmartHub CM5)</strong><small>กล่องควบคุมอุปกรณ์ในบ้าน</small></div>
+  </div>
+  <div class="link plan l2">สถานะอุปกรณ์<span class="m"> → ส่งไป Server IV</span><div class="line"></div><small>ส่งไป Server IV</small></div>
+
+  <div class="zone server"><b>Server IV · เครื่องของโครงการ</b>
+    <div class="box"><strong>ช่องรับส่งข้อมูล (API)</strong><small>ตรวจรหัส และตัดภาพทิ้งก่อนบันทึก</small></div>
+    <div class="down" aria-hidden="true">▼</div>
+    <div class="box"><strong>ฐานข้อมูล (PostgreSQL)</strong><small>เก็บจำนวนคนตอนนี้และย้อนหลัง</small></div>
+    <div class="down" aria-hidden="true">▼</div>
+    <div class="box"><strong>ไฟล์สำรอง</strong><small>สร้างทุกวัน 02:30 น. เก็บ 14 วัน</small></div>
+  </div>
+
+  <div class="link r1">ข้อมูลทั้งหมด<div class="line"></div><small>ใช้ใน IV เท่านั้น<br>พอร์ต 8080</small></div>
+  <div class="zone o1"><b>คนใน IV</b>
+    <div class="box out"><strong>Digital Twin</strong><small>หน้าเว็บบ้าน 3 มิติ</small></div>
+    <div class="box out"><strong>จอ Signage</strong><small>จอแสดงผลหน้าบ้าน</small></div>
+  </div>
+
+  <div class="link plan r2"><span class="m">จาก Server IV → </span>จำนวนคนเท่านั้น<div class="line"></div><small>ผ่านอินเทอร์เน็ต HTTPS + รหัส<br>พอร์ต 8081</small></div>
+  <div class="zone plan o2"><b>นอก IV · บน Hostinger</b>
+    <div class="box"><strong>ระบบเช็คอิน</strong><small>มาขออ่านจำนวนคนตอนนี้และย้อนหลัง</small></div>
+  </div>
+</div>
+
+<p class="note"><b>ภาพวิดีโอเป็นคนละเส้นทาง:</b> กล้องจะต่อกับเครื่องบันทึก (NVR) ที่ใช้ร่วมกันทั้ง IV สำหรับเจ้าหน้าที่ดูภาพ ส่วน Server นี้เก็บแค่ตัวเลข ไม่เก็บภาพ และไม่รู้ว่าเป็นใคร</p>
+
+<section class="card"><h2>แต่ละส่วนถึงไหนแล้ว</h2>
+<table><thead><tr><th>ส่วน</th><th>สถานะ</th><th>ขั้นต่อไป</th></tr></thead><tbody>
+<tr><th>กล้องและกล่องนับคน</th><td>เครื่องทดลองได้ข้อมูลจากกล้อง 1 แล้ว ยังไม่ได้จากกล้อง 2</td><td>พี่อั๋นตรวจการส่งของกล้อง 2</td></tr>
+<tr><th>Server IV</th><td>ระบบพร้อมและทดสอบบนเครื่องทดลองแล้ว รออนุมัติเครื่องจริง (คำขอ #5)</td><td>ติดตั้งบนเครื่องจริง</td></tr>
+<tr><th>Digital Twin และ Signage</th><td>อ่านจำนวนคนจากระบบได้แล้ว</td><td>ทดสอบบนจอจริง</td></tr>
+<tr><th>ระบบเช็คอิน</th><td>ช่องทางและเอกสารพร้อม ยังไม่ได้ต่อจริง</td><td>เปิด sub domain + HTTPS แล้วส่งที่อยู่และรหัสให้พี่มิ้นต์</td></tr>
+<tr><th>อุปกรณ์ในบ้านและ Edge</th><td>เลือกรุ่น Edge แล้ว ยังไม่ได้ต่อ</td><td>ทำหลังระบบนับคนใช้งานจริง</td></tr>
+</tbody></table></section>
+
+<section class="card"><h2>ข้อควรรู้</h2><ul>
+<li>จำนวนคนเป็นของทั้งบ้าน ใช้ค่าที่มากกว่าจากกล้อง 2 ตัว ยังแยกห้อง A3 กับ A4 ไม่ได้</li>
+<li>กล่องส่งเฉพาะตอนเจอคน ถ้าเงียบเกิน 60 วินาที ระบบนับเป็น 0 คน กล้องหรือกล่องเสียจึงดูเหมือนบ้านว่าง</li>
+<li>ระบบข้างนอกอ่านได้แค่จำนวนคน เปิดหน้าเว็บหรือส่งข้อมูลเข้ามาไม่ได้</li>
+</ul></section>
+</main>
+</body>
+</html>
