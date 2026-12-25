@@ -48,17 +48,17 @@ ul{margin:0;padding-left:1.25rem;display:grid;gap:6px;font-size:.94rem}
 <main>
 <header>
   <h1>ข้อมูลจำนวนคนไปจากไหนถึงไหน</h1>
-  <p class="muted">ระบบ IV Digital Twin บ้าน A3-4 · สถานะ ณ 24 ธันวาคม 2569</p>
+  <p class="muted">ระบบ IV Digital Twin บ้าน A3-4 · สถานะ ณ 25 ธันวาคม 2569</p>
 </header>
-<div class="key"><span><i></i>ทำเสร็จและทดสอบบนเครื่องทดลองแล้ว</span><span><i class="plan"></i>ยังไม่ได้ต่อ</span></div>
+<div class="key"><span><i></i>ทดสอบบนเครื่องทดลองด้วยข้อมูลจำลองแล้ว</span><span><i class="plan"></i>ยังไม่ได้ต่อ</span></div>
 
 <div class="flow">
-  <div class="zone a1"><b>ในบ้าน A3-4 · นับคน</b>
+  <div class="zone plan a1"><b>ในบ้าน A3-4 · นับคน</b>
     <div class="box"><strong>กล้อง 2 ตัว</strong><small>มองเห็นพื้นที่ในบ้านจากคนละมุม</small></div>
     <div class="down" aria-hidden="true">▼</div>
     <div class="box"><strong>กล่องนับคน V1</strong><small>นับจากภาพ แล้วส่งเมื่อเจอคน</small></div>
   </div>
-  <div class="link l1">จำนวนคน<div class="line"></div><small>ส่งไป Server IV<br>พอร์ต 8080</small></div>
+  <div class="link plan l1">จำนวนคน<div class="line"></div><small>ส่งไป Server IV<br>พอร์ต 8080</small></div>
 
   <div class="zone plan a2"><b>ในบ้าน A3-4 · อุปกรณ์</b>
     <div class="box"><strong>แอร์ ไฟ มิเตอร์ เซนเซอร์</strong></div>
@@ -91,9 +91,9 @@ ul{margin:0;padding-left:1.25rem;display:grid;gap:6px;font-size:.94rem}
 
 <section class="card"><h2>แต่ละส่วนถึงไหนแล้ว</h2>
 <table><thead><tr><th>ส่วน</th><th>สถานะ</th><th>ขั้นต่อไป</th></tr></thead><tbody>
-<tr><th>กล้องและกล่องนับคน</th><td>เครื่องทดลองได้ข้อมูลจากกล้อง 1 แล้ว ยังไม่ได้จากกล้อง 2</td><td>พี่อั๋นตรวจการส่งของกล้อง 2</td></tr>
+<tr><th>กล้องและกล่องนับคน</th><td>รูปแบบข้อมูลตกลงแล้ว และทดสอบด้วยกล่องจำลองแล้ว ยังไม่ได้ต่อกล่องจริง</td><td>ส่งที่อยู่และรหัสให้พี่อั๋นเมื่อ Server IV พร้อม</td></tr>
 <tr><th>Server IV</th><td>ระบบพร้อมและทดสอบบนเครื่องทดลองแล้ว รออนุมัติเครื่องจริง (คำขอ #5)</td><td>ติดตั้งบนเครื่องจริง</td></tr>
-<tr><th>Digital Twin และ Signage</th><td>อ่านจำนวนคนจากระบบได้แล้ว</td><td>ทดสอบบนจอจริง</td></tr>
+<tr><th>Digital Twin และ Signage</th><td>อ่านจำนวนคนจากระบบได้แล้ว (ข้อมูลจำลอง)</td><td>ทดสอบบนจอจริง</td></tr>
 <tr><th>ระบบเช็คอิน</th><td>ช่องทางและเอกสารพร้อม ยังไม่ได้ต่อจริง</td><td>เปิด sub domain + HTTPS แล้วส่งที่อยู่และรหัสให้พี่มิ้นต์</td></tr>
 <tr><th>อุปกรณ์ในบ้านและ Edge</th><td>เลือกรุ่น Edge แล้ว ยังไม่ได้ต่อ</td><td>ทำหลังระบบนับคนใช้งานจริง</td></tr>
 </tbody></table></section>
