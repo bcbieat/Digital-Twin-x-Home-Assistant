@@ -27,10 +27,10 @@ A separate glTF 2.0 `.glb` interior/equipment asset (or two room-specific GLBs),
 
 ## 2. Establish the coordinate contract
 
-- Use one agreed local origin and axes for the overlay.
+- The current measured builder-local datum is metric metres with X east/west, Y north/south, Z up, and origin at A4's south-west finished-floor corner. This is an authoring datum, not an approved platform anchor.
 - Prefer separate A3/A4 overlays when each building has a different geographic transform; use one combined overlay only when the platform confirms a shared aligned frame.
 - Record the mapping from Blender coordinates to the platform's local East-North-Up and placement/heading configuration.
-- Do not infer exact Cesium coordinates from the GLB bounds; the platform team must provide or approve the anchor transform.
+- Do not infer exact Cesium coordinates from the GLB bounds, `export_yup=True`, or the builder-local origin; the platform team must provide or approve the anchor transform.
 
 ## 3. Block out and align
 
@@ -51,6 +51,8 @@ A separate glTF 2.0 `.glb` interior/equipment asset (or two room-specific GLBs),
 
 ## 5. Naming and hierarchy
 
+Follow [`ASSET_IDENTITY_COORDINATE_CONTRACT.md`](ASSET_IDENTITY_COORDINATE_CONTRACT.md). The measured builder is authoritative for the active `_measured.glb` exports; the legacy `build_interior_assets.py` script must not regenerate them without a separate review.
+
 Use stable object names without spaces or localized labels as identifiers, for example:
 
 ```text
@@ -63,6 +65,8 @@ DEV_A3_SWITCH_WALL_01
 DEV_A3_OUTLET_WALL_01
 FURN_A4_SOFA_01
 ```
+
+Use exact stable node names as the current export-level selection identity. The active GLBs do not yet preserve Blender custom properties as glTF node `extras`; do not assume `object_id` or `room_id` metadata is available after export. Use machine room tokens `A3`, `A4`, and `A3_A4_TRANSITION`; human-readable transition labels are not machine keys.
 
 Keep a separate table mapping stable object IDs to human-readable names, location, measurements, and verified HA entity IDs. Entity IDs and circuit assignments remain null/unconfirmed until checked in the actual systems and electrical schedule.
 

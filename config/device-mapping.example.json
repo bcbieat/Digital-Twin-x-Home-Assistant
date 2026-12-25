@@ -14,10 +14,10 @@
       "verification": "pending-site-and-home-assistant-inventory"
     },
     {
-      "objectId": "DEV_A3_A4_LIGHT_TRANSITION_01",
-      "roomId": "A3-A4-TRANSITION",
+      "objectId": "DEV_A3_A4_TRANSITION_LIGHT_CEILING_01",
+      "roomId": "A3_A4_TRANSITION",
       "assetFile": "blender/exports/A3_A4_transition_interior_measured.glb",
-      "nodeName": "DEV_A3_A4_LIGHT_TRANSITION_01",
+      "nodeName": "DEV_A3_A4_TRANSITION_LIGHT_CEILING_01",
       "entityId": null,
       "domain": "light",
       "capabilities": ["visual_on", "visual_off", "select"],

@@ -29,6 +29,8 @@ Do not overwrite existing `A3.glb` / `A4.glb` without explicit review from the p
 
 ## Object naming
 
+Follow [`ASSET_IDENTITY_COORDINATE_CONTRACT.md`](ASSET_IDENTITY_COORDINATE_CONTRACT.md). It defines the exact selection-name rule, canonical room tokens, builder-local datum, and platform confirmation gate.
+
 Use stable, unique IDs (avoid relying only on localized labels):
 
 - `ROOM_A3_INTERIOR_ROOT`, `ROOM_A4_INTERIOR_ROOT`
@@ -41,7 +43,7 @@ Use stable, unique IDs (avoid relying only on localized labels):
 - `DEV_A3_CAMERA_01`
 - `ELEC_A3_PANEL_01`
 
-Use analogous A4 IDs. The actual entity IDs and breaker mappings remain unverified until checked in Home Assistant and with the electrical panel schedule.
+Use analogous A4 IDs. The transition-light canonical ID is `DEV_A3_A4_TRANSITION_LIGHT_CEILING_01` and its machine `roomId` is `A3_A4_TRANSITION`. The actual entity IDs and breaker mappings remain unverified until checked in Home Assistant and with the electrical panel schedule.
 
 ## Blender setup and placement
 
@@ -49,8 +51,8 @@ Use analogous A4 IDs. The actual entity IDs and breaker mappings remain unverifi
 2. Preserve the source building meshes; do not edit or re-export them as part of the interior deliverable.
 3. Determine whether imported building assets are meters, their local axes, origins, and exact transforms. Confirm against platform team's placement/heading config.
 4. Model and position the interior in a clearly named root collection, separate from imported reference buildings.
-5. Use Metric units. Follow the target platform coordinate convention, and confirm GLB's Y-up conversion and the Cesium local East-North-Up/RTC placement with the platform team.
-6. Apply scale and rotation on exportable asset roots only after validating alignment. Retain separate selectable objects for lights/devices.
+5. Use Metric units. The measured builder-local datum uses X east/west, Y north/south, Z up, and A4's south-west finished-floor corner as origin; this does not establish the target platform anchor. Confirm GLB's Y-up conversion and the Cesium local East-North-Up/RTC placement with the platform team.
+6. Apply scale and rotation on exportable asset roots only after validating alignment. Retain separate selectable objects for lights/devices, and explicitly exclude `QA_QUARANTINE_2026_11_13` from a controlled export allowlist.
 7. Keep pivots at sensible attachment points; use a separate child mesh for moving controls such as a breaker lever, but initially treat breaker interactions as visual mockups only.
 
 ## Modeling priority

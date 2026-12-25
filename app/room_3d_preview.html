@@ -266,6 +266,197 @@
     }
     .btn-power-off:hover { background: #ef4444; }
 
+    /* Supervisor demo controls — UI/UX Pro Max Glassmorphism & Micro-interactions */
+    .demo-panel {
+      position: absolute; top: 90px; right: 20px; bottom: 140px; width: min(390px, calc(100vw - 36px));
+      overflow-y: auto; overflow-x: hidden; z-index: 25; pointer-events: auto; padding: 18px 20px;
+      border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 18px;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(11, 17, 32, 0.94));
+      backdrop-filter: blur(22px) saturate(190%);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .demo-panel.collapsed {
+      max-height: 58px; overflow: hidden; padding-bottom: 12px;
+      border-color: rgba(56, 189, 248, 0.35); box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .demo-heading {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;
+      padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .demo-heading strong { font-size: 15px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .demo-heading-actions { display: flex; align-items: center; gap: 8px; }
+    .sim-tag {
+      color: #fbbf24; font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em;
+      background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 99px; padding: 3px 9px; white-space: nowrap; text-transform: uppercase;
+    }
+    .btn-panel-toggle {
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #94a3b8; border-radius: 8px; width: 28px; height: 28px; display: grid; place-items: center;
+      cursor: pointer; font-size: 13px; transition: all 0.2s;
+    }
+    .btn-panel-toggle:hover { background: rgba(56, 189, 248, 0.2); color: #fff; border-color: var(--cyan); }
+    .demo-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px; }
+
+    /* Energy Monitor Tile */
+    .energy-card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 16px; position: relative; overflow: hidden;
+    }
+    .energy-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, #38bdf8, #10b981, #c084fc);
+    }
+    .energy-stats-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
+    .energy-label { font-size: 11px; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b981; animation: pulseGlow 1.8s infinite; }
+    @keyframes pulseGlow { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+    .energy-main-val { color: #fff; font: 700 24px/1 var(--font-code); letter-spacing: -0.02em; }
+    .energy-main-val span { color: var(--cyan); font-size: 14px; margin-left: 3px; font-weight: 600; }
+    .energy-secondary-val { color: var(--cyan); font: 600 13px var(--font-code); background: rgba(56, 189, 248, 0.12); padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.25); }
+    .energy-bar-wrap { height: 6px; background: rgba(15, 23, 42, 0.7); border-radius: 6px; overflow: hidden; }
+    .energy-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #10b981); border-radius: 6px; transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    /* Section Styling */
+    .demo-section {
+      margin: 16px 0 9px; color: #94a3b8; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 8px;
+    }
+    .demo-section::after { content: ''; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.08); }
+
+    /* Scenario Presets Grid */
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .preset-btn {
+      background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px; padding: 10px; color: #e2e8f0; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); text-align: left;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .preset-btn span { font-size: 9.5px; color: var(--text-dim); font-weight: 500; }
+    .preset-btn:hover { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); transform: translateY(-1px); color: #fff; }
+    .preset-btn:active { transform: translateY(0); }
+
+    /* Custom Switch Toggle (shadcn/Radix style) */
+    .switch-ui {
+      width: 44px; height: 24px; background: rgba(51, 65, 85, 0.6);
+      border-radius: 99px; position: relative; cursor: pointer; transition: all 0.25s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1); flex-shrink: 0; outline: none;
+    }
+    .switch-thumb {
+      width: 18px; height: 18px; background: #fff; border-radius: 50%;
+      position: absolute; top: 2px; left: 3px; transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+    .switch-ui[aria-checked="true"] { background: #10b981; border-color: #34d399; box-shadow: 0 0 12px rgba(16, 185, 129, 0.4); }
+    .switch-ui[aria-checked="true"] .switch-thumb { transform: translateX(20px); }
+    .switch-ui.locked { background: #ef4444; border-color: #f87171; box-shadow: 0 0 12px rgba(239, 68, 68, 0.4); }
+    .switch-ui.locked .switch-thumb { background: #fca5a5; }
+
+    /* Device and Breaker Row Cards */
+    .control-card {
+      background: rgba(30, 41, 59, 0.35); border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 11px; padding: 10px 12px; margin-bottom: 7px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      transition: all 0.2s;
+    }
+    .control-card:hover { border-color: rgba(56, 189, 248, 0.25); background: rgba(30, 41, 59, 0.5); }
+    .control-card-info { flex: 1; min-width: 0; }
+    .control-card-title { font-size: 12.5px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .control-card-desc { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Climate AC Card */
+    .ac-card {
+      background: rgba(30, 41, 59, 0.4); border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+    }
+    .ac-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .ac-temp-row { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; background: rgba(15, 23, 42, 0.6); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.05); }
+    .temp-stepper { display: flex; align-items: center; gap: 8px; }
+    .btn-step {
+      width: 28px; height: 28px; border-radius: 6px; background: rgba(51, 65, 85, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; font-size: 15px; font-weight: 700;
+      cursor: pointer; display: grid; place-items: center; transition: all 0.15s;
+    }
+    .btn-step:hover { background: var(--cyan); color: #000; border-color: var(--cyan); }
+    .temp-val-display { font: 700 17px var(--font-code); color: #fff; min-width: 48px; text-align: center; }
+    .temp-room-pill { font-size: 11px; color: var(--text-muted); font-family: var(--font-code); }
+
+    /* Mode and Fan Pills */
+    .mode-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; }
+    .mode-pill-btn {
+      padding: 5px 2px; border-radius: 6px; font-size: 10.5px; font-weight: 600;
+      background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #94a3b8; cursor: pointer; text-align: center; transition: all 0.2s;
+    }
+    .mode-pill-btn.active { background: rgba(56, 189, 248, 0.2); border-color: var(--cyan); color: #fff; box-shadow: 0 0 8px rgba(56, 189, 248, 0.25); }
+
+    /* Dimmer Slider */
+    .slider-row { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.06); display: flex; align-items: center; gap: 10px; }
+    .slider-row label { font-size: 11px; color: var(--text-muted); flex: 1; }
+    .custom-range {
+      flex: 1.4; height: 6px; appearance: none; background: #1e293b;
+      border-radius: 4px; outline: none; accent-color: var(--cyan);
+    }
+    .slider-val-badge { font: 600 11px var(--font-code); color: var(--cyan); min-width: 38px; text-align: right; }
+
+    /* Floating Action Toast */
+    .iot-toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px; padding: 10px 18px; color: #fff; font-size: 13px; font-weight: 600;
+      backdrop-filter: blur(16px); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+      pointer-events: none; opacity: 0; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 100; display: flex; align-items: center; gap: 8px;
+    }
+    .iot-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 768px) {
+      .demo-panel {
+        top: auto; bottom: 16px; left: 16px; right: 16px; width: auto;
+        max-height: 48vh; padding: 14px 16px;
+      }
+      .bottom-hud { bottom: 10px; }
+      .controls-help { display: none; }
+    }
+
+    /* V2 command dock: isolated tabs prevent control groups from overlapping. */
+    .demo-panel { top:104px; right:18px; bottom:18px; width:min(430px,calc(100vw - 36px)); display:flex; flex-direction:column; overflow:hidden; padding:16px; }
+    .demo-panel.collapsed { width:58px; height:58px; top:104px; bottom:auto; padding:14px; border-radius:16px; }
+    .demo-panel.collapsed > *:not(.demo-heading) { display:none; }
+    .demo-heading { flex:0 0 auto; margin-bottom:0; }
+    .demo-note { flex:0 0 auto; margin:10px 0; }
+    .energy-card { flex:0 0 auto; margin-bottom:11px; padding:11px 13px; }
+    .demo-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; padding:5px; margin-bottom:11px; background:rgba(2,6,23,.58); border:1px solid rgba(255,255,255,.09); border-radius:12px; flex:0 0 auto; }
+    .demo-tab { min-width:0; border:0; border-radius:8px; padding:8px 3px; background:transparent; color:#94a3b8; cursor:pointer; font-size:10px; font-weight:650; white-space:nowrap; }
+    .demo-tab:hover { color:#fff; background:rgba(255,255,255,.06); }
+    .demo-tab.active { color:#fff; background:rgba(14,116,144,.58); box-shadow:0 0 0 1px rgba(56,189,248,.36); }
+    .demo-tab-panel { display:none; min-height:0; flex:1 1 auto; overflow-y:auto; overflow-x:hidden; padding:1px 3px 18px; }
+    .demo-tab-panel.active { display:block; }
+    .demo-tab-panel .demo-section { margin-top:4px; }
+    .control-card { flex-shrink:0; }
+    @media(max-width:768px) { .demo-panel { top:auto; bottom:12px; left:12px; right:12px; width:auto; height:min(68vh,620px); max-height:none; padding:13px 14px; } .demo-panel.collapsed { width:58px; height:58px; left:auto; right:14px; top:auto; bottom:14px; } .demo-tabs { position:sticky; top:0; z-index:2; } }
+    @media(max-width:430px) { .demo-panel { height:72vh; } .sim-tag { display:none; } .demo-tab { font-size:9px; } .preset-grid { grid-template-columns:1fr; } }
+
+    /* V2 command dock: tabbed control groups stay isolated and never overlap. */
+    .demo-panel { top:104px; right:18px; bottom:18px; width:min(430px,calc(100vw - 36px)); display:flex; flex-direction:column; overflow:hidden; padding:16px; }
+    .demo-panel.collapsed { width:58px; height:58px; top:104px; bottom:auto; padding:14px; border-radius:16px; }
+    .demo-panel.collapsed > *:not(.demo-heading) { display:none; }
+    .demo-heading { flex:0 0 auto; margin-bottom:0; }
+    .demo-note { flex:0 0 auto; margin:10px 0; }
+    .energy-card { flex:0 0 auto; margin-bottom:11px; padding:11px 13px; }
+    .demo-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; padding:5px; margin-bottom:11px; background:rgba(2,6,23,.58); border:1px solid rgba(255,255,255,.09); border-radius:12px; flex:0 0 auto; }
+    .demo-tab { min-width:0; border:0; border-radius:8px; padding:8px 3px; background:transparent; color:#94a3b8; cursor:pointer; font-size:10px; font-weight:650; white-space:nowrap; }
+    .demo-tab:hover { color:#fff; background:rgba(255,255,255,.06); }
+    .demo-tab.active { color:#fff; background:rgba(14,116,144,.58); box-shadow:0 0 0 1px rgba(56,189,248,.36); }
+    .demo-tab-panel { display:none; min-height:0; flex:1 1 auto; overflow-y:auto; overflow-x:hidden; padding:1px 3px 18px; }
+    .demo-tab-panel.active { display:block; }
+    .demo-tab-panel .demo-section { margin-top:4px; }
+    .control-card { flex-shrink:0; }
+    @media(max-width:768px) { .demo-panel { top:auto; bottom:12px; left:12px; right:12px; width:auto; height:min(68vh,620px); max-height:none; padding:13px 14px; } .demo-panel.collapsed { width:58px; height:58px; left:auto; right:14px; top:auto; bottom:14px; } .demo-tabs { position:sticky; top:0; z-index:2; } }
+    @media(max-width:430px) { .demo-panel { height:72vh; } .sim-tag { display:none; } .demo-tab { font-size:9px; } .preset-grid { grid-template-columns:1fr; } }
+
     /* Tooltip Hover Tag */
     #hover-tooltip {
       position: absolute;
@@ -292,6 +483,29 @@
 
   <div id="hover-tooltip">อุปกรณ์</div>
 
+  <!-- Supervisor-facing browser-only simulation controls. No live electrical API is called. -->
+  <aside class="demo-panel" id="demo-panel" aria-label="แผงควบคุมจำลอง IoT">
+    <div class="demo-heading"><strong>🎛️ Supervisor IoT Demo</strong><div class="demo-heading-actions"><span class="sim-tag">SIMULATION ONLY</span><button class="btn-panel-toggle" aria-label="ย่อหรือขยายแผงควบคุม" onclick="toggleDemoPanel()">⌃</button></div></div>
+    <p class="demo-note">Browser-only simulation · ไม่มีการเชื่อมต่อวงจรไฟจริง</p>
+    <div class="energy-card"><div class="energy-stats-row"><div><div class="energy-label"><span class="pulse-dot"></span>โหลดรวมจำลอง</div><div class="energy-main-val" id="demo-watts">0<span>W</span></div></div><span id="demo-amp" class="energy-secondary-val">0.00 A</span></div><div class="energy-bar-wrap"><i class="energy-bar-fill" id="demo-energy-bar"></i></div></div>
+    <nav class="demo-tabs" role="tablist" aria-label="หมวดแผงควบคุม">
+      <button class="demo-tab active" role="tab" aria-selected="true" aria-controls="tab-breakers" onclick="showDemoTab('breakers',this)">เบรกเกอร์</button>
+      <button class="demo-tab" role="tab" aria-selected="false" aria-controls="tab-climate" onclick="showDemoTab('climate',this)">แอร์</button>
+      <button class="demo-tab" role="tab" aria-selected="false" aria-controls="tab-devices" onclick="showDemoTab('devices',this)">อุปกรณ์</button>
+      <button class="demo-tab" role="tab" aria-selected="false" aria-controls="tab-scenes" onclick="showDemoTab('scenes',this)">สถานการณ์</button>
+    </nav>
+    <section class="demo-tab-panel active" id="tab-breakers" role="tabpanel"><div class="demo-section">Circuit breakers</div><div id="demo-breakers"></div></section>
+    <section class="demo-tab-panel" id="tab-climate" role="tabpanel"><div class="demo-section">Air conditioners</div><div id="demo-acs"></div></section>
+    <section class="demo-tab-panel" id="tab-devices" role="tabpanel"><div class="demo-section">Lighting &amp; electrical devices</div><div id="demo-devices"></div></section>
+    <section class="demo-tab-panel" id="tab-scenes" role="tabpanel"><div class="demo-section">Quick scenarios</div><div class="preset-grid">
+      <button class="preset-btn" onclick="applyDemoPreset('comfort')">❄️ Comfort 24°C<span>ทำงาน / แสงเต็มกำลัง</span></button>
+      <button class="preset-btn" onclick="applyDemoPreset('eco')">🍃 Eco 26°C<span>ประหยัดพลังงาน / หรี่ไฟ</span></button>
+      <button class="preset-btn" onclick="applyDemoPreset('trip')">⚡ Breaker trip<span>จำลองไฟดับทั้งระบบ</span></button>
+      <button class="preset-btn" onclick="applyDemoPreset('reset')">↺ Reset demo<span>คืนสถานะเริ่มต้น</span></button>
+    </div></section>
+  </aside>
+  <div class="iot-toast" id="iot-toast" role="status" aria-live="polite"><span>✓</span><span id="iot-toast-message">Updated</span></div>
+
   <!-- Top Navigation & Controls -->
   <div class="top-hud">
     <div class="hud-card">
@@ -311,6 +525,7 @@
       <button class="btn-cam" onclick="setCameraView('middle')">💡 โซนไฟ 3 ดวง (A3/กลาง/A4)</button>
       <button class="btn-cam" onclick="setCameraView('a3')">💼 ห้อง A3 (โต๊ะทำงาน)</button>
       <button class="btn-cam" onclick="setCameraView('breaker')">⚡ ซูมตู้เบรกเกอร์ (Breaker Box)</button>
+      <button class="btn-cam" onclick="setCameraView('cctv')">📹 มุมมองกล้อง CCTV</button>
       <button class="btn-cam" id="btn-auto-rotate" onclick="toggleAutoRotate()">🔄 หมุน 3D อัตโนมัติ</button>
     </div>
   </div>
@@ -391,17 +606,36 @@
       get: () => JSON.parse(JSON.stringify(glbPerfBaseline))
     });
 
-    // Room lights state
+    // Browser-only state: deliberately isolated from Home Assistant and physical circuits.
     const roomState = {
-      lightA3: true,
-      lightMiddle: true,
-      lightA4: true,
-      acA3: true,
-      acA4: true,
-      breakerMain: true
+      lightA3: true, lightMiddle: true, lightA4: true,
+      acA3: true, acA4: true,
+      plug: true, tv: true, cctv: true,
+      breakerMain: true, breakerLightA3: true, breakerLightA4: true,
+      breakerAcA3: true, breakerAcA4: true, breakerPlug: true,
+      dimmer: { lightA3: 100, lightMiddle: 100, lightA4: 100 },
+      colorTone: 'warm',
+      ac: {
+        acA3: { setpoint: 24, mode: 'cool', fan: 'auto', roomTemp: 28.5 },
+        acA4: { setpoint: 24, mode: 'cool', fan: 'auto', roomTemp: 28.0 }
+      }
     };
-
+    const circuitForDevice = {
+      lightA3: 'breakerLightA3', lightMiddle: 'breakerLightA3', lightA4: 'breakerLightA4',
+      acA3: 'breakerAcA3', acA4: 'breakerAcA4', plug: 'breakerPlug', tv: 'breakerPlug', cctv: 'breakerPlug'
+    };
+    const breakerDefinitions = [
+      ['breakerMain', 'MAIN 63A', 'ไฟหลักทั้งระบบ'],
+      ['breakerLightA3', 'MCB 10A', 'ไฟ A3 / โซนกลาง'],
+      ['breakerLightA4', 'MCB 10A', 'ไฟ A4'],
+      ['breakerAcA3', 'MCB 16A', 'แอร์ A3'],
+      ['breakerAcA4', 'MCB 16A', 'แอร์ A4'],
+      ['breakerPlug', 'RCBO 16A', 'ปลั๊ก / TV / CCTV']
+    ];
     const lightObjects = {};
+    const acObjects = {};
+    const deviceObjects = { tv: [], cctv: [], plug: [] };
+    const deviceVisuals = {};
     const breakerObjects = {};
 
     init();
@@ -418,12 +652,18 @@
       // Camera
       camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
 
-      // Renderer
-      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" });
+      // Renderer — filmic color management and soft shadows improve material readability.
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance", logarithmicDepthBuffer: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.physicallyCorrectLights = true;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      if ('outputEncoding' in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
+      if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
 
       // Controls
       controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -459,6 +699,8 @@
       window.addEventListener('resize', onWindowResize);
       window.addEventListener('mousemove', onMouseMove);
       window.addEventListener('click', onMouseClick);
+      buildDemoControls();
+      applySimulationState();
     }
 
     function loadLatestMeasuredGlbs() {
@@ -492,13 +734,24 @@
           model.userData.room = room;
           model.userData.source = url;
           model.traverse(obj => {
-            if (obj.isMesh) {
-              obj.castShadow = true;
-              obj.receiveShadow = true;
-            }
+            if (!obj.isMesh) return;
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+            obj.frustumCulled = true;
+            const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+            materials.filter(Boolean).forEach(material => {
+              // GLB materials stay intact; these conservative adjustments add believable response without textures.
+              if ('roughness' in material && typeof material.roughness === 'number') material.roughness = Math.max(0.22, Math.min(0.92, material.roughness));
+              if ('metalness' in material && typeof material.metalness === 'number') material.metalness = Math.max(0, Math.min(0.88, material.metalness));
+              if ('envMapIntensity' in material) material.envMapIntensity = 0.72;
+              if ('flatShading' in material) material.flatShading = false;
+              material.needsUpdate = true;
+            });
           });
+          styleNaturalGlbMaterials(model);
           registerMeasuredGlbInteractions(model, room);
           measuredRoot.add(model);
+          applySimulationState();
           const finishedAt = performance.now();
           const assetRecord = glbPerfBaseline.assets[room];
           const meshes = [];
@@ -653,6 +906,24 @@
       glbPerfBaseline.scene = snapshotGlbPerfRenderer();
     }
 
+    function styleNaturalGlbMaterials(model) {
+      model.traverse(obj => {
+        if (!obj.isMesh || !obj.material) return;
+        const name = String(obj.name || '').toLowerCase();
+        if (!/(tree|plant|leaf|leaves|foliage|green|grass|shrub|bush|flower|palm|ต้นไม้|ใบไม้)/i.test(name)) return;
+        const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+        materials.filter(Boolean).forEach(material => {
+          if (!material.color) return;
+          const colors = [0x1f6b45, 0x2f8f58, 0x4fae68, 0x76bf72];
+          const hash = Array.from(name).reduce((sum, char) => sum + char.charCodeAt(0), 0);
+          material.color.setHex(colors[hash % colors.length]);
+          if ('roughness' in material) material.roughness = 0.78;
+          if ('metalness' in material) material.metalness = 0.0;
+          material.needsUpdate = true;
+        });
+      });
+    }
+
     function registerMeasuredGlbInteractions(model, room) {
       const candidates = new Map();
       model.traverse(obj => {
@@ -661,34 +932,123 @@
         let deviceName = obj.name;
         if (parts[0] === 'DEV' && parts[1] && parts[2]) deviceName = parts.slice(0, 4).join('_');
         else if (parts[0] === 'ELEC' && parts[1] && parts[2]) deviceName = parts.slice(0, 3).join('_');
-        const isBreaker = deviceName.startsWith('ELEC_') || deviceName.includes('BREAKER');
+        const sourceName = String(obj.name || '').toUpperCase();
+        const isBreaker = deviceName.startsWith('ELEC_') || sourceName.includes('BREAKER');
         const key = deviceName;
-        if (!candidates.has(key)) candidates.set(key, { obj, deviceName, isBreaker });
+        if (!candidates.has(key)) candidates.set(key, { obj, deviceName, sourceName, isBreaker });
       });
-      candidates.forEach(({ obj, deviceName, isBreaker }) => {
+      candidates.forEach(({ obj, deviceName, sourceName, isBreaker }) => {
+        let simKey = null;
+        let simType = isBreaker ? 'breaker' : 'measured-device';
+        // Use the full GLB mesh name for type matching: transition IDs contain extra room tokens.
+        if (sourceName.includes('LIGHT')) {
+          simType = 'light';
+          simKey = sourceName.includes('TRANSITION') || sourceName.includes('MIDDLE') || room === 'TRANSITION' ? 'lightMiddle' : (room === 'A3' ? 'lightA3' : 'lightA4');
+          lightObjects[simKey] = obj;
+        } else if (sourceName.includes('AC')) {
+          simType = 'ac';
+          simKey = room === 'A3' ? 'acA3' : 'acA4';
+          acObjects[simKey] = obj;
+        } else if (sourceName.includes('TV')) {
+          simType = 'tv';
+          simKey = 'tv';
+          deviceObjects.tv.push(obj);
+        } else if (sourceName.includes('CAMERA') || sourceName.includes('CCTV')) {
+          simType = 'cctv';
+          simKey = 'cctv';
+          deviceObjects.cctv.push(obj);
+        }
+        if (simKey && !isBreaker) registerDeviceVisual(simKey, obj);
+        const entityMap = {
+          lightA3: '',
+          lightMiddle: '',
+          lightA4: '',
+          acA3: '',
+          acA4: '',
+          tv: '',
+          cctv: ''
+        };
         obj.userData = {
           ...(obj.userData || {}),
           name: isBreaker ? `ตู้เบรกเกอร์ไฟฟ้า (${room})` : deviceName.replaceAll('_', ' '),
           room: room === 'TRANSITION' ? 'โซนกลาง A3–A4' : `Room ${room}`,
-          circuit: 'ยังไม่ยืนยันจากหน้างาน',
-          entity: '',
-          type: isBreaker ? 'breaker' : 'measured-device',
+          circuit: isBreaker ? 'Main & Branch Circuits' : (simKey ? circuitForDevice[simKey] || 'RCBO 16A' : 'ยังไม่ยืนยันจากหน้างาน'),
+          entity: entityMap[simKey] || 'SIMULATION ONLY — รอยืนยัน Home Assistant',
+          entityId: entityMap[simKey] || '',
+          type: simType,
+          key: simKey,
           roomTag: room,
-          source: 'latest measured GLB'
+          source: 'latest measured GLB',
+          registryVersion: '0.1.0'
         };
+        if (isBreaker) normalizeMeasuredBreakerPlacement(obj, room);
         if (!interactiveObjects.includes(obj)) interactiveObjects.push(obj);
         if (isBreaker) breakerObjects[room] = obj;
       });
     }
 
+    function normalizeMeasuredBreakerPlacement(object, room) {
+      // Keep the measured object inside its wall envelope in the browser preview.
+      // This is a visual correction only; source Blender transforms and node names are untouched.
+      const box = new THREE.Box3().setFromObject(object);
+      const center = box.getCenter(new THREE.Vector3());
+      const xLimit = 3.43;
+      if (center.x < -xLimit) object.position.x += (-xLimit - center.x) + 0.08;
+      if (center.x > xLimit) object.position.x -= (center.x - xLimit) + 0.08;
+      const corrected = new THREE.Box3().setFromObject(object);
+      const correctedCenter = corrected.getCenter(new THREE.Vector3());
+      if (correctedCenter.y < 0.45) object.position.y += 0.45 - correctedCenter.y;
+      if (correctedCenter.y > 3.05) object.position.y -= correctedCenter.y - 3.05;
+    }
+
+    function registerDeviceVisual(key, object) {
+      if (!deviceVisuals[key]) deviceVisuals[key] = { objects: [], materials: [], records: [], lights: [] };
+      const visual = deviceVisuals[key];
+      if (visual.objects.includes(object)) return;
+      visual.objects.push(object);
+      object.traverse(child => {
+        if (!child.isMesh || !child.material) return;
+        const source = Array.isArray(child.material) ? child.material : [child.material];
+        const clones = source.filter(Boolean).map(material => {
+          const clone = material.clone();
+          const record = {
+            material: clone,
+            color: clone.color?.clone(),
+            emissive: clone.emissive?.clone(),
+            emissiveIntensity: typeof clone.emissiveIntensity === 'number' ? clone.emissiveIntensity : 0,
+            hasEmissive: !!clone.emissive
+          };
+          visual.materials.push(clone);
+          visual.records.push(record);
+          return clone;
+        });
+        child.material = Array.isArray(child.material) ? clones : clones[0];
+      });
+    }
+
+    function setDevicePowerVisual(key, powered, brightness = 1) {
+      const visual = deviceVisuals[key];
+      if (!visual) return;
+      visual.records.forEach(record => {
+        const material = record.material;
+        if (record.hasEmissive) {
+          if (material.emissive && record.emissive) material.emissive.copy(record.emissive);
+          material.emissiveIntensity = powered ? record.emissiveIntensity * Math.max(0.02, brightness) : 0;
+          if (material.color && record.color) material.color.copy(record.color).multiplyScalar(powered ? 1 : 0.3);
+          material.needsUpdate = true;
+        }
+      });
+      visual.lights.forEach(light => { light.intensity = powered ? Math.max(0, brightness) * 1.15 : 0; });
+      visual.objects.forEach(object => { object.visible = true; });
+    }
+
     function setupLighting() {
-      // Ambient Soft Light
-      const ambientLight = new THREE.AmbientLight(0xfff5ea, 0.45);
+      // Warm interior fill plus broad sky bounce and a defined daylight key for depth.
+      const ambientLight = new THREE.AmbientLight(0xfff3e3, 0.62);
       scene.add(ambientLight);
 
-      // Sun Light (Warm window light from left side)
-      const sunLight = new THREE.DirectionalLight(0xffe8d6, 0.85);
-      sunLight.position.set(-15, 12, 5);
+      const sunLight = new THREE.DirectionalLight(0xffe6c9, 2.15);
+      sunLight.position.set(-8, 11, 5);
       sunLight.castShadow = true;
       sunLight.shadow.mapSize.width = 2048;
       sunLight.shadow.mapSize.height = 2048;
@@ -698,12 +1058,16 @@
       sunLight.shadow.camera.right = 10;
       sunLight.shadow.camera.top = 15;
       sunLight.shadow.camera.bottom = -15;
-      sunLight.shadow.bias = -0.0005;
+      sunLight.shadow.bias = -0.00035;
+      sunLight.shadow.normalBias = 0.025;
+      sunLight.shadow.radius = 4;
       scene.add(sunLight);
 
-      // Sky bounce light
-      const skyLight = new THREE.HemisphereLight(0x38bdf8, 0x1e293b, 0.25);
+      const skyLight = new THREE.HemisphereLight(0xd9efff, 0x675444, 0.72);
       scene.add(skyLight);
+      const windowFill = new THREE.DirectionalLight(0xc7e6ff, 0.48);
+      windowFill.position.set(-6, 4, -2);
+      scene.add(windowFill);
     }
 
     // Procedural Wood Texture Generator for Floor
@@ -782,12 +1146,15 @@
       });
 
       const glassMat = new THREE.MeshPhysicalMaterial({
-        color: 0x93c5fd,
+        color: 0x8fc8e8,
         transparent: true,
-        opacity: 0.35,
-        roughness: 0.1,
-        transmission: 0.85,
-        thickness: 0.1
+        opacity: 0.28,
+        roughness: 0.08,
+        metalness: 0.02,
+        transmission: 0.92,
+        thickness: 0.16,
+        ior: 1.46,
+        envMapIntensity: 0.8
       });
 
       // 1. FLOOR
@@ -798,12 +1165,36 @@
       scene.add(floor);
 
       // Outdoor grass floor on left
-      const grassMat = new THREE.MeshStandardMaterial({ color: 0x3d703b, roughness: 0.9 });
+      const grassMat = new THREE.MeshStandardMaterial({ color: 0x2d6a3f, roughness: 0.9 });
       const grassFloor = new THREE.Mesh(new THREE.PlaneGeometry(10, roomLength), grassMat);
       grassFloor.rotation.x = -Math.PI / 2;
       grassFloor.position.set(-roomWidth / 2 - 5, -0.1, 0);
       grassFloor.receiveShadow = true;
       scene.add(grassFloor);
+
+      // Layered exterior planting gives the white room envelope a clear green contrast.
+      const foliageMats = [
+        new THREE.MeshStandardMaterial({ color: 0x1f6b45, roughness: 0.84 }),
+        new THREE.MeshStandardMaterial({ color: 0x3f8f50, roughness: 0.82 }),
+        new THREE.MeshStandardMaterial({ color: 0x73ad55, roughness: 0.80 })
+      ];
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x69452d, roughness: 0.92 });
+      [[-6.1,-4.8,1.05],[-7.3,-1.2,1.30],[-5.8,2.1,0.92],[-7.0,5.0,1.18]].forEach(([x,z,scale], index) => {
+        const plant = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.075*scale,0.11*scale,1.15*scale,10),trunkMat);
+        trunk.position.y = 0.48*scale;
+        trunk.castShadow = true;
+        plant.add(trunk);
+        [[0,1.15,0,.58],[-.25,1.35,.04,.42],[.27,1.42,-.08,.44],[.05,1.68,.02,.38]].forEach(([lx,ly,lz,r],i) => {
+          const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(r*scale,2),foliageMats[(index+i)%foliageMats.length]);
+          crown.position.set(lx*scale,ly*scale,lz*scale);
+          crown.scale.set(1,.82,1);
+          crown.castShadow = true;
+          plant.add(crown);
+        });
+        plant.position.set(x,0,z);
+        scene.add(plant);
+      });
 
       // 2. OUTER WALLS (Left, Right, Back/Top, Front/Bottom)
       // Back Wall (Room A4 top wall)
@@ -1079,7 +1470,8 @@
       const camMesh = buildCameraMesh();
       camMesh.position.set(-3.4, 2.6, -6.6);
       camMesh.rotation.y = Math.PI / 4;
-      scene.add(camMesh);
+      camMesh.userData = { name: 'กล้อง CCTV A4', room: 'Room A4', circuit: 'RCBO 16A (simulation)', entity: 'camera.a4_cctv', type: 'cctv', key: 'cctv' };
+      scene.add(camMesh); interactiveObjects.push(camMesh); deviceObjects.cctv.push(camMesh);
 
       // Reference-based wall hardware: a switch and two visible outlet plates.
       buildWallPlate('switch', -3.66, 1.15, -1.15, Math.PI / 2, 'A4', 'สวิตช์ไฟผนัง A4');
@@ -1177,7 +1569,8 @@
         roughness: 0.15
       }));
       tvScreen.position.set(3.66, 1.6, 2.2);
-      scene.add(tvScreen);
+      tvScreen.userData = { name: 'Smart TV A3', room: 'Room A3', circuit: 'RCBO 16A (simulation)', entity: 'media_player.a3_tv', type: 'tv', key: 'tv' };
+      scene.add(tvScreen); interactiveObjects.push(tvScreen); deviceObjects.tv.push(tvScreen);
       const tvMount = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.44), new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.5 }));
       tvMount.position.set(3.76, 1.6, 2.2);
       scene.add(tvMount);
@@ -1195,14 +1588,16 @@
       });
 
       // 7. Breaker Box A3 on Left Wall (Middle)
-      const breakerA3 = buildBreakerBoxMesh("A3", -3.5, 2.3, 0.8);
+      const breakerA3 = buildBreakerBoxMesh("A3", -3.26, 2.30, 0.80);
+      breakerA3.scale.set(0.82, 0.82, 0.82);
       scene.add(breakerA3);
 
       // 8. Security Camera on Bottom-Right Wall
       const camMeshA3 = buildCameraMesh();
       camMeshA3.position.set(3.4, 2.6, 5.8);
       camMeshA3.rotation.y = -Math.PI * 3 / 4;
-      scene.add(camMeshA3);
+      camMeshA3.userData = { name: 'กล้อง CCTV A3', room: 'Room A3', circuit: 'RCBO 16A (simulation)', entity: 'camera.a3_cctv', type: 'cctv', key: 'cctv' };
+      scene.add(camMeshA3); interactiveObjects.push(camMeshA3); deviceObjects.cctv.push(camMeshA3);
 
       // Reference-based wall hardware for A3.
       buildWallPlate('switch', 3.66, 1.15, 5.5, -Math.PI / 2, 'A3', 'สวิตช์ไฟผนัง A3');
@@ -1239,9 +1634,10 @@
         name: `ตู้เบรกเกอร์ไฟฟ้า (${roomTag})`,
         room: `Room ${roomTag}`,
         circuit: "Main & Branch Circuits",
-        entity: `switch.${roomTag.toLowerCase()}_main_breaker`,
+        entity: 'SIMULATION ONLY — not connected',
         type: "breaker",
-        roomTag: roomTag
+        roomTag: roomTag,
+        key: 'breakerMain'
       };
 
       interactiveObjects.push(group);
@@ -1304,20 +1700,22 @@
       group.userData = {
         name,
         room,
-        circuit: "ยังไม่ยืนยันจากหน้างาน",
-        entity,
+        circuit: key === 'lightMiddle' ? "MCB 10A (simulation only)" : "ยังไม่ยืนยันจากหน้างาน",
+        entity: 'SIMULATION ONLY — not connected',
         type: "light",
         key
       };
       scene.add(group);
       interactiveObjects.push(group);
       lightObjects[key] = group;
+      registerDeviceVisual(key, group);
 
       const pointLight = new THREE.PointLight(0xfff3d6, 1.0, 6, 2);
       pointLight.position.set(position.x, position.y - 0.18, position.z);
       pointLight.castShadow = true;
       scene.add(pointLight);
       lightObjects[`pointLight${key}`] = pointLight;
+      deviceVisuals[key].lights.push(pointLight);
       return group;
     }
 
@@ -1359,16 +1757,18 @@
         vent.position.set(0.20, -0.11 + i * 0.035, 0);
         group.add(vent);
       }
+      const key = `ac${roomTag}`;
       group.userData = {
         name: `เครื่องปรับอากาศ ${roomTag}`,
         room: `Room ${roomTag}`,
-        circuit: "ยังไม่ยืนยันจากหน้างาน",
-        entity: `climate.${roomTag.toLowerCase()}_air_conditioner`,
+        circuit: "MCB 16A (simulation only)",
+        entity: "SIMULATION ONLY — not connected",
         type: "ac",
-        key: `ac${roomTag}`
+        key
       };
       scene.add(group);
       interactiveObjects.push(group);
+      acObjects[key] = group;
       return group;
     }
 
@@ -1410,6 +1810,185 @@
       return group;
     }
 
+    function buildDemoControls() {
+      const icons = { breakerMain:'⚡', breakerLightA3:'💡', breakerLightA4:'💡', breakerAcA3:'❄️', breakerAcA4:'❄️', breakerPlug:'🔌', lightA3:'💡', lightMiddle:'💡', lightA4:'💡', plug:'🔌', tv:'📺', cctv:'📹' };
+      const row = (label, key, detail = '') => `<div class="control-card"><div class="control-card-info"><div class="control-card-title"><span>${icons[key] || '●'}</span>${label}</div>${detail ? `<div class="control-card-desc">${detail}</div>` : ''}</div><button class="switch-ui" role="switch" data-state-key="${key}" aria-checked="false" aria-label="เปิดหรือปิด ${label}" onclick="toggleDemoDevice('${key}')"><span class="switch-thumb"></span></button></div>`;
+      document.getElementById('demo-breakers').innerHTML = breakerDefinitions.map(([key, name, detail]) => row(name, key, detail)).join('');
+      const acRow = key => {
+        const title = key === 'acA3' ? 'เครื่องปรับอากาศ A3' : 'เครื่องปรับอากาศ A4';
+        return `<div class="ac-card"><div class="ac-card-header"><div><div class="control-card-title">❄️ ${title}</div><div class="control-card-desc" id="${key}-status">กำลังอัปเดตสถานะ</div></div><button class="switch-ui" role="switch" data-state-key="${key}" aria-checked="false" aria-label="เปิดหรือปิด ${title}" onclick="toggleDemoDevice('${key}')"><span class="switch-thumb"></span></button></div><div class="ac-temp-row"><div><div class="control-card-desc">อุณหภูมิเป้าหมาย</div><span class="temp-room-pill" id="${key}-room-temp">Room 28.0°C</span></div><div class="temp-stepper"><button class="btn-step" onclick="stepAcTemperature('${key}',-1)" aria-label="ลดอุณหภูมิ">−</button><span class="temp-val-display" id="${key}-setpoint">24°C</span><button class="btn-step" onclick="stepAcTemperature('${key}',1)" aria-label="เพิ่มอุณหภูมิ">+</button></div></div><div class="control-card-desc">โหมดการทำงาน</div><div class="mode-pills">${[['cool','❄ Cool'],['fan','💨 Fan'],['eco','🍃 Eco'],['dry','💧 Dry']].map(([mode,text]) => `<button class="mode-pill-btn" data-ac="${key}" data-mode="${mode}" onclick="setAcValue('${key}','mode','${mode}')">${text}</button>`).join('')}</div><div class="control-card-desc" style="margin-top:9px">แรงลม</div><div class="mode-pills">${['auto','low','mid','high'].map(fan => `<button class="mode-pill-btn" data-ac="${key}" data-fan="${fan}" onclick="setAcValue('${key}','fan','${fan}')">${fan.charAt(0).toUpperCase()+fan.slice(1)}</button>`).join('')}</div></div>`;
+      };
+      document.getElementById('demo-acs').innerHTML = acRow('acA3') + acRow('acA4');
+      const lightRow = (label, key) => row(label, key) + `<div class="slider-row"><label>ระดับความสว่าง</label><input class="custom-range" type="range" min="10" max="100" value="100" aria-label="ปรับความสว่าง ${label}" oninput="setDimmer('${key}',this.value)"><span class="slider-val-badge" data-dimmer-value="${key}">100%</span></div>`;
+      document.getElementById('demo-devices').innerHTML = lightRow('ไฟเพดาน A3','lightA3') + row('ไฟโซนกลาง','lightMiddle','Transition A3–A4') + lightRow('ไฟเพดาน A4','lightA4') + `<div class="control-card"><div class="control-card-info"><div class="control-card-title">☀️ โทนแสง</div><div class="control-card-desc">เลือกอุณหภูมิสีของไฟ</div></div><select class="control-select" onchange="setColorTone(this.value)" aria-label="เลือกโทนแสง"><option value="warm">Warm 3000K</option><option value="daylight">Daylight 6500K</option></select></div>` + row('เต้ารับอัจฉริยะ','plug','โหลดจำลอง 65 W') + row('Smart TV','tv','โหลดจำลอง 150 W') + row('กล้อง CCTV','cctv','โหลดจำลอง 12 W');
+      refreshDemoControls();
+    }
+
+    function isPowered(key) {
+      return !!roomState.breakerMain && (!circuitForDevice[key] || !!roomState[circuitForDevice[key]]);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('iot-toast');
+      const msg = document.getElementById('iot-toast-message');
+      if (!toast || !msg) return;
+      msg.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function toggleDemoDevice(key) {
+      if (key.startsWith('breaker')) {
+        roomState[key] = !roomState[key];
+        const def = breakerDefinitions.find(([k]) => k === key);
+        showToast(`${roomState[key] ? '⚡ สับขึ้น' : '⛔ สับลง'}: ${def ? def[1] : key}`);
+      } else if (!isPowered(key)) {
+        showToast('⚠️ อุปกรณ์ไม่มีไฟ — เบรกเกอร์ของวงจรนี้ถูกตัด');
+        return;
+      } else {
+        roomState[key] = !roomState[key];
+        showToast(`${roomState[key] ? '🟢 เปิดใช้งาน' : '⚪ ปิดใช้งาน'}: ${key}`);
+      }
+      applySimulationState();
+    }
+
+    function setAcValue(key, property, value) {
+      if (property === 'setpoint') roomState.ac[key].setpoint = Number(value);
+      else roomState.ac[key][property] = value;
+      applySimulationState();
+      showToast(`❄️ ${key === 'acA3' ? 'แอร์ A3' : 'แอร์ A4'}: ${property} → ${value}`);
+    }
+
+    function stepAcTemperature(key, amount) {
+      roomState.ac[key].setpoint = Math.max(18, Math.min(30, roomState.ac[key].setpoint + amount));
+      applySimulationState();
+      showToast(`🌡️ ปรับอุณหภูมิ ${key === 'acA3' ? 'แอร์ A3' : 'แอร์ A4'}: ${roomState.ac[key].setpoint}°C`);
+    }
+
+    function toggleDemoPanel() {
+      const panel = document.getElementById('demo-panel');
+      const collapsed = panel.classList.toggle('collapsed');
+      const button = panel.querySelector('.btn-panel-toggle');
+      button.textContent = collapsed ? '⌄' : '⌃';
+      button.setAttribute('aria-expanded', String(!collapsed));
+    }
+
+    function showDemoTab(tabName, button) {
+      document.querySelectorAll('.demo-tab').forEach(tab => {
+        const active = tab === button;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+      document.querySelectorAll('.demo-tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === `tab-${tabName}`);
+      });
+    }
+
+    function setDimmer(key, value) {
+      roomState.dimmer[key] = Number(value);
+      const output = document.querySelector(`[data-dimmer-value="${key}"]`);
+      if (output) output.textContent = `${value}%`;
+      applySimulationState();
+    }
+
+    function setColorTone(tone) {
+      roomState.colorTone = tone;
+      applySimulationState();
+      showToast(`💡 โทนแสงเปลี่ยนเป็น: ${tone === 'warm' ? 'Warm White 3000K' : 'Daylight 6500K'}`);
+    }
+
+    function applyDemoPreset(preset) {
+      if (preset === 'reset') {
+        roomState.breakerMain = true;
+        breakerDefinitions.forEach(([key]) => roomState[key] = true);
+        ['lightA3','lightMiddle','lightA4','acA3','acA4','plug','tv','cctv'].forEach(key => roomState[key] = true);
+        Object.keys(roomState.dimmer).forEach(key => roomState.dimmer[key] = 100);
+        ['acA3','acA4'].forEach(key => Object.assign(roomState.ac[key], { setpoint:24, mode:'cool', fan:'auto' }));
+        showToast('↺ รีเซ็ตสถานะอุปกรณ์ทั้งหมดเรียบร้อย');
+      } else if (preset === 'trip') {
+        roomState.breakerMain = false;
+        showToast('⚡ จำลองเหตุการณ์: Main Breaker 63A Trip (ไฟดับทั้งระบบ)');
+      } else {
+        roomState.breakerMain = true;
+        breakerDefinitions.forEach(([key]) => roomState[key] = true);
+        ['lightA3','lightMiddle','lightA4','acA3','acA4','plug','tv','cctv'].forEach(key => roomState[key] = true);
+        const eco = preset === 'eco';
+        ['acA3','acA4'].forEach(key => Object.assign(roomState.ac[key], { setpoint: eco ? 26 : 24, mode: eco ? 'eco' : 'cool' }));
+        Object.keys(roomState.dimmer).forEach(key => roomState.dimmer[key] = eco ? 40 : 100);
+        showToast(eco ? '🍃 ใช้งานโหมดประหยัดพลังงาน (Eco 26°C + ไฟ 40%)' : '❄️ ใช้งานโหมด Comfort (24°C + ไฟ 100%)');
+      }
+      applySimulationState();
+    }
+
+    function applySimulationState() {
+      const modeWatts = { cool: 1200, fan: 45, eco: 800, dry: 950 };
+      let watts = 0;
+      ['acA3','acA4'].forEach(key => {
+        const powered = isPowered(key);
+        const active = roomState[key] && powered;
+        const cfg = roomState.ac[key];
+        if (active) {
+          const fanFactor = { low:.82, mid:1, high:1.12, auto:1 }[cfg.fan] || 1;
+          watts += (modeWatts[cfg.mode] || modeWatts.cool) * fanFactor;
+          cfg.roomTemp = Math.max(cfg.setpoint, cfg.roomTemp - 0.025);
+        } else cfg.roomTemp = Math.min(29, cfg.roomTemp + 0.008);
+        const status = document.getElementById(`${key}-status`);
+        if (status) status.textContent = !powered ? '⚠️ ไม่มีไฟ — breaker วงจรถูกตัด' : `${active ? 'กำลังทำความเย็น' : 'สแตนด์บาย (ปิด)'} · ปัจจุบัน ${cfg.roomTemp.toFixed(1)}°C`;
+        const setEl = document.getElementById(`${key}-setpoint`);
+        if (setEl) setEl.textContent = `${cfg.setpoint}°C`;
+        const roomEl = document.getElementById(`${key}-room-temp`);
+        if (roomEl) roomEl.textContent = `Room ${cfg.roomTemp.toFixed(1)}°C`;
+        document.querySelectorAll(`.mode-pill-btn[data-ac="${key}"][data-mode]`).forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === cfg.mode);
+        });
+        document.querySelectorAll(`.mode-pill-btn[data-ac="${key}"][data-fan]`).forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.fan === cfg.fan);
+        });
+      });
+      const lightKeys = ['lightA3','lightMiddle','lightA4'];
+      lightKeys.forEach(key => {
+        const active = roomState[key] && isPowered(key);
+        const amount = active ? roomState.dimmer[key] / 100 : 0;
+        const fixture = lightObjects[key];
+        if (fixture && !deviceVisuals[key]) registerDeviceVisual(key, fixture);
+        setDevicePowerVisual(key, active, amount);
+        const visual = deviceVisuals[key];
+        if (visual) visual.records.forEach(record => {
+          if (!record.hasEmissive || !record.material.emissive) return;
+          record.material.emissive.set(roomState.colorTone === 'warm' ? 0xffc766 : 0xb8ddff);
+          record.material.needsUpdate = true;
+        });
+        const point = lightObjects[`pointLight${key}`];
+        if (point) { point.color.set(roomState.colorTone === 'warm' ? 0xfff3d6 : 0xdceeff); }
+        if (active) watts += 36 * amount;
+        const out = document.querySelector(`[data-dimmer-value="${key}"]`);
+        if (out) out.textContent = `${roomState.dimmer[key]}%`;
+      });
+      if (roomState.plug && isPowered('plug')) watts += 65;
+      if (roomState.tv && isPowered('tv')) watts += 150;
+      if (roomState.cctv && isPowered('cctv')) watts += 12;
+      if (deviceObjects.tv.length && !deviceVisuals.tv) deviceObjects.tv.forEach(mesh => registerDeviceVisual('tv', mesh));
+      if (deviceObjects.cctv.length && !deviceVisuals.cctv) deviceObjects.cctv.forEach(mesh => registerDeviceVisual('cctv', mesh));
+      setDevicePowerVisual('tv', roomState.tv && isPowered('tv'), roomState.tv && isPowered('tv') ? 1.2 : 0);
+      setDevicePowerVisual('cctv', roomState.cctv && isPowered('cctv'), roomState.cctv && isPowered('cctv') ? 1 : 0);
+      document.querySelectorAll('.switch-ui[data-state-key]').forEach(button => {
+        const key = button.dataset.stateKey;
+        const breaker = key.startsWith('breaker');
+        const enabled = breaker ? !!roomState[key] : !!roomState[key] && isPowered(key);
+        button.setAttribute('aria-checked', String(enabled));
+        button.classList.toggle('locked', !enabled && (!breaker && roomState[key]));
+      });
+      document.getElementById('demo-watts').textContent = `${Math.round(watts).toLocaleString()}`;
+      document.getElementById('demo-amp').textContent = `${(watts / 230).toFixed(2)} A`;
+      document.getElementById('demo-energy-bar').style.width = `${Math.min(100, watts / 35)}%`;
+      refreshDemoControls();
+    }
+
+    function refreshDemoControls() {
+      const tone = document.querySelector('#demo-devices select'); if (tone) tone.value = roomState.colorTone;
+    }
+
     // Camera Views Presets
     function setCameraView(viewName) {
       document.querySelectorAll('.btn-cam').forEach(b => b.classList.remove('active'));
@@ -1443,6 +2022,10 @@
         case 'breaker':
           camera.position.set(2.9, 2.4, -4.3);
           controls.target.set(4.44, 1.63, -2.92);
+          break;
+        case 'cctv':
+          camera.position.set(3.3, 2.5, 5.6);
+          controls.target.set(-0.5, 0.8, 1.8);
           break;
       }
     }
@@ -1492,7 +2075,7 @@
 
     function onMouseClick(event) {
       // Don't click if clicking on HUD elements
-      if (event.target.tagName === 'BUTTON' || event.target.closest('.hud-card') || event.target.closest('.inspector-panel')) {
+      if (event.target.tagName === 'BUTTON' || event.target.closest('.hud-card') || event.target.closest('.inspector-panel') || event.target.closest('.demo-panel')) {
         return;
       }
 
@@ -1518,7 +2101,7 @@
       document.getElementById('insp-name').innerText = data.name;
       document.getElementById('insp-room').innerText = data.room;
       document.getElementById('insp-circuit').innerText = data.circuit;
-      document.getElementById('insp-entity').innerText = data.entity;
+      document.getElementById('insp-entity').innerText = data.entityId || data.entity || 'SIMULATION ONLY — รอยืนยัน Home Assistant';
 
       // Determine state
       let isOn = true;
@@ -1533,7 +2116,12 @@
         stateEl.innerText = "โมเดลจำลอง (ไม่เชื่อมต่อไฟจริง)";
         stateEl.style.color = "var(--amber)";
         btnEl.className = "device-action-btn btn-power-on";
-        btnEl.innerText = "แผงจำลอง — ยังไม่ควบคุมไฟจริง";
+        btnEl.innerText = "แผงจำลอง — ควบคุมจาก HUD ด้านขวา";
+      } else if (data.type === 'ac' && !isPowered(data.key)) {
+        stateEl.innerText = "⚠️ ไม่มีไฟ — เบรกเกอร์วงจรถูกตัด (Simulation)";
+        stateEl.style.color = "var(--amber)";
+        btnEl.className = "device-action-btn btn-power-on";
+        btnEl.innerText = "เปิดไม่ได้จนกว่าจะคืนวงจร";
       } else if (isOn) {
         stateEl.innerText = "เปิดใช้งาน (ON / Simulated)";
         stateEl.style.color = "var(--emerald)";
@@ -1557,37 +2145,18 @@
     function toggleSelectedDevice() {
       if (!selectedObject) return;
       const data = selectedObject.userData;
-
-      if (data.type === 'light') {
-        const key = data.key;
-        roomState[key] = !roomState[key];
-        const isNowOn = roomState[key];
-
-        // Update all emissive parts of the rounded fixture.
-        selectedObject.traverse(child => {
-          if (child.material && child.material.emissive) {
-            child.material.emissiveIntensity = isNowOn ? 1.0 : 0.05;
-          }
-        });
-        const pointLight = lightObjects[`pointLight${key}`];
-        if (pointLight) pointLight.intensity = isNowOn ? 1.0 : 0;
-
+      if (data.type === 'breaker') {
+        setCameraView('breaker');
+        roomState.breakerMain = !roomState.breakerMain;
+        applySimulationState();
         openInspector(selectedObject);
-      } else if (data.type === 'ac') {
-        const key = data.key;
-        roomState[key] = !roomState[key];
-        openInspector(selectedObject);
-      } else if (data.type === 'breaker') {
-        // Visual-only placeholder: indicate enclosure interaction, not actual mains control.
-        const tag = data.roomTag;
-        const panel = breakerObjects[tag];
-        if (panel) {
-          const label = document.getElementById('insp-state');
-          label.innerText = "จำลองการเลือกตู้เท่านั้น — ไม่ได้ตัดไฟจริง";
-          label.style.color = "var(--amber)";
-          document.getElementById('insp-btn').innerText = "แผงจำลอง (ไม่มีการควบคุมไฟจริง)";
-        }
         return;
+      }
+      if (data.key && Object.prototype.hasOwnProperty.call(roomState, data.key)) {
+        if (!isPowered(data.key)) { openInspector(selectedObject); return; }
+        roomState[data.key] = !roomState[data.key];
+        applySimulationState();
+        openInspector(selectedObject);
       }
     }
 
