@@ -34,7 +34,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 25 ธันวาคม 2569 · แผนวันนี้ ติดตามคำขอ #5 + ติดตั้งบน Server IV (โมเดล v86)</div>
+    <div class="date">อัปเดตล่าสุด: 25 ธันวาคม 2569 · หน้าสถานะระบบใหม่ + เก็บไฟล์ค้างครบ · รอคำขอ #5 (โมเดล v86)</div>
   </header>
 
   <div class="stats">
@@ -1601,7 +1601,6 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <ul>
         <li>ปรับแผนภาพในหน้าสถานะระบบของ Digital Twin ให้ตรงกับ <a href="system_diagram.html" style="color:var(--green)">แผนภาพระบบ</a></li>
         <li>ตรวจ 6 ไฟล์ที่แก้ค้างไว้ในเครื่อง (Blender 2 ไฟล์, หน้า 3D ตัวเก่า, ตัวอย่างตั้งค่าอุปกรณ์, เอกสาร 2 ไฟล์) ว่าจะเก็บหรือไม่</li>
-        <li>ตั้ง Deployment Retention Policy ใน Vercel เหลือ 7 วัน</li>
       </ul>
       <h4>3. เมื่อได้เครื่อง</h4>
       <ul>
@@ -1610,6 +1609,43 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>เมื่อ sub domain + HTTPS พร้อม: เปิดช่องทาง 8081 → ส่ง <code>docs/CHECKIN_API.md</code> พร้อมที่อยู่และรหัสให้พี่มิ้นต์ → ลองเรียกจาก Hostinger จริง</li>
       </ul>
       <div class="next-box"><b>เสร็จเมื่อ:</b> ได้เครื่องวันนี้ = ระบบทำงานบน Server IV และรับข้อมูลได้ · ยังไม่ได้เครื่อง = หน้าสถานะระบบตรงกับแผนภาพ และรู้สาเหตุที่กล้อง 2 กับกล่องเงียบ</div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">25 ธันวาคม 2569 · หน้าสถานะระบบตรงกับแผนภาพ + เก็บไฟล์ค้างครบ (โมเดล v86)</span></div>
+    <article class="daily">
+      <h3>งานระหว่างรอเครื่องเสร็จครบ: หน้าสถานะระบบแสดงเส้นทางข้อมูลจริง · ไฟล์ที่ค้างตั้งแต่เดือนพฤศจิกายนเก็บขึ้น GitHub แล้ว · ตั้งค่า Vercel แล้ว</h3>
+      <div class="readiness-grid" aria-label="ผลงานวันที่ 25 ธันวาคม">
+        <div class="readiness ready"><small>หน้าสถานะระบบ</small><strong>แยก 2 เส้นทางแล้ว</strong><p>กล้อง → กล่อง V1 → Server และอุปกรณ์ → Edge → Server · เพิ่มระบบเช็คอิน</p></div>
+        <div class="readiness ready"><small>ไฟล์ในโปรเจกต์</small><strong>ไม่มีไฟล์ค้าง</strong><p>ตรวจ 6 ไฟล์: เก็บ 5 ไฟล์ · คืน 1 ไฟล์เป็นตัวเดิม</p></div>
+        <div class="readiness pending"><small>Server IV</small><strong>รอคำขอ #5</strong><p>ยังไม่ได้ติดตั้งบนเครื่องจริง</p></div>
+        <div class="readiness pending"><small>ข้อมูลจากกล่อง V1</small><strong>ยังไม่มีเข้ามาใหม่</strong><p>ล่าสุด 23 ธ.ค. 13:13 น. · กล้อง 2 ยังไม่เคยส่ง · วันนี้เครื่องทดลองเปิดแค่ช่วงสั้น ๆ</p></div>
+      </div>
+      <div class="week-meta" style="margin-top:4px">
+        <div class="week-meta-card"><small>Commits (25 ธ.ค.)</small><strong>3 (ไม่รวมสรุปนี้)</strong></div>
+        <div class="week-meta-card"><small>ระบบทดลอง</small><strong>Docker ปิดอยู่ · ข้อมูล 362 รายการครบ</strong></div>
+        <div class="week-meta-card"><small>เว็บ demo</small><strong>เปิดได้ · เวอร์ชันล่าสุด</strong></div>
+      </div>
+      <h4>1. หน้าสถานะระบบของ Digital Twin</h4>
+      <ul>
+        <li>✓ แผนภาพตรงกับ <a href="system_diagram.html" style="color:var(--green)">แผนภาพระบบ</a> · บอกจำนวนกล้องที่มีข้อมูล เวลาที่กล่องส่งล่าสุด และเตือนเมื่อ Server ไม่ตอบ</li>
+        <li>✓ แก้เส้นเชื่อมในแผนภาพที่ไม่ขึ้นบนมือถือ</li>
+        <li>ทดสอบกับ server จำลองแล้ว ทั้งจอคอมและมือถือ · ยังไม่ได้ดูกับข้อมูลจริง</li>
+      </ul>
+      <h4>2. เก็บงานค้าง</h4>
+      <ul>
+        <li>✓ แก้ชื่อไฟทางเชื่อมในตัวอย่างตั้งค่าอุปกรณ์ให้ตรงกับโมเดล v86 · เอกสาร Blender 2 ไฟล์, Blender รุ่นแรก และหน้า 3D ตัวเก่าขึ้น GitHub แล้ว</li>
+        <li>✓ Blender ไฟล์หลัก v22 คืนเป็นตัวเดิม เพราะไม่พบความต่างในตัวโมเดล · เก็บสำเนาไว้นอกโปรเจกต์</li>
+        <li>✓ ตั้งให้ Vercel ลบ deploy เก่าหลัง 7 วันแล้ว</li>
+      </ul>
+      <h4>รอ / งานถัดไป</h4>
+      <ul>
+        <li>คำขอ #5 → ได้ IP และชื่อผู้ใช้ SSH → ติดตั้งตาม <code>docs/SERVER_IV.md</code> ตั้งแต่ขั้น 0</li>
+        <li>พี่อั๋น: กล้อง 2 และกล่องที่เงียบไป · ส่งทุกกี่วินาที · sub domain + HTTPS ชี้มาที่พอร์ต 8081 · จำกัด IP ของ Hostinger · ที่เก็บไฟล์สำรองบนอีกเครื่อง</li>
+        <li>พี่มิ้นต์: จะใช้จำนวนคนทำอะไร · แอดมินต้องตั้งค่าอะไร · ใครเขียนโค้ดและใช้ภาษาอะไร</li>
+      </ul>
+      <div class="next-box"><b>สถานะ 25 ธ.ค. (09:50 น.):</b> งานฝั่งเราที่ทำได้โดยไม่ต้องรอเสร็จแล้ว · งานถัดไปทั้งหมดขึ้นกับคำขอ #5 และคำตอบจากพี่อั๋นกับพี่มิ้นต์</div>
     </article>
   </section>
 
