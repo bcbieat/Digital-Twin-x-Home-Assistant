@@ -34,7 +34,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 25 ธันวาคม 2569 · หน้าสถานะระบบใหม่ + เก็บไฟล์ค้างครบ · รอคำขอ #5 (โมเดล v86)</div>
+    <div class="date">อัปเดตล่าสุด: 25 ธันวาคม 2569 · ติดตั้งบน Server IV แล้ว · รอต่อกล่อง V1 จริง (โมเดล v86)</div>
   </header>
 
   <div class="stats">
@@ -1613,17 +1613,17 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
   </section>
 
   <section>
-    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">25 ธันวาคม 2569 · หน้าสถานะระบบตรงกับแผนภาพ + เก็บไฟล์ค้างครบ (โมเดล v86)</span></div>
+    <div class="section-head"><h2>สรุปผลการดำเนินงานวันนี้</h2><span class="legend">25 ธันวาคม 2569 · ติดตั้งบน Server IV แล้ว + หน้าสถานะระบบใหม่ (โมเดล v86)</span></div>
     <article class="daily">
-      <h3>งานระหว่างรอเครื่องเสร็จครบ: หน้าสถานะระบบแสดงเส้นทางข้อมูลจริง · ไฟล์ที่ค้างตั้งแต่เดือนพฤศจิกายนเก็บขึ้น GitHub แล้ว · ตั้งค่า Vercel แล้ว</h3>
+      <h3>คำขอ #5 อนุมัติแล้ว: ระบบทำงานบน Server IV และทดสอบผ่าน · ส่ง URL กับรหัสของกล่องให้พี่อั๋นแล้ว · หน้าสถานะระบบแสดงเส้นทางข้อมูลจริง · เก็บไฟล์ค้างครบ</h3>
       <div class="readiness-grid" aria-label="ผลงานวันที่ 25 ธันวาคม">
         <div class="readiness ready"><small>หน้าสถานะระบบ</small><strong>แยก 2 เส้นทางแล้ว</strong><p>กล้อง → กล่อง V1 → Server และอุปกรณ์ → Edge → Server · เพิ่มระบบเช็คอิน</p></div>
         <div class="readiness ready"><small>ไฟล์ในโปรเจกต์</small><strong>ไม่มีไฟล์ค้าง</strong><p>ตรวจ 6 ไฟล์: เก็บ 5 ไฟล์ · คืน 1 ไฟล์เป็นตัวเดิม</p></div>
-        <div class="readiness pending"><small>Server IV</small><strong>รอคำขอ #5</strong><p>ยังไม่ได้ติดตั้งบนเครื่องจริง</p></div>
-        <div class="readiness pending"><small>ข้อมูลจากกล่อง V1</small><strong>กล่องจริงยังไม่ได้ต่อ</strong><p>ข้อมูล 362 รายการในเครื่องทดลองมาจากกล่องจำลอง · ต่อกล่องจริงเมื่อได้ Server IV</p></div>
+        <div class="readiness ready"><small>Server IV</small><strong>ติดตั้งและทดสอบผ่านแล้ว</strong><p>ปิดเปิดเครื่องแล้วระบบกลับมาเอง · เครื่องใช้ได้ถึง 31 ม.ค. 2570</p></div>
+        <div class="readiness pending"><small>ข้อมูลจากกล่อง V1</small><strong>กล่องจริงยังไม่ได้ต่อ</strong><p>ส่ง URL กับรหัสให้พี่อั๋นแล้ว · รอพี่อั๋นตั้งค่ากล่อง</p></div>
       </div>
       <div class="week-meta" style="margin-top:4px">
-        <div class="week-meta-card"><small>Commits (25 ธ.ค.)</small><strong>3 (ไม่รวมสรุปนี้)</strong></div>
+        <div class="week-meta-card"><small>Commits (25 ธ.ค.)</small><strong>5 (ไม่รวมบันทึกนี้)</strong></div>
         <div class="week-meta-card"><small>ระบบทดลอง</small><strong>เปิดอยู่ · ข้อมูลจำลอง 362 รายการ</strong></div>
         <div class="week-meta-card"><small>เว็บ demo</small><strong>เปิดได้ · เวอร์ชันล่าสุด</strong></div>
       </div>
@@ -1639,13 +1639,24 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>✓ Blender ไฟล์หลัก v22 คืนเป็นตัวเดิม เพราะไม่พบความต่างในตัวโมเดล · เก็บสำเนาไว้นอกโปรเจกต์</li>
         <li>✓ ตั้งให้ Vercel ลบ deploy เก่าหลัง 7 วันแล้ว</li>
       </ul>
+      <h4>3. ติดตั้งบน Server IV (บ่าย)</h4>
+      <ul>
+        <li>✓ เครื่อง IV-SERVER พร้อมใช้: Ubuntu 24.04 · RAM 4 GB · มี Docker มาแล้ว ลงเพิ่มแค่ <code>buildx</code></li>
+        <li>✓ ระบบขึ้นครบ 4 ส่วน · เปิดหน้า Digital Twin จากวงแลนได้ · อ่านหรือส่งข้อมูลโดยไม่มีรหัสถูกปฏิเสธ</li>
+        <li>✓ ทดสอบด้วยกล่องจำลอง: นับได้ 3 คน และกลับเป็น 0 เมื่อเงียบ · สำรองข้อมูลได้ · ล้างข้อมูลทดสอบแล้ว</li>
+        <li>✓ ปิดเปิดเครื่องแล้วระบบกลับมาทำงานเอง</li>
+        <li>✓ สร้างรหัสกล่องจริงและส่ง URL ให้พี่อั๋นแล้ว · ช่องทางของระบบเช็คอิน (พอร์ต 8081) ยังปิดอยู่</li>
+        <li>✓ เพิ่มวิธีเข้าเครื่องและเรื่อง <code>buildx</code> ใน <code>docs/SERVER_IV.md</code></li>
+      </ul>
       <h4>รอ / งานถัดไป</h4>
       <ul>
-        <li>คำขอ #5 → ได้ IP และชื่อผู้ใช้ SSH → ติดตั้งตาม <code>docs/SERVER_IV.md</code> ตั้งแต่ขั้น 0</li>
+        <li>พี่อั๋นตั้งค่ากล่อง V1 → ตรวจว่าข้อมูลเข้าครบทั้ง 2 กล้อง</li>
+        <li>นัดคุยกับพี่อั๋นและพี่มิ้นต์เรื่องคำถามที่เหลือ (ยังไม่ได้กำหนดวัน)</li>
+        <li>ขอต่ออายุเครื่องก่อน 31 ม.ค. 2570 · ไฟล์สำรองยังอยู่บนเครื่องเดียวกับระบบ</li>
         <li>พี่อั๋น: กล่องส่งทุกกี่วินาที · sub domain + HTTPS ชี้มาที่พอร์ต 8081 · จำกัด IP ของ Hostinger · ที่เก็บไฟล์สำรองบนอีกเครื่อง</li>
         <li>พี่มิ้นต์: จะใช้จำนวนคนทำอะไร · แอดมินต้องตั้งค่าอะไร · ใครเขียนโค้ดและใช้ภาษาอะไร</li>
       </ul>
-      <div class="next-box"><b>สถานะ 25 ธ.ค. (10:05 น.):</b> งานฝั่งเราที่ทำได้โดยไม่ต้องรอเสร็จแล้ว · งานถัดไปทั้งหมดขึ้นกับคำขอ #5 และคำตอบจากพี่อั๋นกับพี่มิ้นต์</div>
+      <div class="next-box"><b>สถานะ 25 ธ.ค. (16:35 น.):</b> ระบบพร้อมรับข้อมูลบน Server IV แล้ว · รอพี่อั๋นตั้งค่ากล่อง และรอนัดคุยเรื่องที่เหลือ</div>
     </article>
   </section>
 

@@ -34,6 +34,8 @@ docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 
 
 ### ติดตั้งบน Ubuntu 24.04 ทีละขั้น
 
+> **ติดตั้งบน IV-SERVER แล้ว 25 ธ.ค. 2569** (ขั้น 0–9 ผ่านครบ) · เครื่องใช้ได้ถึง **31 ม.ค. 2570** ต้องขอต่ออายุก่อนวันนั้น · IP และทางเข้าเครื่องอยู่ในข้อความอนุมัติคำขอ #5 ไม่ใส่ในเอกสารนี้เพราะ repo เป็นสาธารณะ
+
 ทำตามลำดับ คัดลอกทีละกล่อง · เครื่องที่ขอ: 2 vCPU · RAM 4 GB · ดิสก์ 60 GB · ต้องออกอินเทอร์เน็ตได้ และผู้ใช้ต้องใช้ `sudo` ได้
 
 **ขั้น 0. เข้าเครื่อง** (จากเครื่องเรา · ใช้ชื่อผู้ใช้และ IP ที่ได้ตอนอนุมัติ)
@@ -41,6 +43,8 @@ docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 
 ```
 ssh <ชื่อผู้ใช้>@<IP ของเครื่อง>
 ```
+
+**IV-SERVER:** `ssh` ตรงไปที่ IP จากวงแลนไม่ได้ (พอร์ต 22 ไม่ตอบ) ให้เข้าผ่านหน้าเว็บที่พี่อั๋นส่งให้ ด้วยอีเมล รหัสทางอีเมล และเลข 6 หลักจากแอป Authenticator · ถ้าวางคำสั่งแล้วมี `^[[200~` นำหน้าหรือ `~` ต่อท้าย (`command not found`) ให้วางใหม่ หรือใส่ `true;` หน้าคำสั่งและ `; true` ท้ายคำสั่ง · ไม่ต้องสั่ง `do-release-upgrade` ที่ขึ้นตอนเข้าเครื่อง เราทดสอบกับ 24.04 เท่านั้น
 
 **ขั้น 1. ตรวจเครื่อง** · ต้องเห็น Ubuntu 24.04 และดิสก์ว่างอย่างน้อย 20 GB
 
@@ -55,7 +59,21 @@ nproc && free -h && df -h /
 sudo timedatectl set-timezone Asia/Bangkok && timedatectl
 ```
 
-**ขั้น 2. ลง Docker** จากแหล่งของ Docker เอง ([คู่มือทางการ](https://docs.docker.com/engine/install/ubuntu/))
+**ขั้น 2. ลง Docker**
+
+ถ้าเครื่องมี Docker มาแล้ว (IV-SERVER มี) **อย่าลงซ้ำ** จะชนกับตัวเดิม ให้เช็กว่ามี `buildx` ด้วย:
+
+```bash
+docker version --format 'Docker {{.Server.Version}}'; docker compose version; docker buildx version
+```
+
+ถ้าขึ้น `unknown command: docker buildx` ให้ลงเพิ่มตัวเดียว (กรณี Docker มาจาก Ubuntu) แล้วไปขั้น 3 · ถ้ารายการบอกว่าจะลบหรือเปลี่ยน `docker.io` ให้ตอบ `n`
+
+```bash
+sudo apt-get update && sudo apt-get install docker-buildx
+```
+
+ถ้ายังไม่มี Docker ลงจากแหล่งของ Docker เอง ([คู่มือทางการ](https://docs.docker.com/engine/install/ubuntu/))
 
 ```bash
 sudo apt-get update
