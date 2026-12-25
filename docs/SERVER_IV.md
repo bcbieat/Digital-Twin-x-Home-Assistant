@@ -4,11 +4,13 @@
 ทั้งหมดอยู่ในโฟลเดอร์ `server/` รันด้วย Docker คำสั่งเดียว
 
 ```
-กล่อง V1 ──POST /api/v1/ingest──▶ API (Node) ──▶ PostgreSQL
-                                     │
+กล่อง V1 ──▶ cndb (CAS) ──HTTPS, พอร์ต 8081──▶ API (Node) ──▶ PostgreSQL
+                                                  │
        ระบบเช็คอิน (Hostinger) ◀─ HTTPS ─ พอร์ต 8081: จำนวนคนเท่านั้น + PARTNER_API_KEY
-       Digital Twin / Signage / กล่อง V1 (ใน IV) ◀── พอร์ต 8080
+       Digital Twin / Signage (ใน IV) ◀── พอร์ต 8080
 ```
+
+**เส้นทางใหม่ (พี่อั๋นแจ้ง 25 ธ.ค.):** กล่องส่งตรงมาที่เครื่องนี้ไม่ได้ ตาม policy ของ CAS ข้อมูลต้องเข้าระบบ cndb ก่อน แล้ว cndb ส่งต่อมาที่ลิงก์ HTTPS สาธารณะของเรา → ต้องมี sub domain + HTTPS ก่อน จึงจะมีข้อมูลเข้า
 
 ## 1. ติดตั้งบน local server ของ IV (ทีมพี่อั๋นเตรียม server · อ.ดอน ผูก sub domain)
 
@@ -179,7 +181,7 @@ cd ~/iv_3d_iot_project/server
 docker compose exec api node src/add_device.js v1-a3-4 a3-4 "กล่อง V1 บ้าน A3-4"
 ```
 
-URL ที่ใส่ในกล่อง: `http://<IP ของเครื่อง>:8080/api/v1/ingest?key=<key>` (กล่องอยู่ใน IV ใช้ IP ภายในได้เลย · sub domain ของช่องทางข้างนอกรับข้อมูลจากกล่องไม่ได้) · ตรวจว่ากล่องส่งเข้ามา: `docker compose exec api node src/add_device.js --list` ช่อง `last_seen` ต้องเป็นเวลาล่าสุด
+key นี้ใส่ที่ cndb (ไม่ใช่ที่กล่อง) พร้อมที่อยู่ `https://<sub domain>/api/v1/ingest` · ต้อง[เปิดช่องรับข้อมูล](#เปิดช่องรับข้อมูลจาก-cndb)ก่อน · ตรวจว่าข้อมูลเข้ามา: `docker compose exec api node src/add_device.js --list` ช่อง `last_seen` ต้องเป็นเวลาล่าสุด
 
 **เก็บไฟล์สำรองบนอีกเครื่อง:** เมื่อได้ที่เก็บจากพี่อั๋น ให้ mount ไว้บนเครื่องนี้ก่อน แล้วใส่ path ใน `BACKUP_DIR` ของ `.env` และสั่ง `docker compose up -d backup` · สั่งสำรองตามขั้น 7 แล้วดูว่าไฟล์ไปอยู่ที่อีกเครื่องจริง (ถ้า mount หลุด ไฟล์จะลงดิสก์เครื่องนี้แทนโดยไม่แจ้ง)
 
@@ -230,13 +232,13 @@ key ของกล่องอยู่ในไฟล์สำรองด้�
 
 ### เปิดช่องทางให้ระบบข้างนอก (ระบบเช็คอินบน Hostinger)
 
-ระบบเช็คอินอยู่นอก IV (อ.ดอน ยืนยัน 24 ธ.ค.) จึงมีช่องทางแยกให้ **พอร์ต 8081** อ่านได้แค่จำนวนคนและประวัติจำนวนคน ส่วนอื่นตอบ 404 ทั้งหมด (หน้าเว็บ, สถานะกล้อง, ช่องรับข้อมูลของกล่อง) · ปิดอยู่จนกว่าจะตั้ง `PARTNER_API_KEY`
+ระบบเช็คอินอยู่นอก IV (อ.ดอน ยืนยัน 24 ธ.ค.) จึงมีช่องทางแยกให้ **พอร์ต 8081** อ่านได้แค่จำนวนคนและประวัติจำนวนคน ส่วนอื่นตอบ 404 ทั้งหมด (หน้าเว็บ, สถานะกล้อง) · ปิดอยู่จนกว่าจะตั้ง `PARTNER_API_KEY`
 
 | | พอร์ต 8080 (`WEB_PORT`) | พอร์ต 8081 (`PARTNER_WEB_PORT`) |
 |---|---|---|
 | ใครใช้ | คนและอุปกรณ์ใน IV | ระบบข้างนอก |
-| ได้อะไร | หน้าเว็บ, API ทั้งหมด, รับข้อมูลจากกล่อง | `/api/v1/occupancy` และ `/api/v1/occupancy/history` อ่านอย่างเดียว |
-| รหัส | `READ_API_KEY` | `PARTNER_API_KEY` (คนละตัว ใช้แทนกันไม่ได้) |
+| ได้อะไร | หน้าเว็บ, API ทั้งหมด, รับข้อมูล | อ่าน `/api/v1/occupancy` และ `/api/v1/occupancy/history` · รับข้อมูลที่ `/api/v1/ingest` เมื่อตั้ง `PARTNER_INGEST=on` |
+| รหัส | `READ_API_KEY` | อ่าน = `PARTNER_API_KEY` · ส่งข้อมูล = key ของกล่อง (`ivk_…`) (คนละตัว ใช้แทนกันไม่ได้) |
 | เปิดออกอินเทอร์เน็ต | **ห้าม** | ได้ ผ่าน sub domain + HTTPS เท่านั้น |
 
 1. สร้างรหัสและเปิดใช้ (สั่งซ้ำ = เปลี่ยนรหัสใหม่ รหัสเก่าใช้ไม่ได้ทันที)
@@ -260,14 +262,42 @@ curl -s -o /dev/null -w '%{http_code}\n' "http://localhost:8081/api/v1/occupancy
 curl -s -o /dev/null -w '%{http_code}\n' "http://localhost:8081/app/room_3d_preview_v2.html"
 ```
 
-3. ให้พี่อั๋นชี้ sub domain + HTTPS มาที่ `http://<IP ของเครื่อง>:8081` (ไม่ใช่ 8080) · ถ้าทำได้ ให้รับเฉพาะ IP ของ Hostinger
+3. ให้พี่อั๋นชี้ sub domain + HTTPS มาที่ `http://<IP ของเครื่อง>:8081` (ไม่ใช่ 8080) · ถ้าทำได้ ให้รับเฉพาะ IP ของ Hostinger และ cndb · ต้องไม่มีหน้าล็อกอินคั่น เพราะเป็นระบบเรียกหากัน
 4. ส่งที่อยู่ `https://<sub domain>` และรหัสให้พี่มิ้นต์ทางช่องทางส่วนตัว · ให้ **server ของระบบเช็คอิน** เป็นคนเรียก ห้ามเรียกจากหน้าเว็บ (คนเปิดเว็บจะเห็นรหัส) · รหัสส่งทาง header เท่านั้น ใส่ใน URL ไม่ได้
 
-ปิดช่องทาง: ลบค่าหลัง `PARTNER_API_KEY=` ใน `.env` แล้วสั่ง `docker compose up -d` · จอและกล่องใน IV ไม่กระทบ
+ปิดช่องทาง: ลบค่าหลัง `PARTNER_API_KEY=` ใน `.env` แล้วสั่ง `docker compose up -d` · จอใน IV และช่องรับข้อมูลจาก cndb ไม่กระทบ
+
+### เปิดช่องรับข้อมูลจาก cndb
+
+ใช้พอร์ต 8081 และ sub domain เดียวกับระบบเช็คอิน · ปิดอยู่จนกว่าจะตั้ง `PARTNER_INGEST=on` · **ห้ามแก้ด้วยการเปิดพอร์ต 8080 ออกอินเทอร์เน็ต**
+
+1. อัปเดตระบบและเปิดช่อง
+
+```bash
+cd ~/iv_3d_iot_project/server
+git pull
+grep -q '^PARTNER_INGEST=' .env || echo 'PARTNER_INGEST=' >> .env
+sed -i 's|^PARTNER_INGEST=.*|PARTNER_INGEST=on|' .env
+docker compose up -d --build --wait && docker compose restart web
+docker compose logs api | grep 'outside channel' | tail -1
+```
+
+ต้องเห็น `ingest open`
+
+2. ทดสอบในเครื่อง · ไม่มี key ต้องได้ `401` (ได้ `404` = ยังไม่เปิด)
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -X POST -d '{}' http://localhost:8081/api/v1/ingest
+```
+
+3. เมื่อ sub domain พร้อม สั่งแบบเดียวกันจากเครื่องข้างนอกที่ `https://<sub domain>/api/v1/ingest` ต้องได้ `401` เช่นกัน · ถ้าได้หน้าล็อกอินหรือ `302` แจ้งพี่อั๋น
+4. แจ้งพี่อั๋นให้ตั้งใน cndb: `POST https://<sub domain>/api/v1/ingest` + header `Authorization: Bearer <key>` · ถ้า cndb ใส่ header ไม่ได้ ใช้ `?key=<key>` ท้ายลิงก์แทน (ปลอดภัยน้อยกว่า เพราะลิงก์อาจถูกบันทึกระหว่างทาง)
+
+ปิดช่อง: ลบคำว่า `on` หลัง `PARTNER_INGEST=` แล้วสั่ง `docker compose up -d` · key หลุด: ปิด key เก่าแล้วออกใหม่ (ขั้น 10)
 
 ## 2. กล่อง V1 ส่งข้อมูล (พี่อั๋น) — ตามรูปแบบจริงของกล่อง (ตอบ 22 ธ.ค.)
 
-`POST http://<IP ของเครื่อง>:8080/api/v1/ingest?key=<key ของกล่อง>` (ในเครือข่าย IV) · body = JSON ของกล่องตามเดิม ไม่ต้องแก้
+`POST https://<sub domain>/api/v1/ingest` ส่งโดย cndb (กล่องส่งเข้า cndb ก่อน) · key ใน header `Authorization: Bearer <key>` หรือ `?key=` · body = JSON ของกล่องตามเดิม (**รอยืนยันว่า cndb ส่งต่อรูปแบบเดิม**)
 
 กล่องใส่ header เองไม่ได้ → ส่ง key ทาง URL (`?key=`) · nginx ไม่บันทึก query string ลง log · ข้อความใหญ่ได้ถึง 6 MB
 
