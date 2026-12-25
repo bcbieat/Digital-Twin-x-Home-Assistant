@@ -34,7 +34,7 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
       <h1>โครงการพัฒนาโมเดล 3D ห้อง A3 และ A4</h1>
       <p class="subtitle">ติดตามงานสำรวจ จัดทำข้อมูลอุปกรณ์ พัฒนาโมเดล 3D และเตรียมระบบแสดงผลบนเว็บไซต์</p>
     </div>
-    <div class="date">อัปเดตล่าสุด: 24 ธันวาคม 2569 · พร้อมติดตั้งบน Server IV + ช่องทางให้ระบบเช็คอิน (โมเดล v86)</div>
+    <div class="date">อัปเดตล่าสุด: 25 ธันวาคม 2569 · แผนวันนี้ ติดตามคำขอ #5 + ติดตั้งบน Server IV (โมเดล v86)</div>
   </header>
 
   <div class="stats">
@@ -1578,6 +1578,38 @@ section{display:grid;gap:12px}.section-head{display:flex;justify-content:space-b
         <li>ตั้ง Deployment Retention Policy ใน Vercel เหลือ 7 วัน</li>
       </ul>
       <div class="next-box"><b>สถานะท้ายวัน 24 ธ.ค.:</b> ยังไม่ได้เครื่อง แต่ขั้นตอนติดตั้ง การกู้คืนข้อมูล และช่องทางให้ระบบเช็คอินพร้อมแล้ว · ได้เครื่องเมื่อไหร่เริ่มติดตั้งได้ทันที</div>
+    </article>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>แผนการดำเนินงานวันนี้</h2><span class="legend">25 ธันวาคม 2569 · ติดตามคำตอบ + ติดตั้งบน Server IV เมื่อได้เครื่อง (โมเดล v86)</span></div>
+    <article class="daily">
+      <h3>ติดตามคำขอ #5 และข้อมูลจากกล่อง V1 · ได้เครื่องเมื่อไหร่ เริ่มติดตั้งทันที · ระหว่างรอ เก็บงานค้างฝั่ง Digital Twin</h3>
+      <div class="week-meta">
+        <div class="week-meta-card"><small>จุดเริ่มต้น</small><strong>v86 · push ครบแล้ว (00e1dcc)</strong></div>
+        <div class="week-meta-card"><small>โฟกัสหลัก</small><strong>คำขอ #5 → ติดตั้งบน Server IV</strong></div>
+        <div class="week-meta-card"><small>ข้อมูลจากกล่อง (เช้า 25 ธ.ค.)</small><strong>ยังไม่มีเข้ามาใหม่ ล่าสุด 23 ธ.ค. 13:13 น.</strong></div>
+      </div>
+      <h4>1. ติดตามคำตอบ</h4>
+      <ul>
+        <li>คำขอ #5: ดูผลใน Nexus · เมื่ออนุมัติ ขอ IP และชื่อผู้ใช้ SSH</li>
+        <li>พี่อั๋น เรื่องกล่อง: กล้อง 2 ส่งมาที่ URL เดียวกันหรือยัง · กล่องยังส่งอยู่ไหม · ส่งทุกกี่วินาที</li>
+        <li>พี่อั๋น เรื่อง server: sub domain + HTTPS ชี้มาที่พอร์ต 8081 · จำกัดเฉพาะ IP ของ Hostinger · ที่เก็บไฟล์สำรองบนอีกเครื่อง</li>
+        <li>พี่มิ้นต์: จะใช้จำนวนคนทำอะไร · อยากให้แอดมินตั้งค่าอะไร · ใครเขียนโค้ดและใช้ภาษาอะไร</li>
+      </ul>
+      <h4>2. ทำได้ระหว่างรอ</h4>
+      <ul>
+        <li>ปรับแผนภาพในหน้าสถานะระบบของ Digital Twin ให้ตรงกับ <a href="system_diagram.html" style="color:var(--green)">แผนภาพระบบ</a></li>
+        <li>ตรวจ 6 ไฟล์ที่แก้ค้างไว้ในเครื่อง (Blender 2 ไฟล์, หน้า 3D ตัวเก่า, ตัวอย่างตั้งค่าอุปกรณ์, เอกสาร 2 ไฟล์) ว่าจะเก็บหรือไม่</li>
+        <li>ตั้ง Deployment Retention Policy ใน Vercel เหลือ 7 วัน</li>
+      </ul>
+      <h4>3. เมื่อได้เครื่อง</h4>
+      <ul>
+        <li>ติดตั้งตาม <code>docs/SERVER_IV.md</code> ขั้น 0–9: ลง Docker → เปิดระบบ → ทดสอบด้วยกล่องจำลอง → ไฟล์สำรอง → ปิด–เปิดเครื่อง</li>
+        <li>สร้าง key ให้กล่องจริง → ส่ง URL + key ให้พี่อั๋น → ตรวจข้อมูลจากกล้องทั้ง 2 ตัว</li>
+        <li>เมื่อ sub domain + HTTPS พร้อม: เปิดช่องทาง 8081 → ส่ง <code>docs/CHECKIN_API.md</code> พร้อมที่อยู่และรหัสให้พี่มิ้นต์ → ลองเรียกจาก Hostinger จริง</li>
+      </ul>
+      <div class="next-box"><b>เสร็จเมื่อ:</b> ได้เครื่องวันนี้ = ระบบทำงานบน Server IV และรับข้อมูลได้ · ยังไม่ได้เครื่อง = หน้าสถานะระบบตรงกับแผนภาพ และรู้สาเหตุที่กล้อง 2 กับกล่องเงียบ</div>
     </article>
   </section>
 
