@@ -957,7 +957,7 @@ function demo_edge(){const s=Math.floor(Date.now()/1000);if(Sim.edgeOff&&!edgeSt
   return{id:'edge-'+HOUSE.id,house:HOUSE.id,site:HOUSE.site,serverOk:!Sim.edgeOff,lastSync:Sim.edgeOff?down+3:1+(s%4),queue:Sim.edgeOff?down*6:0,latency:Sim.edgeOff?null:38+(s%9)*3,sw:'Home Assistant · Zigbee2MQTT',model:EDGE_HW.model,acLink:{acA3:null,acA4:null}}}
 function edge(){try{return DataSource.edge()}catch(e){return demo_edge()}}
 const EDGE_FEED=()=>{const e=edge(),d=k=>{const v=roomReading(k);return v.offline?'—':`${v.t.toFixed(1)}° · ${v.hum}%`},m=meterTotals();
-  return[[HOUSE_MODE?T('People in the house','จำนวนคนทั้งบ้าน'):T('People per room','จำนวนคนต่อห้อง'),HOUSE_MODE?T('while people are seen','เมื่อเจอคน'):T('every 5 s','ทุก 5 วินาที'),HOUSE_MODE?`${occN('HOUSE')}`:`A3 ${occN('A3')} · A4 ${occN('A4')}`,T('cameras (Cogniser)','กล้อง (Cogniser)')],
+  return[[HOUSE_MODE?T('People in the house','จำนวนคนทั้งบ้าน'):T('People per room','จำนวนคนต่อห้อง'),HOUSE_MODE?T('while people are seen','เมื่อเจอคน'):T('every 5 s','ทุก 5 วินาที'),HOUSE_MODE?`${occN('HOUSE')}`:`A3 ${occN('A3')} · A4 ${occN('A4')}`,T('V1 box, direct','กล่อง V1 (ไม่ผ่าน Edge)'),'direct'],
     [T('Temperature · humidity','อุณหภูมิ · ความชื้น'),T('every 60 s','ทุก 60 วินาที'),`A3 ${d('A3')} · A4 ${d('A4')}`,T('Zigbee sensors','เซนเซอร์ Zigbee')],
     [T('Clamp meters','มิเตอร์แค้มป์'),T('every 10 s','ทุก 10 วินาที'),!linked('ha')?T('not connected yet','ยังไม่ได้เชื่อมต่อ'):m.a.offline||m.b.offline?T('A4 offline','A4 ขาดการติดต่อ'):`A3 ${fmt(m.a.W||0)} W · A4 ${fmt(m.b.W||0)} W`,'Zigbee'],
     [T('Lights · AC on/off','ไฟ · แอร์ เปิด/ปิด'),T('on change','เมื่อเปลี่ยน'),!linked('ha')?T('not connected yet','ยังไม่ได้เชื่อมต่อ'):`${T('lights','ไฟ')} ${LIGHTS.filter(active).length}/3 · ${T('AC','แอร์')} ${ACS.filter(active).length}/2`,T('switches · IR / Wi-Fi','สวิตช์ · IR / Wi-Fi')],
@@ -998,19 +998,27 @@ const Health={tab:'net',open(tab){if(tab)this.tab=tab;Modal.open('<div id="xs-he
     const bar=(v,max,warn,bad)=>`<div class="xs-bar ${v>=bad?'b':v>=warn?'w':''}"><i style="width:${Math.min(100,v/max*100)}%"></i></div>`;
     const HEALTH_STALE=120;const hAge=h.at?Math.max(0,Math.round((Date.now()-h.at)/1000)):null,hStale=hAge!=null&&hAge>HEALTH_STALE;
     const e=edge(),zOk=h.z.every(d=>d.ok),ago=s=>s<60?T(`${s}s ago`,`${s} วินาทีที่แล้ว`):s<3600?T(`${Math.floor(s/60)} min ago`,`${Math.floor(s/60)} นาทีที่แล้ว`):T(`${Math.floor(s/3600)} h ago`,`${Math.floor(s/3600)} ชม.ที่แล้ว`);
-    const node=(st,icon,t,sub)=>`<div class="xs-topo-n ${st}">${icon}<b>${t}</b><small>${sub}</small></div>`,link=(st,t)=>`<div class="xs-topo-l ${st}"><i></i><small>${t}</small></div>`;
+    const node=(st,icon,t,sub,at)=>`<div class="xs-topo-n ${st} t-${at}">${icon}<b>${t}</b><small>${sub}</small></div>`,link=(st,t,at)=>`<div class="xs-topo-l ${st} t-${at}"><i></i><small>${t}</small></div>`;
+    /* two paths into the server: cameras → V1 box, and devices → Edge. srvOk: no status() (demo) counts as answering. ciOn: set by hand in the house config, the page cannot see the check-in system */
+    const L=linkStatus(),srvOk=!L||L.ok,pOn=linked('people'),cs=cams(),on=pOn?cs.filter(c=>c.online):[],cOn=on.length,seen=Math.min(...on.map(c=>c.seen??0)),ciOn=!!(HOUSE.checkin&&HOUSE.checkin.connected);
     box.innerHTML=`<div class="xs-mh"><div><small>${T('System health','สถานะระบบ')} · ${srcBadge(['edge','health','zigbeeDevices','cameras'])}</small><h3>${this.tab==='maint'?T('Maintenance','บำรุงรักษา'):T(`Edge ${HOUSE_TAG} and network`,`Edge ${HOUSE_TAG} และเครือข่าย`)}</h3></div><button class="xs-x" data-close>${I.x}</button></div>
      <div class="xs-tabs">${[['net',T('Edge & network','Edge และเครือข่าย')],['maint',T('Maintenance','บำรุงรักษา')]].map(([k,l])=>`<button type="button" data-ht="${k}" class="${this.tab===k?'active':''}${k==='maint'&&maintItems().some(m=>m.st!=='ok')?' dot':''}">${l}<i></i></button>`).join('')}</div>
      ${this.tab==='maint'?maintHTML():`
      <div class="xs-topo">
-      ${node(zOk?'ok':'warn',I.therm,T('Devices in the rooms','อุปกรณ์ในห้อง'),T(`Zigbee ${h.z.length-1} · cameras 2 · AC 2`,`Zigbee ${h.z.length-1} · กล้อง 2 · แอร์ 2`))}
-      ${link(zOk?'ok':'warn','Zigbee · Wi-Fi')}
-      ${node(e.serverOk&&!hStale?'ok':'warn',I.chip,`Edge ${HOUSE_TAG}`,e.model||EDGE_HW.model)}
-      ${!linked('edge')?link('warn',T('not connected yet','ยังไม่ได้เชื่อมต่อ')):link(e.serverOk?'ok':'bad',e.serverOk?T(`sent ${ago(e.lastSync)}`,`ส่งล่าสุด ${ago(e.lastSync)}`):T(`down · queued ${fmt(e.queue)}`,`ส่งไม่ได้ · ค้าง ${fmt(e.queue)}`))}
-      ${node('ok',I.bolt,T('Central server','Server กลาง'),'IV')}
-      ${link('ok','API')}
-      ${node('ok',I.sliders,'Dashboard',T('+ signage','+ ป้าย Signage'))}</div>
-     <p class="xs-note">${T('Plan: one Edge per site, all talking to one central server. Rules (auto-off) run on the Edge so they keep working if the server is down. No Edge outdoors yet.','แผน: Edge 1 ตัวต่อ 1 จุด ส่งเข้า Server กลางตัวเดียว · กฎปิดเองรันบน Edge จึงยังทำงานแม้ Server ล่ม · ยังไม่มี Edge ด้านนอก')}</p>
+      ${node(cOn===cs.length?'ok':'warn',I.cam,T('Counting cameras','กล้องนับคน'),!pOn?T(`${cs.length} cameras`,`${cs.length} ตัว`):T(`data from ${cOn} of ${cs.length}`,`มีข้อมูล ${cOn} จาก ${cs.length} ตัว`),'a1')}
+      ${link(cOn?'ok':'warn',T('video','ภาพ'),'b1')}
+      ${node(pOn&&cOn?'ok':'warn',I.person,T('V1 people counter','กล่องนับคน V1'),T('sends when it sees people','ส่งเมื่อเจอคน'),'c1')}
+      ${link(!srvOk?'bad':!pOn||!cOn||seen>86400?'warn':'ok',!pOn?T('not connected yet','ยังไม่ได้เชื่อมต่อ'):!cOn?T('no data yet','ยังไม่มีข้อมูล'):T(`people · last ${ago(seen)}`,`จำนวนคน · ล่าสุด ${ago(seen)}`),'d1')}
+      ${node(srvOk?'ok':'warn',I.bolt,'Server IV',srvOk?T('API · database','API · ฐานข้อมูล'):T('not answering','ไม่ตอบ'),'srv')}
+      ${link(srvOk?'ok':'bad',T('inside IV','ใช้ใน IV'),'f1')}
+      ${node(srvOk?'ok':'warn',I.sliders,'Digital Twin',T('+ signage','+ จอ Signage'),'g1')}
+      ${link(ciOn?'ok':'warn',`<span class="xs-m">Server IV → </span>${T('people count only · HTTPS','จำนวนคนเท่านั้น · HTTPS')}`,'f2')}
+      ${node(ciOn?'ok':'warn plan',I.door,T('Check-in system','ระบบเช็คอิน'),ciOn?T('outside IV','อยู่นอก IV'):T('outside IV · not connected yet','นอก IV · ยังไม่ได้ต่อ'),'g2')}
+      ${node(!linked('ha')?'warn plan':zOk?'ok':'warn',I.therm,T('Devices in the rooms','อุปกรณ์ในห้อง'),T('AC · lights · meters · sensors','แอร์ · ไฟ · มิเตอร์ · เซนเซอร์'),'a2')}
+      ${link(linked('ha')&&zOk?'ok':'warn','Zigbee · Wi-Fi','b2')}
+      ${node(!linked('edge')?'warn plan':e.serverOk&&!hStale?'ok':'warn',I.chip,`Edge ${HOUSE_TAG}`,e.model||EDGE_HW.model,'c2')}
+      ${!linked('edge')?link('warn',T('not connected yet','ยังไม่ได้เชื่อมต่อ'),'d2'):link(e.serverOk?'ok':'bad',e.serverOk?T(`sent ${ago(e.lastSync)}`,`ส่งล่าสุด ${ago(e.lastSync)}`):T(`down · queued ${fmt(e.queue)}`,`ส่งไม่ได้ · ค้าง ${fmt(e.queue)}`),'d2')}</div>
+     <p class="xs-note">${T('People counts go straight from the V1 box to the server, not through the Edge. Auto-off rules are planned to run on the Edge, so they keep working if the server is down.','จำนวนคนส่งจากกล่อง V1 เข้า Server โดยตรง ไม่ผ่าน Edge · กฎปิดเองวางแผนให้รันบน Edge จึงยังทำงานแม้ Server ล่ม')} <a class="xs-topo-more" href="system_diagram.html" target="_blank" rel="noopener">${T('Full diagram (Thai)','ดูแผนภาพเต็ม')}</a></p>
      ${linked('ha')&&linked('edge')?'':`<div class="xs-w-note">${T('The Edge and its devices are not connected yet. The figures below are examples, not real readings.','Edge และอุปกรณ์ยังไม่ได้เชื่อมต่อ · ตัวเลขด้านล่างเป็นค่าตัวอย่าง ไม่ใช่ค่าจริง')}</div>`}
      <div class="xs-hub ${hStale?'stale':''}">
       <div class="xs-hub-h">${I.chip}<div><b>Edge ${HOUSE_TAG} · ${esc(e.model||EDGE_HW.model)} · ${h.ramTotal||EDGE_HW.ramGB} GB</b><small>${esc(e.sw||'')} · ${esc([EDGE_HW.zigbee,EDGE_HW.power,EDGE_HW.storage.gb+' GB '+STORE,EDGE_HW.cooling==='fanless'?T('fanless','ไม่มีพัดลม'):EDGE_HW.cooling].filter(Boolean).join(' · '))}</small><small class="xs-fresh ${hStale?'old':''}">${!linked('ha')?T('example figures','ค่าตัวอย่าง'):hAge==null?T('reading time unknown','ไม่ทราบเวลาของค่า'):hStale?T(`⚠ readings are ${ago(hAge)} old · check the Edge`,`⚠ ค่าเก่า ${ago(hAge)} · ตรวจ Edge`):T(`updated ${ago(hAge)}`,`อัปเดต ${ago(hAge)}`)}</small></div><span class="xs-pill ${!linked('edge')?'':!e.serverOk?'bad':hStale?'warn':'ok'}">${!linked('edge')?T('Not connected yet','ยังไม่ได้เชื่อมต่อ'):!e.serverOk?T('No server link','ต่อ Server ไม่ได้'):hStale?T('Stale','ค่าค้าง'):T('Online','ออนไลน์')}</span></div>
@@ -1025,9 +1033,9 @@ const Health={tab:'net',open(tab){if(tab)this.tab=tab;Modal.open('<div id="xs-he
        <div><small>${T('Waiting to send','ค้างรอส่ง')}</small><b class="${e.queue?'xs-bad':''}">${fmt(e.queue)}</b></div>
        <div><small>${T('Round trip','เวลาตอบกลับ')}</small><b>${e.latency==null?'—':e.latency+' ms'}</b></div>
       </div></div>
-     <div class="xs-chart-h"><b>${T('What the Edge sends to the server','Edge ส่งอะไรขึ้น Server')}</b><span>${T('values right now','ค่าตอนนี้')}</span></div>
+     <div class="xs-chart-h"><b>${T('What the server receives','ข้อมูลที่ส่งขึ้น Server')}</b><span>${T('values right now','ค่าตอนนี้')}</span></div>
      <table class="xs-ztable xs-feed"><thead><tr><th>${T('Data','ข้อมูล')}</th><th>${T('Suggested rate','ความถี่ที่แนะนำ')}</th><th>${T('Now','ตอนนี้')}</th><th>${T('From','มาจาก')}</th></tr></thead><tbody>
-      ${EDGE_FEED().map(r=>`<tr class="${e.serverOk?'':'off'}"><td><i class="${e.serverOk?'ok':'off'}"></i>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>
+      ${EDGE_FEED().map(r=>[r,r[4]==='direct'?srvOk&&cOn>0:e.serverOk]).map(([r,ok])=>`<tr class="${ok?'':'off'}"><td><i class="${ok?'ok':'off'}"></i>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>
      <div class="xs-chart-h"><b>${T('Wi-Fi / LAN devices','อุปกรณ์ Wi-Fi / LAN')} (4)</b><span>${T('not on Zigbee','ไม่ได้ใช้ Zigbee')}</span></div>
      <table class="xs-ztable"><thead><tr><th>${T('Device','อุปกรณ์')}</th><th>${T('Room','ห้อง')}</th><th>${T('Status','สถานะ')}</th></tr></thead><tbody>
       ${cams().map(c=>`<tr class="${c.online?'':'off'}"><td><i class="${c.online?'ok':'off'}"></i>${c.id===1?T('Counting camera 1 · NE corner','กล้องนับคน 1 · มุม NE'):T('Counting camera 2 · SW corner','กล้องนับคน 2 · มุม SW')}</td><td>${c.room}</td><td>${c.online?(c.quiet?camInfo(c):[T('counting','กำลังนับ'),camInfo(c)].filter(Boolean).join(' · ')):T('offline','ขาดการติดต่อ')}</td></tr>`).join('')}

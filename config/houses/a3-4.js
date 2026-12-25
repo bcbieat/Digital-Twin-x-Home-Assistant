@@ -70,6 +70,8 @@ window.IV_HOUSE = {
       "box": { "equipmentName": "A3-A4 2", "equipmentId": "0A442E08D77448FC9F6CF44622432204", "confirmed": true } }
   ],
 
+  "checkin": { "connected": false },
+
   "occupancy": {
     "mode": "house",
     "combine": "max",

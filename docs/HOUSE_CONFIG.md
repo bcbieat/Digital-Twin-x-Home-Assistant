@@ -27,6 +27,7 @@ Innovative Village มีบ้านหน้าตาคล้ายกัน�
 | `climate` | ช่วงสบาย, ร้อน, เย็น, ชื้น | 24–27 °C · ร้อน 28.5 · ชื้น 70% |
 | `power` | วัตต์ไฟทั้งห้อง (ใช้ยืนยันไฟติดด้วยมิเตอร์), วัตต์แอร์แต่ละโหมด | 36 W |
 | `maintenance` | รอบล้างแอร์ (ชั่วโมงคอมเพรสเซอร์), แบตต่ำ %, รอบตรวจหน่วยความจำ Edge (`storageCheckDays`) | 400 ชม. · 20% · 730 วัน |
+| `checkin` | ระบบเช็คอินต่อกับ Server แล้วหรือยัง: `connected` (เปลี่ยนเป็น `true` เองเมื่อพี่มิ้นต์อ่านข้อมูลได้จริง) · ใช้ในแผนภาพหน้าสถานะระบบ | `false` |
 | `edge` | เครื่อง Edge ของบ้าน: `model`, `vendor`, `arch`, `ramGB`, `storage` (`kind` emmc/sd, `label`, `gb`), `power`, `cooling`, `zigbee` | IRIV SmartHub CM5 · ARM64 · 4 GB · eMMC 32 GB (ยืนยัน 22 ธ.ค.) |
 
 พิกัดเว็บ: จาก Blender (x, y, z) → เว็บ (x, z, −y)
